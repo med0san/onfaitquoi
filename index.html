@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:30-->
+<!--ofq-build:31-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -660,7 +660,7 @@ ul.clean.refs li::before { position: absolute; left: 0; top: 0; }
 
 <script>
 "use strict";
-const BUILD = 30;
+const BUILD = 31;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -2207,7 +2207,7 @@ const NATIVE = typeof window.OFQ === "object" && window.OFQ;
 // adresses : la page est sur GitHub Pages, le serveur (tchat, sauvegardes, notifs) à part.
 // Pour changer de serveur, il suffit de changer OFQ_API.
 const APP_SITE = "https://med0san.github.io/onfaitquoi/";
-const OFQ_API = "https://onfaitquoi-app.netlify.app/api/";
+const OFQ_API = "https://onfaitquoi.mohamedetsonordinateur.workers.dev/api/";
 const IS_IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
 const STANDALONE = window.navigator.standalone === true || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
 
@@ -3879,6 +3879,10 @@ const KEEP_SHEET = new Set(["pin"]);
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 31, d: "14 déc.", t: "Nouveau serveur", items: [
+    "⚡ Le tchat, les photos et les sauvegardes passent sur un nouveau serveur gratuit, sans limite de mises à jour.",
+    "🔔 Si tu ne reçois plus les notifs, ouvre 🔔 et touche « M'envoyer une notif test » (ou réactive-les une fois).",
+    "🔑 Si l'appli te redemande ton code à 4 chiffres, entre-le une fois : c'est normal."] },
   { v: 30, d: "13 déc.", t: "Nouvelle adresse", items: [
     "🏠 L'appli déménage sur med0san.github.io/onfaitquoi : gratuite pour de bon, sans limite de mises à jour.",
     "📱 iPhone : supprime l'ancienne icône et ajoute la nouvelle adresse à l'écran d'accueil (tes données reviennent avec ton code).",
@@ -5575,6 +5579,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:30-->
+<!--ofq-end:31-->
 </body>
 </html>
