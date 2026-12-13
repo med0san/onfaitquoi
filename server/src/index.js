@@ -120,10 +120,14 @@ export class DB extends DurableObject {
         const bad = await this.need(grp, mid, req); if (bad) return bad;
         const msgs = this.all("SELECT pair, body FROM msgs WHERE grp = ? AND pair != '' AND ts > ? ORDER BY ts DESC", grp, since)
           .filter(r => r.pair.split("__").includes(mid)).slice(0, 300).reverse().map(r => JSON.parse(r.body));
-        return json({ msgs, at: Date.now() });
+        const sm = this.kjson("seen/" + grp) || {}, seen = {};
+        for (const [x, v] of Object.entries(sm)) if (x !== mid && v && v.d && v.d[mid]) seen[x] = v.d[mid];
+        return json({ msgs, seen, at: Date.now() });
       }
       const rows = this.all("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND ts > ? ORDER BY ts DESC LIMIT 200", grp, since).reverse();
-      return json({ msgs: rows.map(r => JSON.parse(r.body)), at: Date.now() });
+      const sm = this.kjson("seen/" + grp) || {}, seen = {};
+      for (const [x, v] of Object.entries(sm)) if (v && v.t) seen[x] = v.t;
+      return json({ msgs: rows.map(r => JSON.parse(r.body)), seen, at: Date.now() });
     }
     if (req.method !== "POST") return json({ error: "method" }, 405);
     if (!mid) return json({ error: "mid" }, 400);
@@ -132,6 +136,16 @@ export class DB extends DurableObject {
     body = body || {};
     const to = typeof body.to === "string" && ID.test(body.to) && body.to !== mid ? body.to : null;
     const pair = to ? [mid, to].sort().join("__") : "";
+
+    // « vu » : jusqu'où j'ai lu une conversation (équipe ou privé)
+    if (body.seen) {
+      const c = String(body.seen.c || ""), ts = Math.min(Date.now() + 60000, +body.seen.ts || 0);
+      if (!(ts > 0) || (c !== "team" && !ID.test(c))) return json({ error: "bad" }, 400);
+      const kk = "seen/" + grp, sm = this.kjson(kk) || {}, me = sm[mid] = sm[mid] || {};
+      if (c === "team") me.t = Math.max(me.t || 0, ts); else { me.d = me.d || {}; me.d[c] = Math.max(me.d[c] || 0, ts); }
+      this.kset(kk, sm);
+      return json({ ok: true });
+    }
 
     if (body.del) {
       if (!MSG.test(String(body.del))) return json({ error: "id" }, 400);
