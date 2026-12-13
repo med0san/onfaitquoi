@@ -1,0 +1,466 @@
+// Serveur de « On fait quoi ? » sur Cloudflare Workers (offre gratuite).
+// Tout est rangé dans une base SQLite (Durable Object) : sauvegardes, tchat, médias, émojis, idées, notifications.
+// Mêmes adresses et même fonctionnement que l'ancien serveur Netlify : l'appli n'a qu'à changer d'adresse.
+import { DurableObject } from "cloudflare:workers";
+
+const CORS = {
+  "access-control-allow-origin": "*",
+  "access-control-allow-methods": "GET, POST, PUT, OPTIONS",
+  "access-control-allow-headers": "content-type, x-ofq-key, x-ofq-old, range",
+  "access-control-expose-headers": "content-range, content-length, accept-ranges",
+  "access-control-max-age": "86400",
+};
+const ID = /^[A-Za-z0-9_-]{1,40}$/, MSG = /^[A-Za-z0-9]{4,32}$/, MED = /^[a-z0-9]{10,40}$/, NAME = /^[a-z0-9_]{2,24}$/;
+const KEEP = 45 * 864e5;
+const PART = 3_000_000, SUB = 1_500_000, MAXPARTS = 27;
+const TYPES = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|3gpp|x-m4v))$/;
+const OLD_API = "https://onfaitquoi-app.netlify.app/api/";
+const SITE = "https://med0san.github.io/onfaitquoi/";
+
+const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store", ...extra } });
+const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+async function sha(s) { return hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode("ofq:" + s))); }
+const b64u = buf => { let s = ""; for (const b of new Uint8Array(buf)) s += String.fromCharCode(b); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); };
+const clean = (s, n) => String(s || "").replace(/\s+$/, "").slice(0, n);
+const rid = () => Math.random().toString(36).slice(2, 12);
+const tsOfId = id => parseInt(id.slice(0, 8), 36) || 0;
+
+export default {
+  async fetch(req, env) {
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    const u = new URL(req.url);
+    if (!u.pathname.startsWith("/api/")) return json({ ok: true, app: "On fait quoi ?", site: SITE });
+    const stub = env.DB.get(env.DB.idFromName("ofq"));
+    try { return await stub.fetch(req); }
+    catch (e) { return json({ error: "server", msg: String(e && e.message || e) }, 500); }
+  },
+};
+
+export class DB extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`
+      CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS backups (grp TEXT, mid TEXT, body TEXT, kh TEXT, at INTEGER, PRIMARY KEY (grp, mid));
+      CREATE TABLE IF NOT EXISTS msgs (grp TEXT, pair TEXT, ts INTEGER, id TEXT, body TEXT, PRIMARY KEY (grp, pair, ts, id));
+      CREATE INDEX IF NOT EXISTS msgs_id ON msgs (grp, pair, id);
+      CREATE TABLE IF NOT EXISTS media_meta (grp TEXT, id TEXT, mid TEXT, type TEXT, size INTEGER, parts INTEGER, ts INTEGER, done INTEGER, PRIMARY KEY (grp, id));
+      CREATE TABLE IF NOT EXISTS media (grp TEXT, id TEXT, c INTEGER, data BLOB, PRIMARY KEY (grp, id, c));
+    `);
+    this.vap = null;
+  }
+  // --- petits outils ---
+  one(q, ...a) { const r = this.sql.exec(q, ...a).toArray(); return r[0] || null; }
+  all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
+  kget(k) { const r = this.one("SELECT v FROM kv WHERE k = ?", k); return r ? r.v : null; }
+  kjson(k) { const v = this.kget(k); try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  kset(k, v) { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)", k, typeof v === "string" ? v : JSON.stringify(v)); }
+  backup(grp, mid) { const r = this.one("SELECT body FROM backups WHERE grp = ? AND mid = ?", grp, mid); try { return r ? JSON.parse(r.body) : null; } catch (e) { return null; } }
+  async authed(grp, mid, req) {
+    const key = req.headers.get("x-ofq-key") || "";
+    if (key.length < 20) return "key";
+    const r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh) return "nobackup";
+    return r.kh === await sha(key) ? "" : "locked";
+  }
+  async need(grp, mid, req) { const a = await this.authed(grp, mid, req); return a ? json({ error: a }, a === "locked" ? 403 : 401) : null; }
+  isLeader(grp, mid) { const p = this.backup(grp, mid); return !!(p && p.roster); }
+
+  async fetch(req) {
+    const u = new URL(req.url), p = u.pathname.replace(/\/+$/, "").split("/").slice(2).map(decodeURIComponent);
+    const [what, a, b, c] = p;
+    try {
+      if (what === "backup") return await this.backupApi(req, a, b);
+      if (what === "chat") return await this.chatApi(req, u, a, b);
+      if (what === "media") return await this.mediaApi(req, u, a, b);
+      if (what === "push") return await this.pushApi(req, a, b);
+      if (what === "gif") return await this.gifApi(req, u, a, b, c);
+      if (what === "emoji") return await this.emojiApi(req, a, b);
+      if (what === "sugg") return await this.suggApi(req, a, b);
+      if (what === "import") return await this.importApi(req, u);
+      return json({ error: "not found" }, 404);
+    } catch (e) { return json({ error: "server", msg: String(e && e.message || e) }, 500); }
+  }
+
+  // ---------- sauvegardes ----------
+  async backupApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    if (req.method === "GET") {
+      if (mid) { const e = this.backup(grp, mid); return e ? json(e) : json({ error: "not found" }, 404); }
+      const items = {};
+      for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ? LIMIT 80", grp)) { try { items[r.mid] = JSON.parse(r.body); } catch (e) {} }
+      return json({ items, at: Date.now() });
+    }
+    if (req.method === "PUT") {
+      if (!mid) return json({ error: "mid" }, 400);
+      const key = req.headers.get("x-ofq-key") || "";
+      if (key.length < 20) return json({ error: "key" }, 401);
+      const body = await req.text();
+      if (new TextEncoder().encode(body).length > 1_900_000) return json({ error: "too big" }, 413);
+      let data; try { data = JSON.parse(body); } catch (e) { return json({ error: "json" }, 400); }
+      if (!data || data.owner !== mid) return json({ error: "owner" }, 400);
+      const kh = await sha(key), cur = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+      if (cur && cur.kh && cur.kh !== kh) {
+        const old = req.headers.get("x-ofq-old") || "";
+        if (!old || (await sha(old)) !== cur.kh) return json({ error: "locked" }, 403);
+      }
+      this.sql.exec("INSERT OR REPLACE INTO backups (grp, mid, body, kh, at) VALUES (?, ?, ?, ?, ?)", grp, mid, body, kh, Date.now());
+      return json({ ok: true, at: Date.now() });
+    }
+    return json({ error: "method" }, 405);
+  }
+
+  // ---------- tchat ----------
+  async chatApi(req, u, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    const since = +(u.searchParams.get("since") || 0) || 0;
+    if (req.method === "GET") {
+      if (mid && u.searchParams.get("dms")) {
+        const bad = await this.need(grp, mid, req); if (bad) return bad;
+        const msgs = this.all("SELECT pair, body FROM msgs WHERE grp = ? AND pair != '' AND ts > ? ORDER BY ts DESC", grp, since)
+          .filter(r => r.pair.split("__").includes(mid)).slice(0, 300).reverse().map(r => JSON.parse(r.body));
+        return json({ msgs, at: Date.now() });
+      }
+      const rows = this.all("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND ts > ? ORDER BY ts DESC LIMIT 200", grp, since).reverse();
+      return json({ msgs: rows.map(r => JSON.parse(r.body)), at: Date.now() });
+    }
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    if (!mid) return json({ error: "mid" }, 400);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    body = body || {};
+    const to = typeof body.to === "string" && ID.test(body.to) && body.to !== mid ? body.to : null;
+    const pair = to ? [mid, to].sort().join("__") : "";
+
+    if (body.del) {
+      if (!MSG.test(String(body.del))) return json({ error: "id" }, 400);
+      const r = this.one("SELECT ts, body FROM msgs WHERE grp = ? AND pair = ? AND id = ?", grp, pair, String(body.del));
+      if (!r) return json({ ok: true, gone: true });
+      if (JSON.parse(r.body).mid !== mid) return json({ error: "not yours" }, 403);
+      this.sql.exec("DELETE FROM msgs WHERE grp = ? AND pair = ? AND id = ?", grp, pair, String(body.del));
+      const tomb = { id: rid(), mid, t: "", ts: Date.now(), del: String(body.del) };
+      if (to) tomb.to = to;
+      this.sql.exec("INSERT INTO msgs (grp, pair, ts, id, body) VALUES (?, ?, ?, ?, ?)", grp, pair, tomb.ts, tomb.id, JSON.stringify(tomb));
+      return json({ ok: true, msg: tomb });
+    }
+
+    const t = clean(body.t, 1000);
+    const msg = { id: MSG.test(String(body.id || "")) ? String(body.id) : rid(), mid, t, ts: Date.now() };
+    if (to) msg.to = to;
+    const md = body.media;
+    if (md && MED.test(md.id || "") && (md.kind === "image" || md.kind === "video")) {
+      msg.media = { id: md.id, kind: md.kind, w: Math.min(10000, +md.w || 0), h: Math.min(10000, +md.h || 0) };
+      if (md.kind === "video") { msg.media.dur = Math.min(3600, +md.dur || 0); if (MED.test(md.poster || "")) msg.media.poster = md.poster; }
+      if (md.gif) msg.media.gif = 1;
+    }
+    const g = body.gif;
+    if (g && typeof g.url === "string" && /^https:\/\/media[0-9]*\.giphy\.com\/[\w\-/.]+$/.test(g.url)) {
+      msg.gif = { url: g.url, w: Math.min(2000, +g.w || 0), h: Math.min(2000, +g.h || 0) };
+      if (typeof g.mp4 === "string" && /^https:\/\/media[0-9]*\.giphy\.com\/[\w\-/.]+\.mp4$/.test(g.mp4)) msg.gif.mp4 = g.mp4;
+    }
+    if (body.re && MSG.test(String(body.re.id || ""))) msg.re = { id: String(body.re.id), mid: ID.test(body.re.mid || "") ? body.re.mid : "", t: clean(body.re.t, 120) };
+    if (Array.isArray(body.mn)) msg.mn = body.mn.filter(x => x === "all" || ID.test(String(x))).slice(0, 30);
+    const pl = body.poll;
+    if (pl && !to) {
+      const q = clean(pl.q, 200).trim(), o = (Array.isArray(pl.o) ? pl.o : []).map(x => clean(x, 80).trim()).filter(Boolean).slice(0, 8);
+      if (q && o.length >= 2) msg.poll = { q, o, multi: !!pl.multi };
+    }
+    const rx = body.react;
+    if (rx && MSG.test(String(rx.id || "")) && typeof rx.e === "string" && rx.e.length <= 40 && (/^:[a-z0-9_]{2,24}:$/.test(rx.e) || /\p{Extended_Pictographic}/u.test(rx.e))) msg.react = { id: String(rx.id), e: rx.e, on: rx.on !== false };
+    const sk = body.sticker;
+    if (sk && MED.test(sk.id || "") && NAME.test(sk.name || "")) msg.sticker = { id: sk.id, name: sk.name, gif: sk.gif ? 1 : 0 };
+    const ed = body.edit;
+    if (ed && MSG.test(String(ed.id || "")) && t.trim()) msg.edit = { id: String(ed.id) };
+    const v = body.vote;
+    if (v && MSG.test(String(v.p || "")) && Array.isArray(v.o)) msg.vote = { p: String(v.p), o: v.o.map(n => +n).filter(n => Number.isInteger(n) && n >= 0 && n < 8).slice(0, 8) };
+    if (!t.trim() && !msg.media && !msg.gif && !msg.poll && !msg.vote && !msg.react && !msg.sticker) return json({ error: "empty" }, 400);
+
+    this.sql.exec("INSERT OR REPLACE INTO msgs (grp, pair, ts, id, body) VALUES (?, ?, ?, ?, ?)", grp, pair, msg.ts, msg.id, JSON.stringify(msg));
+    if (!msg.vote && !msg.react && !msg.edit) this.ctx.waitUntil(this.pushGroup(grp, mid, to ? [to] : null, { mn: msg.mn || [] }).catch(() => null));
+    if (Math.random() < 0.05) this.sql.exec("DELETE FROM msgs WHERE ts < ?", Date.now() - KEEP);
+    return json({ ok: true, msg });
+  }
+
+  // ---------- photos et vidéos ----------
+  async mediaApi(req, u, grp, x) {
+    if (!grp || !ID.test(grp) || !x || !ID.test(x)) return json({ error: "bad id" }, 400);
+    if (req.method === "GET") {
+      const id = x;
+      if (!MED.test(id)) return json({ error: "bad id" }, 400);
+      const meta = this.one("SELECT type, size FROM media_meta WHERE grp = ? AND id = ? AND done = 1", grp, id);
+      if (!meta) return json({ error: "not found" }, 404);
+      const size = meta.size, rng = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") || "");
+      let start = 0, end = size - 1, partial = false;
+      if (rng) { partial = true; if (rng[1] !== "") start = +rng[1]; if (rng[2] !== "") end = Math.min(size - 1, +rng[2]); if (rng[1] === "" && rng[2] !== "") { start = Math.max(0, size - +rng[2]); end = size - 1; } }
+      if (start >= size || start > end) return new Response(null, { status: 416, headers: { ...CORS, "content-range": `bytes */${size}` } });
+      end = Math.min(end, (Math.floor(start / PART) + 1) * PART - 1);   // au plus jusqu'à la fin du morceau de 3 Mo
+      const c0 = Math.floor(start / SUB), c1 = Math.floor(end / SUB);
+      const rows = this.all("SELECT c, data FROM media WHERE grp = ? AND id = ? AND c >= ? AND c <= ? ORDER BY c", grp, id, c0, c1);
+      if (rows.length !== c1 - c0 + 1) return json({ error: "part missing" }, 404);
+      const buf = new Uint8Array((c1 - c0 + 1) * SUB); let n = 0;
+      for (const r of rows) { const d = new Uint8Array(r.data); buf.set(d, n); n += d.length; }
+      const body = buf.subarray(start - c0 * SUB, Math.min(n, end - c0 * SUB + 1));
+      if (!partial && size > body.length) partial = true;
+      const h = { ...CORS, "content-type": meta.type, "accept-ranges": "bytes", "content-length": String(body.length), "cache-control": "public, max-age=31536000, immutable" };
+      if (partial) h["content-range"] = `bytes ${start}-${start + body.length - 1}/${size}`;
+      return new Response(body, { status: partial ? 206 : 200, headers: h });
+    }
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    const mid = x, id = u.searchParams.get("id") || "", type = u.searchParams.get("type") || "";
+    const part = +u.searchParams.get("part"), total = +u.searchParams.get("total"), size = +u.searchParams.get("size");
+    if (!MED.test(id) || !TYPES.test(type) || !Number.isInteger(part) || !Number.isInteger(total) || total < 1 || total > MAXPARTS || part < 0 || part >= total || !(size > 0) || size > total * PART) return json({ error: "params" }, 400);
+    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
+    const meta = this.one("SELECT mid, done FROM media_meta WHERE grp = ? AND id = ?", grp, id);
+    if (meta && meta.done) return json({ error: "exists" }, 409);
+    if (part > 0 && (!meta || meta.mid !== mid)) return json({ error: "order" }, 409);
+    if (part === 0 && meta && meta.mid !== mid) return json({ error: "exists" }, 409);
+    const buf = new Uint8Array(await req.arrayBuffer());
+    if (!buf.length || buf.length > PART || (part < total - 1 && buf.length !== PART)) return json({ error: "size" }, 413);
+    if (part === total - 1 && part * PART + buf.length !== size) return json({ error: "size mismatch" }, 400);
+    this.storeMedia(grp, id, part, buf);
+    this.sql.exec("INSERT OR REPLACE INTO media_meta (grp, id, mid, type, size, parts, ts, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", grp, id, mid, type, size, total, Date.now(), part === total - 1 ? 1 : 0);
+    if (part === total - 1) {
+      if (Math.random() < 0.05) this.cleanMedia();
+      return json({ ok: true, done: true, id });
+    }
+    return json({ ok: true, part });
+  }
+  storeMedia(grp, id, part, buf) {
+    for (let o = 0, s = 0; o < buf.length; o += SUB, s++) this.sql.exec("INSERT OR REPLACE INTO media (grp, id, c, data) VALUES (?, ?, ?, ?)", grp, id, part * 2 + s, buf.slice(o, o + SUB));
+  }
+  cleanMedia() {
+    const lim = Date.now() - KEEP;
+    // les médias utilisés comme émojis ou autocollants restent
+    const keep = new Set();
+    for (const r of this.all("SELECT v FROM kv WHERE k LIKE 'emojis/%'")) { try { const l = JSON.parse(r.v); [...l.emojis, ...l.stickers].forEach(e => keep.add(e.media)); } catch (e) {} }
+    for (const r of this.all("SELECT grp, id FROM media_meta")) {
+      const t = tsOfId(r.id);
+      if (t && t < lim && !keep.has(r.id)) { this.sql.exec("DELETE FROM media WHERE grp = ? AND id = ?", r.grp, r.id); this.sql.exec("DELETE FROM media_meta WHERE grp = ? AND id = ?", r.grp, r.id); }
+    }
+  }
+
+  // ---------- notifications (Web Push) ----------
+  async vapid() {
+    if (this.vap) return this.vap;
+    let v = this.kjson("vapid");
+    if (!v) {
+      const kp = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, ["sign", "verify"]);
+      v = { pub: b64u(await crypto.subtle.exportKey("raw", kp.publicKey)), jwk: await crypto.subtle.exportKey("jwk", kp.privateKey) };
+      if (!this.kget("vapid")) this.kset("vapid", v); else v = this.kjson("vapid");
+    }
+    const key = await crypto.subtle.importKey("jwk", v.jwk, { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+    this.vap = { pub: v.pub, key };
+    return this.vap;
+  }
+  async jwt(aud) {
+    const { key } = await this.vapid();
+    const enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+    const head = enc({ typ: "JWT", alg: "ES256" });
+    const body = enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: SITE });
+    const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head + "." + body));
+    return head + "." + body + "." + b64u(sig);
+  }
+  async sendPush(endpoint) {
+    const u = new URL(endpoint);
+    if (u.protocol !== "https:") return 0;
+    const { pub } = await this.vapid();
+    const r = await fetch(endpoint, { method: "POST", headers: { TTL: "86400", Urgency: "high", "Content-Length": "0", Authorization: `vapid t=${await this.jwt(u.origin)}, k=${pub}` } });
+    return r.status;
+  }
+  async pushGroup(grp, exceptMid, only, opts = {}) {
+    const { pub } = await this.vapid();
+    const mn = opts.mn || [], now = Date.now(), targets = [], diag = {};
+    for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
+      const mid = r.mid;
+      if (mid === exceptMid || (only && !only.includes(mid))) continue;
+      let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
+      const s = p && p.sub;
+      if (!s || !s.endpoint) { diag[mid] = "pas abonné"; continue; }
+      if (s.k !== pub) { diag[mid] = "ancienne clé"; continue; }
+      const important = !!only || mn.includes(mid) || mn.includes("all");
+      if (quiet(p.dnd, important)) { diag[mid] = "ne pas déranger"; continue; }
+      targets.push({ ep: s.endpoint, important, mid });
+    }
+    const res = await Promise.all(targets.slice(0, 40).map(async t => {
+      const k = "last/" + hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.ep))).slice(0, 24);
+      if (!t.important && now - (+this.kget(k) || 0) < 15000) { diag[t.mid] = "regroupé"; return -1; }
+      this.kset(k, String(now));
+      const st = await this.sendPush(t.ep).catch(e => "err " + (e.message || e));
+      diag[t.mid] = st;
+      if (st === 404 || st === 410) {   // abonnement mort : on l'oublie pour que le téléphone en refasse un
+        const p = this.backup(grp, t.mid);
+        if (p && p.sub && p.sub.endpoint === t.ep) { p.sub = null; this.sql.exec("UPDATE backups SET body = ? WHERE grp = ? AND mid = ?", JSON.stringify(p), grp, t.mid); }
+      }
+      return st;
+    }));
+    if (!opts.test) this.kset("diag/" + grp, { at: now, r: diag });
+    return { diag, sent: res.filter(s => s >= 200 && s < 300).length, grouped: res.filter(s => s === -1).length, total: targets.length };
+  }
+  async pushApi(req, grp, mid) {
+    if (grp === "key" && req.method === "GET") return json({ pub: (await this.vapid()).pub });
+    if (grp === "diag" && req.method === "GET" && mid && ID.test(mid)) return json(this.kjson("diag/" + mid) || {});
+    if (req.method !== "POST" || !grp || !mid || !ID.test(grp) || !ID.test(mid)) return json({ error: "bad" }, 400);
+    const key = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh || key.length < 20 || r.kh !== await sha(key)) return json({ error: "locked" }, 403);
+    let body = {}; try { body = await req.json(); } catch (e) {}
+    if (body && body.test) return json(Object.assign({ ok: true }, await this.pushGroup(grp, null, [mid], { test: true })));
+    const k = `rl/${grp}/${mid}`;
+    if (Date.now() - (+this.kget(k) || 0) < 20000) return json({ ok: true, skipped: true });
+    this.kset(k, String(Date.now()));
+    return json(Object.assign({ ok: true }, await this.pushGroup(grp, mid)));
+  }
+
+  // ---------- GIF (Giphy) ----------
+  async gifApi(req, u, sub, grp, mid) {
+    if (req.method === "GET") {
+      const key = this.env.GIPHY_KEY || this.kget("gifkey");
+      if (!key) {   // pas encore de clé ici : on passe par l'ancien serveur tant qu'il répond
+        try { const r = await fetch(OLD_API + "gif" + u.search); if (r.ok) return json(await r.json(), 200, { "cache-control": "public, max-age=600" }); } catch (e) {}
+        return json({ nokey: true });
+      }
+      try { return json({ gifs: await giphy(key, (u.searchParams.get("q") || "").slice(0, 60)) }, 200, { "cache-control": "public, max-age=600" }); }
+      catch (e) { return json({ error: "giphy", status: e.status || 0 }, 502); }
+    }
+    if (req.method !== "POST" || sub !== "key") return json({ error: "method" }, 405);
+    if (!grp || !mid || !ID.test(grp) || !ID.test(mid)) return json({ error: "bad" }, 400);
+    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
+    if (!this.isLeader(grp, mid)) return json({ error: "leader only" }, 403);
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    const key = String(body && body.key || "").trim();
+    if (!/^[A-Za-z0-9]{20,64}$/.test(key)) return json({ error: "format" }, 400);
+    try { await giphy(key, "bravo"); } catch (e) { return json({ error: "invalid", status: e.status || 0 }, 400); }
+    this.kset("gifkey", key);
+    return json({ ok: true });
+  }
+
+  // ---------- émojis et autocollants ----------
+  async emojiApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    const kk = "emojis/" + grp, lib = this.kjson(kk) || { emojis: [], stickers: [] };
+    if (req.method === "GET") return json(lib);
+    if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
+    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (body && body.add) {
+      const a = body.add, kind = a.kind === "sticker" ? "sticker" : "emoji", list = kind === "sticker" ? lib.stickers : lib.emojis;
+      if (!NAME.test(a.name || "") || !MED.test(a.media || "")) return json({ error: "bad" }, 400);
+      if (list.some(x => x.name === a.name)) return json({ error: "exists" }, 409);
+      if (list.length >= (kind === "sticker" ? 30 : 50)) return json({ error: "full" }, 409);
+      list.push({ name: a.name, media: a.media, gif: a.gif ? 1 : 0, by: mid, ts: Date.now() });
+    } else if (body && body.del) {
+      const kind = body.del.kind === "sticker" ? "stickers" : "emojis";
+      const it = lib[kind].find(x => x.name === body.del.name); if (!it) return json(lib);
+      if (it.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
+      lib[kind] = lib[kind].filter(x => x !== it);
+    } else return json({ error: "bad" }, 400);
+    this.kset(kk, lib);
+    return json(lib);
+  }
+
+  // ---------- boîte à idées ----------
+  async suggApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    const kk = "sugg/" + grp, box = this.kjson(kk) || { items: [] };
+    if (req.method === "GET") return json(box);
+    if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
+    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (body && body.add) {
+      const t = String(body.add.t || "").trim().slice(0, 500);
+      if (t.length < 3) return json({ error: "short" }, 400);
+      if (box.items.length >= 300) box.items = box.items.filter(x => x.s !== "done" && x.s !== "no").slice(-250);
+      box.items.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), mid, t, ts: Date.now(), votes: [mid], s: "new" });
+    } else if (body && body.vote) {
+      const it = box.items.find(x => x.id === body.vote); if (!it) return json({ error: "gone" }, 404);
+      it.votes = it.votes.includes(mid) ? it.votes.filter(v => v !== mid) : it.votes.concat(mid);
+    } else if (body && body.status) {
+      const it = box.items.find(x => x.id === body.status.id); if (!it) return json({ error: "gone" }, 404);
+      if (!["new", "plan", "done", "no"].includes(body.status.s)) return json({ error: "bad" }, 400);
+      if (!this.isLeader(grp, mid)) return json({ error: "leader only" }, 403);
+      it.s = body.status.s; if (body.status.note != null) it.note = String(body.status.note).slice(0, 300);
+    } else if (body && body.del) {
+      const it = box.items.find(x => x.id === body.del); if (!it) return json(box);
+      if (it.mid !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
+      box.items = box.items.filter(x => x !== it);
+    } else return json({ error: "bad" }, 400);
+    this.kset(kk, box);
+    return json(box);
+  }
+
+  // ---------- déménagement depuis l'ancien serveur (une seule fois, protégé par un jeton) ----------
+  async importApi(req, u) {
+    const tok = u.searchParams.get("tok") || "";
+    if (!tok || hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tok))) !== IMPORT_HASH || this.kget("imported")) return json({ error: "no" }, 403);
+    const grp = u.searchParams.get("g") || "";
+    if (!ID.test(grp)) return json({ error: "g" }, 400);
+    const step = u.searchParams.get("step") || "";
+    if (step === "data") {
+      const get = async p => { const r = await fetch(OLD_API + p); if (!r.ok) throw new Error(p + " " + r.status); return r.json(); };
+      const bk = await get(`backup/${grp}?t=${Date.now()}`), ch = await get(`chat/${grp}?since=0`), em = await get(`emoji/${grp}`), sg = await get(`sugg/${grp}`);
+      let nb = 0, nm = 0;
+      for (const [mid, p] of Object.entries(bk.items || {})) {
+        if (!ID.test(mid) || this.one("SELECT 1 AS x FROM backups WHERE grp = ? AND mid = ?", grp, mid)) continue;
+        if (p) p.sub = null;   // les téléphones se réabonnent avec la nouvelle clé
+        this.sql.exec("INSERT INTO backups (grp, mid, body, kh, at) VALUES (?, ?, ?, NULL, ?)", grp, mid, JSON.stringify(p), Date.now()); nb++;
+      }
+      for (const m of ch.msgs || []) { if (m && m.id && m.ts) { this.sql.exec("INSERT OR IGNORE INTO msgs (grp, pair, ts, id, body) VALUES (?, '', ?, ?, ?)", grp, m.ts, m.id, JSON.stringify(m)); nm++; } }
+      if (!this.kget("emojis/" + grp)) this.kset("emojis/" + grp, { emojis: em.emojis || [], stickers: em.stickers || [] });
+      if (!this.kget("sugg/" + grp)) this.kset("sugg/" + grp, { items: sg.items || [] });
+      // liste des médias à rapatrier
+      const ids = new Set();
+      for (const m of ch.msgs || []) { if (m.media) { ids.add(m.media.id); if (m.media.poster) ids.add(m.media.poster); } if (m.sticker) ids.add(m.sticker.id); }
+      for (const e of [...(em.emojis || []), ...(em.stickers || [])]) ids.add(e.media);
+      return json({ ok: true, backups: nb, msgs: nm, media: [...ids].filter(i => MED.test(i || "")) });
+    }
+    if (step === "media") {   // un seul morceau de 3 Mo par appel
+      const id = u.searchParams.get("id") || "", part = +u.searchParams.get("part") || 0;
+      if (!MED.test(id)) return json({ error: "id" }, 400);
+      if (this.one("SELECT 1 AS x FROM media_meta WHERE grp = ? AND id = ? AND done = 1", grp, id)) return json({ ok: true, done: true, skip: true });
+      const r = await fetch(`${OLD_API}media/${grp}/${id}`, { headers: { range: `bytes=${part * PART}-${part * PART + PART - 1}` } });
+      if (r.status === 404) return json({ ok: true, missing: true });
+      if (!r.ok) return json({ error: "fetch " + r.status }, 502);
+      const cr = /\/(\d+)$/.exec(r.headers.get("content-range") || ""), buf = new Uint8Array(await r.arrayBuffer());
+      const size = cr ? +cr[1] : buf.length, total = Math.ceil(size / PART), type = (r.headers.get("content-type") || "").split(";")[0];
+      if (!TYPES.test(type)) return json({ error: "type " + type }, 400);
+      this.storeMedia(grp, id, part, buf);
+      const done = part === total - 1;
+      this.sql.exec("INSERT OR REPLACE INTO media_meta (grp, id, mid, type, size, parts, ts, done) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", grp, id, "import", type, size, total, Date.now(), done ? 1 : 0);
+      return json({ ok: true, done, next: done ? null : part + 1, size });
+    }
+    if (step === "finish") { this.kset("imported", String(Date.now())); return json({ ok: true }); }
+    if (step === "stats") return json({ backups: this.one("SELECT COUNT(*) AS n FROM backups").n, msgs: this.one("SELECT COUNT(*) AS n FROM msgs").n, media: this.one("SELECT COUNT(*) AS n FROM media_meta WHERE done = 1").n });
+    return json({ error: "step" }, 400);
+  }
+}
+
+const IMPORT_HASH = "dc33510a7b5839a40875ca407ed293cf060324155bad74340ae8598fb20a4d5c";
+
+function quiet(d, important) {
+  if (!d) return false;
+  const now = Date.now();
+  if (d.off) return true;
+  if (+d.until > now) return true;
+  if (Array.isArray(d.quiet) && d.quiet.length === 2) {
+    const local = new Date(now - (+d.tz || 0) * 60000), m = local.getUTCHours() * 60 + local.getUTCMinutes(), [a, b] = d.quiet.map(Number);
+    if (a !== b && (a < b ? (m >= a && m < b) : (m >= a || m < b))) return true;
+  }
+  if ((d.only || d.muteTeam) && !important) return true;
+  return false;
+}
+
+async function giphy(key, q) {
+  const u = q ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(key)}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13&lang=fr`
+    : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(key)}&limit=24&rating=pg-13`;
+  const r = await fetch(u);
+  if (!r.ok) throw Object.assign(new Error("giphy " + r.status), { status: r.status });
+  const j = await r.json();
+  return (j.data || []).map(g => {
+    const f = (g.images || {}).fixed_height || {}, s = (g.images || {}).fixed_height_small || f;
+    return { url: f.url, mp4: f.mp4, w: +f.width || 0, h: +f.height || 0, prev: s.url || f.url, title: g.title || "" };
+  }).filter(x => x.url && /^https:\/\/media[0-9]*\.giphy\.com\//.test(x.url));
+}

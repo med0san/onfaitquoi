@@ -1,0 +1,1 @@
+{ "name": "onfaitquoi-server", "private": true, "devDependencies": { "wrangler": "^4" } }
