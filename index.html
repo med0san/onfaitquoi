@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:31-->
+<!--ofq-build:32-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -629,6 +629,20 @@ ul.clean.refs li::before { position: absolute; left: 0; top: 0; }
 .tuto-alt .thumb { width: 100%; }
 .linkbtn { background: none; border: 0; padding: 0; color: var(--violet-2); text-decoration: underline; font: inherit; cursor: pointer; }
 .toggle { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+
+/* fond d'écran perso */
+#wall { position: fixed; inset: -40px; z-index: -2; background: center / cover no-repeat; display: none; pointer-events: none; }
+#wall-dim { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; background: rgba(var(--bg-rgb), var(--wdim, .55)); }
+html.has-wall #wall, html.has-wall #wall-dim { display: block; }
+html.has-wall body { background: transparent; }
+html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.wall-box { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
+.wall-prev { width: 64px; height: 110px; border-radius: 12px; background: var(--surface-2) center / cover no-repeat; border: 1px solid rgba(255,255,255,.12); display: grid; place-items: center; flex: none; }
+.wall-prev span { font-size: 11px; color: var(--muted, #999); text-align: center; padding: 4px; }
+.wall-btns { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.wall-pick { cursor: pointer; }
+.wall-l { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 14px; }
+.wall-l input { flex: 1; accent-color: var(--lime); }
 </style>
 </head>
 <body>
@@ -660,7 +674,7 @@ ul.clean.refs li::before { position: absolute; left: 0; top: 0; }
 
 <script>
 "use strict";
-const BUILD = 31;
+const BUILD = 32;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -2515,13 +2529,14 @@ async function ensurePushSub(force) {
     const pub = (await r.json()).pub; if (!pub) return;
     let sub = await reg.pushManager.getSubscription();
     const mine = state.subs[state.me];
-    if (!force && sub && mine && mine.k === pub && mine.endpoint === sub.endpoint && Date.now() - (state.subAt || 0) < 24 * 3600e3) return;
+    if (!force && sub && mine && mine.k === pub && mine.endpoint === sub.endpoint && mine.p256dh && Date.now() - (state.subAt || 0) < 24 * 3600e3) return;
     if (sub) {
       const cur = sub.options && sub.options.applicationServerKey ? btoa(String.fromCharCode(...new Uint8Array(sub.options.applicationServerKey))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") : "";
       if (cur !== pub) { try { await sub.unsubscribe(); } catch (e) {} sub = null; }
     }
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(pub) });
-    state.subs[state.me] = { endpoint: sub.toJSON().endpoint, k: pub }; state.subAt = Date.now();
+    const sj = sub.toJSON(), sk = sj.keys || {};
+    state.subs[state.me] = { endpoint: sj.endpoint, k: pub, p256dh: sk.p256dh || "", auth: sk.auth || "" }; state.subAt = Date.now();
     state.notif.on = true; save(true); schedulePush(300);
   } catch (e) { state.sync.err = "push: " + (e.message || e); }
   finally { pushSubBusy = false; }
@@ -3879,6 +3894,10 @@ const KEEP_SHEET = new Set(["pin"]);
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 32, d: "14 déc.", t: "Fonds d'écran et notifs", items: [
+    "🖼️ Mets ta propre photo en fond d'écran : Profil › Thème › Mon fond d'écran (assombrir et flou réglables). Merci Med, IPPO et Ilyes pour l'idée !",
+    "🔔 Les notifs iPhone contiennent maintenant directement le message : plus fiables, même quand le réseau est lent.",
+    "🔁 Si tu ne reçois rien : 🔔 › « M'envoyer une notif test »."] },
   { v: 31, d: "14 déc.", t: "Nouveau serveur", items: [
     "⚡ Le tchat, les photos et les sauvegardes passent sur un nouveau serveur gratuit, sans limite de mises à jour.",
     "🔔 Si tu ne reçois plus les notifs, ouvre 🔔 et touche « M'envoyer une notif test » (ou réactive-les une fois).",
@@ -4995,14 +5014,84 @@ function applyTheme() {
   r.setProperty("--bg", g[1]); r.setProperty("--surface", g[2]); r.setProperty("--surface-2", g[3]); r.setProperty("--surface-3", g[4]);
   const mc = document.querySelector('meta[name="theme-color"]'); if (mc) mc.setAttribute("content", g[1]);
   r.setProperty("--bg-rgb", g[1].match(/\w\w/g).map(x => parseInt(x, 16)).join(","));
+  r.setProperty("--surf-rgb", g[2].match(/\w\w/g).map(x => parseInt(x, 16)).join(","));
+  r.setProperty("--surf2-rgb", g[3].match(/\w\w/g).map(x => parseInt(x, 16)).join(","));
+  wallApply();
 }
+
+/* ---------- fond d'écran perso (photo de la galerie, gardée seulement sur ce téléphone) ---------- */
+let wallUrl = null, wallLoaded = false;
+function wallDb() {
+  return new Promise((ok, ko) => { try { const q = indexedDB.open("ofq-wall", 1); q.onupgradeneeded = () => q.result.createObjectStore("w"); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); } catch (e) { ko(e); } });
+}
+async function wallGet() { const db = await wallDb(); return new Promise(ok => { const r = db.transaction("w").objectStore("w").get("img"); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); }
+async function wallPut(blob) { const db = await wallDb(); return new Promise((ok, ko) => { const tx = db.transaction("w", "readwrite"); blob ? tx.objectStore("w").put(blob, "img") : tx.objectStore("w").delete("img"); tx.oncomplete = () => ok(); tx.onerror = () => ko(tx.error); }); }
+function wallEls() {
+  let w = document.getElementById("wall");
+  if (!w) { w = document.createElement("div"); w.id = "wall"; const d = document.createElement("div"); d.id = "wall-dim"; document.body.prepend(d); document.body.prepend(w); }
+  return w;
+}
+function wallApply() {
+  const t = state.theme || {}, on = !!(t.wall && wallUrl);
+  if (!document.body) return;
+  document.documentElement.classList.toggle("has-wall", on);
+  const w = wallEls();
+  w.style.backgroundImage = on ? `url("${wallUrl}")` : "";
+  w.style.filter = on && +t.wblur ? `blur(${+t.wblur}px)` : "";
+  document.documentElement.style.setProperty("--wdim", String((t.wdim == null ? 55 : +t.wdim) / 100));
+  if (t.wall && !wallLoaded) {
+    wallLoaded = true;
+    wallGet().then(b => { if (b) { wallUrl = URL.createObjectURL(b); wallApply(); } else { state.theme.wall = false; save(true); } }).catch(() => {});
+  }
+}
+function wallShrink(file) {
+  return new Promise((ok, ko) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const M = 1400, k = Math.min(1, M / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement("canvas");
+      c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(b => b ? ok(b) : ko(new Error("image")), "image/jpeg", 0.82);
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); ko(new Error("image")); };
+    img.src = u;
+  });
+}
+async function wallPick(file) {
+  if (!file || !/^image\//.test(file.type || "image/")) return;
+  try {
+    const b = await wallShrink(file);
+    await wallPut(b);
+    if (wallUrl) URL.revokeObjectURL(wallUrl);
+    wallUrl = URL.createObjectURL(b); wallLoaded = true;
+    state.theme = Object.assign({ wdim: 55, wblur: 0 }, state.theme, { wall: true }); save(true); applyTheme(); vib(10);
+    toast("Fond d'écran posé ✨"); softRender();
+  } catch (e) { toast("Impossible de lire cette photo"); }
+}
+document.addEventListener("change", e => { if (e.target && e.target.id === "wall-file") { wallPick(e.target.files && e.target.files[0]); e.target.value = ""; } });
+document.addEventListener("input", e => {
+  const x = e.target; if (!x || !x.classList || !x.classList.contains("wall-rng")) return;
+  state.theme = Object.assign({}, state.theme, { [x.dataset.k]: +x.value }); wallApply(); clearTimeout(wallApply.t); wallApply.t = setTimeout(() => save(true), 400);
+});
 function themeCard() {
   const t = state.theme || {};
   return `<h2>Thème</h2><div class="card"><p class="small muted">Change la couleur de l'appli et le fond. Seulement sur ton téléphone.</p>
     <p class="lbl" style="margin-top:12px">Couleur</p><div class="th-row">${Object.entries(ACCENTS).map(([k, [n, c]]) => `<button type="button" class="th-sw" data-act="theme" data-k="acc" data-v="${k}" aria-pressed="${(t.acc || "lime") === k}"><i style="background:${c}"></i>${n}</button>`).join("")}</div>
-    <p class="lbl" style="margin-top:12px">Fond</p><div class="th-row">${Object.entries(BGS).map(([k, [n, b, s1]]) => `<button type="button" class="th-sw" data-act="theme" data-k="bg" data-v="${k}" aria-pressed="${(t.bg || "noir") === k}" style="background:${s1}"><i style="background:${b};border:1px solid rgba(255,255,255,.2)"></i>${n}</button>`).join("")}</div></div>`;
+    <p class="lbl" style="margin-top:12px">Fond</p><div class="th-row">${Object.entries(BGS).map(([k, [n, b, s1]]) => `<button type="button" class="th-sw" data-act="theme" data-k="bg" data-v="${k}" aria-pressed="${(t.bg || "noir") === k}" style="background:${s1}"><i style="background:${b};border:1px solid rgba(255,255,255,.2)"></i>${n}</button>`).join("")}</div>
+    <p class="lbl" style="margin-top:14px">Mon fond d'écran</p>
+    <div class="wall-box">
+      <div class="wall-prev"${t.wall && wallUrl ? ` style="background-image:url('${wallUrl}')"` : ""}>${t.wall && wallUrl ? "" : "<span>Aucune photo</span>"}</div>
+      <div class="wall-btns">
+        <label class="btn ghost wall-pick">📷 ${t.wall ? "Changer la photo" : "Choisir une photo"}<input type="file" id="wall-file" accept="image/*" hidden></label>
+        ${t.wall ? `<button type="button" class="btn small ghost" data-act="wallrm">Retirer</button>` : ""}
+      </div>
+    </div>
+    ${t.wall ? `<label class="wall-l">Assombrir <input type="range" class="wall-rng" data-k="wdim" min="15" max="85" step="5" value="${t.wdim == null ? 55 : t.wdim}"></label>
+    <label class="wall-l">Flou <input type="range" class="wall-rng" data-k="wblur" min="0" max="20" step="1" value="${+t.wblur || 0}"></label>` : ""}
+    <p class="small muted" style="margin-top:8px">La photo reste sur ton téléphone, les autres ne la voient pas.</p></div>`;
 }
 function themeAct(act, b) {
+  if (act === "wallrm") { state.theme = Object.assign({}, state.theme, { wall: false }); wallPut(null).catch(() => {}); if (wallUrl) URL.revokeObjectURL(wallUrl); wallUrl = null; save(true); applyTheme(); softRender(); return true; }
   if (act !== "theme") return false;
   state.theme = Object.assign({}, state.theme, { [b.dataset.k]: b.dataset.v }); save(true); applyTheme(); vib(8);
   document.querySelectorAll(`.th-sw[data-k="${b.dataset.k}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
@@ -5579,6 +5668,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:31-->
+<!--ofq-end:32-->
 </body>
 </html>

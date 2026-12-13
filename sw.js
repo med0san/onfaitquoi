@@ -1,5 +1,5 @@
 const OFQ_API = "https://onfaitquoi.mohamedetsonordinateur.workers.dev/api/";
-const C = "ofq-v31";
+const C = "ofq-v32";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== "ofq-meta").map(x => caches.delete(x))))); self.clients.claim(); });
@@ -25,16 +25,26 @@ async function shown(ids) {
   try { const r = await c.match("shown.json"); return r ? await r.json() : []; } catch (e) { return []; }
 }
 self.addEventListener("push", e => {
-  e.waitUntil((async () => {
+  let pl = null; try { pl = e.data ? e.data.json() : null; } catch (err) { pl = null; }
+  e.waitUntil(handlePush(pl).catch(async () => {
+    // filet de sécurité : sur iPhone, un push sans notification affichée finit par couper les notifs
+    const n = (pl && pl.notification) || {};
+    await self.registration.showNotification(n.title || "On fait quoi ?", { body: n.body || "Du nouveau dans l'équipe", tag: n.tag || "ofq", renotify: true, icon: "icon-192.png", badge: "icon-192.png", data: { tab: n.tag === "chat" ? "chat" : "" } });
+  }));
+});
+async function handlePush(pl) {
+    if (pl && pl.ofq && pl.ofq.test) { const n = pl.notification || {}; return self.registration.showNotification(n.title || "🔔 Test réussi", { body: n.body || "", tag: "test", icon: "icon-192.png", badge: "icon-192.png" }); }
     const m = await meta(), done = await shown();
     const items = [];
+    // 0) le message est déjà dans la notif (contenu chiffré envoyé par le serveur)
+    if (pl && pl.ofq && pl.ofq.m) { const x = pl.ofq.m; items.push({ id: "c" + x.id, at: x.ts, chat: true, title: x.title, n: x.n }); }
     // 1) messages du tchat (directement depuis notre serveur, toujours à jour)
     if (m.group) {
       try {
-        const r = await fetch(`${OFQ_API}chat/${m.group}?since=${Date.now() - 6 * 3600e3}`, { cache: "no-store" });
+        const r = await fetch(`${OFQ_API}chat/${m.group}?since=${Date.now() - 6 * 3600e3}`, { cache: "no-store", signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
         const j = await r.json();
         for (const x of j.msgs || []) {
-          if (x.mid === m.me || x.vote || x.del) continue;
+          if (x.mid === m.me || x.vote || x.del || x.react || x.edit || items.some(i => i.id === "c" + x.id)) continue;
           const nm = (m.names || {})[x.mid] || "Un pote", ping = Array.isArray(x.mn) && (x.mn.includes(m.me) || x.mn.includes("all"));
           items.push({ id: "c" + x.id, at: x.ts, chat: true, title: ping ? `📣 ${nm} t'a mentionné` : `💬 ${nm}`, n: x.t || (x.media ? (x.media.gif ? "GIF" : x.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo") : x.gif ? "GIF" : x.poll ? "📊 Sondage : " + x.poll.q : "…") });
         }
@@ -43,7 +53,7 @@ self.addEventListener("push", e => {
     // 2) le reste (séances, records, présences) depuis le canal de l'équipe
     if (m.topic) {
       try {
-        const r = await fetch(`https://ntfy.sh/${m.topic}/json?poll=1&since=6h`);
+        const r = await fetch(`https://ntfy.sh/${m.topic}/json?poll=1&since=6h`, { signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined });
         for (const line of (await r.text()).split("\n")) {
           try { const x = JSON.parse(line); if (x.event !== "message") continue; const d = JSON.parse(x.message); if (d.k === "chat") continue; if (d.n && d.from !== m.owner && (!d.to || String(d.to).split(",").includes(m.me))) items.push({ id: x.id, at: x.time * 1000, n: d.n, pr: d.pr, d: d.d, tt: d.tt, tab: d.tab }); } catch (err) {}
         }
@@ -69,8 +79,7 @@ self.addEventListener("push", e => {
       body = pick ? pick.n.slice(0, 180) + (fresh.length > 1 ? ` (+${fresh.length - 1})` : "") : "Du nouveau dans l'équipe";
       await self.registration.showNotification(title, { body, tag, icon: "icon-192.png", badge: "icon-192.png", data: { tab: (pick && pick.tab) || "" } });
     }
-  })());
-});
+}
 self.addEventListener("notificationclick", e => {
   e.notification.close();
   const t = (e.notification.data || {}).tab || "";

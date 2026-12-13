@@ -177,7 +177,7 @@ export class DB extends DurableObject {
     if (!t.trim() && !msg.media && !msg.gif && !msg.poll && !msg.vote && !msg.react && !msg.sticker) return json({ error: "empty" }, 400);
 
     this.sql.exec("INSERT OR REPLACE INTO msgs (grp, pair, ts, id, body) VALUES (?, ?, ?, ?, ?)", grp, pair, msg.ts, msg.id, JSON.stringify(msg));
-    if (!msg.vote && !msg.react && !msg.edit) this.ctx.waitUntil(this.pushGroup(grp, mid, to ? [to] : null, { mn: msg.mn || [] }).catch(() => null));
+    if (!msg.vote && !msg.react && !msg.edit) this.ctx.waitUntil(this.pushGroup(grp, mid, to ? [to] : null, { mn: msg.mn || [], msg }).catch(() => null));
     if (Math.random() < 0.05) this.sql.exec("DELETE FROM msgs WHERE ts < ?", Date.now() - KEEP);
     return json({ ok: true, msg });
   }
@@ -262,12 +262,30 @@ export class DB extends DurableObject {
     const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode(head + "." + body));
     return head + "." + body + "." + b64u(sig);
   }
-  async sendPush(endpoint) {
+  async sendPush(endpoint, sub, payload) {
     const u = new URL(endpoint);
     if (u.protocol !== "https:") return 0;
     const { pub } = await this.vapid();
-    const r = await fetch(endpoint, { method: "POST", headers: { TTL: "86400", Urgency: "high", "Content-Length": "0", Authorization: `vapid t=${await this.jwt(u.origin)}, k=${pub}` } });
+    const h = { TTL: "86400", Urgency: "high", Authorization: `vapid t=${await this.jwt(u.origin)}, k=${pub}` };
+    let body = null;
+    if (payload && sub && sub.p256dh && sub.auth) {
+      try { body = await encrypt(sub.p256dh, sub.auth, new TextEncoder().encode(JSON.stringify(payload))); h["Content-Encoding"] = "aes128gcm"; h["Content-Type"] = "application/octet-stream"; }
+      catch (e) { body = null; }
+    }
+    if (!body) h["Content-Length"] = "0";
+    const r = await fetch(endpoint, { method: "POST", headers: h, body });
     return r.status;
+  }
+  nameOf(grp, mid) {
+    for (const r of this.all("SELECT body FROM backups WHERE grp = ?", grp)) {
+      try { const p = JSON.parse(r.body); const m = (p.members || []).find(x => x && x.id === mid && x.name); if (m) return String(m.name).slice(0, 40); } catch (e) {}
+    }
+    return "Un pote";
+  }
+  note(grp, msg) {
+    const nm = this.nameOf(grp, msg.mid);
+    const what = msg.t || (msg.media ? (msg.media.gif ? "GIF" : msg.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo") : msg.gif ? "GIF" : msg.sticker ? "Autocollant" : msg.poll ? "📊 Sondage : " + msg.poll.q : "…");
+    return { nm, title: msg.to ? `🔒 ${nm}` : `💬 ${nm}`, body: what.slice(0, 180) };
   }
   async pushGroup(grp, exceptMid, only, opts = {}) {
     const { pub } = await this.vapid();
@@ -281,13 +299,19 @@ export class DB extends DurableObject {
       if (s.k !== pub) { diag[mid] = "ancienne clé"; continue; }
       const important = !!only || mn.includes(mid) || mn.includes("all");
       if (quiet(p.dnd, important)) { diag[mid] = "ne pas déranger"; continue; }
-      targets.push({ ep: s.endpoint, important, mid });
+      targets.push({ ep: s.endpoint, sub: s, important, mid, ping: mn.includes(mid) || mn.includes("all") });
     }
     const res = await Promise.all(targets.slice(0, 40).map(async t => {
       const k = "last/" + hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t.ep))).slice(0, 24);
       if (!t.important && now - (+this.kget(k) || 0) < 15000) { diag[t.mid] = "regroupé"; return -1; }
       this.kset(k, String(now));
-      const st = await this.sendPush(t.ep).catch(e => "err " + (e.message || e));
+      let pl = null;
+      if (opts.test) pl = { web_push: 8030, notification: { title: "🔔 Test réussi", body: "Les notifications marchent sur ce téléphone 👍", navigate: SITE, tag: "test" }, ofq: { test: 1 } };
+      else if (opts.msg) {
+        const n = opts.note || this.note(grp, opts.msg), title = t.ping ? `📣 ${n.nm} t'a mentionné` : n.title;
+        pl = { web_push: 8030, notification: { title, body: n.body, navigate: SITE + "#chat", tag: "chat" }, ofq: { chat: 1, m: { id: opts.msg.id, mid: opts.msg.mid, ts: opts.msg.ts, to: opts.msg.to || null, mn: opts.msg.mn || [], title, n: n.body } } };
+      } else pl = { web_push: 8030, notification: { title: "On fait quoi ?", body: "Du nouveau dans l'équipe 💪", navigate: SITE, tag: "ofq" }, ofq: {} };
+      const st = await this.sendPush(t.ep, t.sub, pl).catch(e => "err " + (e.message || e));
       diag[t.mid] = st;
       if (st === 404 || st === 410) {   // abonnement mort : on l'oublie pour que le téléphone en refasse un
         const p = this.backup(grp, t.mid);
@@ -464,3 +488,29 @@ async function giphy(key, q) {
     return { url: f.url, mp4: f.mp4, w: +f.width || 0, h: +f.height || 0, prev: s.url || f.url, title: g.title || "" };
   }).filter(x => x.url && /^https:\/\/media[0-9]*\.giphy\.com\//.test(x.url));
 }
+
+// Chiffrement du contenu des notifications (RFC 8291, aes128gcm) : le texte arrive directement dans la notif.
+const unb64u = s => { s = String(s).replace(/-/g, "+").replace(/_/g, "/"); while (s.length % 4) s += "="; return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+const cat = (...a) => { const o = new Uint8Array(a.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of a) { o.set(x, i); i += x.length; } return o; };
+async function hkdf(salt, ikm, info, len) {
+  const k = await crypto.subtle.importKey("raw", ikm, "HKDF", false, ["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({ name: "HKDF", hash: "SHA-256", salt, info }, k, len * 8));
+}
+async function encrypt(p256dh, auth, data) {
+  const ua = unb64u(p256dh), au = unb64u(auth);
+  if (ua.length !== 65 || au.length < 16) throw new Error("keys");
+  const eph = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);
+  const as = new Uint8Array(await crypto.subtle.exportKey("raw", eph.publicKey));
+  const uaKey = await crypto.subtle.importKey("raw", ua, { name: "ECDH", namedCurve: "P-256" }, false, []);
+  const shared = new Uint8Array(await crypto.subtle.deriveBits({ name: "ECDH", public: uaKey }, eph.privateKey, 256));
+  const te = new TextEncoder();
+  const ikm = await hkdf(au, shared, cat(te.encode("WebPush: info\0"), ua, as), 32);
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const cek = await hkdf(salt, ikm, te.encode("Content-Encoding: aes128gcm\0"), 16);
+  const nonce = await hkdf(salt, ikm, te.encode("Content-Encoding: nonce\0"), 12);
+  const key = await crypto.subtle.importKey("raw", cek, "AES-GCM", false, ["encrypt"]);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: nonce }, key, cat(data, new Uint8Array([2]))));
+  const head = new Uint8Array(21); head.set(salt); new DataView(head.buffer).setUint32(16, 4096); head[20] = 65;
+  return cat(head, as, ct);
+}
+
