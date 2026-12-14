@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:40-->
+<!--ofq-build:41-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -878,7 +878,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 40;
+const BUILD = 41;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1348,7 +1348,8 @@ function viewSeance() {
   if (state.me && state.me !== "all" && d.date === tk && !draftHasData()) h += isOff(state.me, tk)
     ? `<div class="card"><div class="row between"><span class="small">Tu as dit à l'équipe que tu ne venais pas.</span><button type="button" class="swap" data-act="off" data-v="0">Finalement je viens</button></div></div>`
     : `<button type="button" class="btn ghost block sm" style="margin-top:12px" data-act="off" data-v="1">Je ne viens pas aujourd'hui</button>`;
-  if (state.me && state.me !== "all") h += isInvisible(state.me)
+  if (state.me && state.me !== "all" && curGroup().noInvis) h += `<p class="xs muted" style="margin-top:10px;text-align:center">👻 Mode invisible désactivé par ${esc(leaderName())} : l'équipe voit quand tu es à la salle.</p>`;
+  else if (state.me && state.me !== "all") h += isInvisible(state.me)
     ? `<button type="button" class="ghost-pill on" data-act="invisible" data-v="0"><span>👻</span><span><b>Mode invisible</b> : les autres ne voient pas que tu es à la salle</span><span class="gp-x">Désactiver</span></button>`
     : `<button type="button" class="ghost-pill" data-act="invisible" data-v="1"><span>👻</span>Passer en mode invisible</button>`;
   h += teamBar();
@@ -1794,7 +1795,8 @@ function viewProfils() {
     ${state.sync.err === "nokey" ? `<div class="row between" style="margin-top:8px;gap:8px"><p class="xs" style="color:var(--amber)">Sauvegarde en ligne en pause : entre ton code une fois pour l'activer.</p><button type="button" class="btn primary sm" data-act="unlock">Activer</button></div>` : state.sync.err === "locked" ? `<p class="xs" style="color:var(--amber);margin-top:6px">Sauvegarde refusée : ton code a changé ailleurs. Déconnecte-toi puis reconnecte-toi avec ton code actuel.</p>` : state.sync.blobOk === false ? `<p class="xs" style="color:var(--amber);margin-top:6px">Sauvegarde en ligne indisponible pour l'instant : les séances passent quand même par le canal de l'équipe. Réessaie plus tard.</p>` : ""}}
     <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost sm" data-act="sync">Synchroniser maintenant</button><button type="button" class="btn ghost sm" data-act="pinchange">🔒 ${meM && pinSet(meM) ? "Changer mon code" : "Créer mon code"}</button><button type="button" class="btn ghost sm" data-act="upcheck">Vérifier les mises à jour</button><button type="button" class="btn ghost sm" data-act="clog">📜 Nouveautés</button></div>
     <p class="xs dim" style="margin-top:8px">${esc(versionLine())}</p>
-    ${meM ? `<div class="toggle" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div><b>👻 Mode invisible</b><p class="xs muted">Les autres ne voient pas quand tu es à la salle ni quand tu finis ta séance : pas de message dans le fil, pas de notif. Ta séance est quand même sauvegardée et apparaît dans le calendrier.</p></div>
+    ${meM && curGroup().noInvis ? `<p class="xs muted" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">👻 Mode invisible désactivé dans le groupe par ${esc(leaderName())}.</p>` : ""}
+    ${meM && !curGroup().noInvis ? `<div class="toggle" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)"><div><b>👻 Mode invisible</b><p class="xs muted">Les autres ne voient pas quand tu es à la salle ni quand tu finis ta séance : pas de message dans le fil, pas de notif. Ta séance est quand même sauvegardée et apparaît dans le calendrier.</p></div>
       <button type="button" class="btn ${meM.invisible ? "primary" : "ghost"} sm" data-act="invisible" data-v="${meM.invisible ? 0 : 1}">${meM.invisible ? "Désactiver" : "Activer"}</button></div>` : ""}</div>
     ${noLeaderCard()}
     <h2>Groupe</h2><div class="card"><div class="row between"><div><b>${esc(curGroup().name)}</b><p class="xs muted">Code : <b class="mono" style="color:var(--lime);letter-spacing:.08em">${esc(curGroup().code)}</b> · ${state.members.length} membre${state.members.length > 1 ? "s" : ""}</p></div><button type="button" class="btn ghost sm" data-act="grpcopy">Partager</button></div>
@@ -2588,7 +2590,7 @@ function myPayload() {
     runs: (state.runs || []).filter(r => r.mid === state.me),
     sub: state.me && state.subs[state.me] || null,
     gym: state.gym && state.gym[state.me] || null,
-    roster: isLeader() && Array.isArray(g.roster) ? { ids: g.roster, v: g.rv || 1, name: g.name } : null,
+    roster: isLeader() && Array.isArray(g.roster) ? { ids: g.roster, v: g.rv || 1, name: g.name, ni: !!g.noInvis } : null,
     dnd: state.notifConf ? { until: +state.notifConf.dndUntil || 0, quiet: state.notifConf.quiet || null, tz: new Date().getTimezoneOffset(), only: !!state.notifConf.only, off: !!state.notifConf.off, muteTeam: !!state.notifConf.muteTeam } : null
   };
 }
@@ -2601,7 +2603,7 @@ function absorb(p, who) {
   if (!p || typeof p !== "object") return;
   const o = p.owner;
   if (!o || (who && o !== who)) return;
-  if (p.roster && o === grpLeader()) applyRoster({ from: o, leader: o, ids: p.roster.ids, v: p.roster.v, name: p.roster.name });
+  if (p.roster && o === grpLeader()) applyRoster(Object.assign({ from: o, leader: o, ids: p.roster.ids, v: p.roster.v, name: p.roster.name }, "ni" in p.roster ? { ni: p.roster.ni } : {}));
   if (!inRoster(o) && o !== state.me) return;   // sauvegarde d'une personne du groupe seulement
   mergeLogs((p.logs || []).filter(l => logOk(l, o)));
   mergeDeleted((p.deleted || []).filter(id => delOk(id, o)));
@@ -2673,7 +2675,7 @@ function softRender() {
   animate = false; render(true);
 }
 /* événements de l'appli */
-const isInvisible = mid => { const m = member(mid); return !!(m && m.invisible); };
+const isInvisible = mid => { const m = member(mid); return !!(m && m.invisible && !curGroup().noInvis); };
 function announceLog(log, prs) {
   const m = member(Object.keys(log.entries)[0]); if (!m) return;
   /* mode invisible : la séance est sauvegardée et partagée en silence (pas de message, pas de notif) */
@@ -3911,7 +3913,7 @@ function publishRoster() {
   g.roster = roster() ? roster().slice() : teamMembers().map(m => m.id);
   if (!g.roster.includes(state.me)) g.roster.unshift(state.me);
   g.leader = state.me; g.rv = (g.rv || 0) + 1; save(true);
-  publish({ k: "roster", leader: state.me, ids: g.roster, name: g.name, v: g.rv });
+  publish({ k: "roster", leader: state.me, ids: g.roster, name: g.name, v: g.rv, ni: !!g.noInvis });
 }
 function applyRoster(d) {
   const g = curGroup();
@@ -3921,6 +3923,7 @@ function applyRoster(d) {
   if ((d.v || 0) <= (g.rv || 0) && g.leader) return false;   // version plus ancienne
   g.leader = d.leader; g.roster = d.ids.slice(0, 60); g.rv = d.v || 1;
   if (d.name && typeof d.name === "string") g.name = d.name.slice(0, 40);
+  if ("ni" in d) g.noInvis = !!d.ni;
   const wasPending = g.pending;
   if (state.me && g.roster.includes(state.me)) {
     if (wasPending) { g.pending = false; setTimeout(() => { announceMe(); schedulePush(300); toast(`${leaderName()} t'a accepté dans « ${g.name} » 🎉`); confetti(["#c6f19d", "#a78bfa", "#ffffff"]); state.sync.since = null; syncNow(); }, 300); }
@@ -4088,6 +4091,8 @@ function requestsCard() {
   if (reqs.length) h += reqs.map(r => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row">${avatar(r.m)}<div><b>${esc(r.m.name)}</b><p class="xs muted">${esc(GOALS[r.m.goal] ? GOALS[r.m.goal].label : "")} · ${isStreet(r.m) ? "sans salle" : "en salle"} · demandé ${new Date(r.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</p></div></div>
       <div class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="jacc" data-id="${esc(r.m.id)}">Accepter</button><button type="button" class="btn ghost sm" data-act="jrej" data-id="${esc(r.m.id)}" aria-label="Refuser ${esc(r.m.name)}">✕</button></div></div>`).join("");
   else h += `<p class="small muted">Pas de demande en attente. Partage le code <b class="mono" style="color:var(--lime)">${esc(g.code)}</b> : tu valides chaque nouvelle personne ici.</p>`;
+  h += `<div class="toggle" style="margin:10px 0 12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div><b>👻 Mode invisible autorisé</b><p class="xs muted">${g.noInvis ? "Désactivé : tout le monde est visible à la salle." : "Chacun peut se cacher quand il est à la salle."}</p></div>
+    <button type="button" class="btn ${g.noInvis ? "ghost" : "primary"} sm" data-act="noinvis" data-v="${g.noInvis ? 0 : 1}">${g.noInvis ? "Autoriser" : "Désactiver"}</button></div>`;
   h += `<details class="acc" style="background:rgba(0,0,0,.2)"><summary><b>Membres (${team.length})</b></summary><div class="body">${team.map(m => `<div class="row between" style="padding:6px 0;flex-wrap:wrap;gap:6px"><span class="row">${avatar(m)}<b>${esc(m.name)}</b>${m.id === state.me ? ' <span class="tag">leader</span>' : ""}</span>${m.id === state.me ? "" : `<span class="row" style="gap:6px"><button type="button" class="swap" data-act="pinreset" data-id="${esc(m.id)}">Code oublié</button><button type="button" class="swap" data-act="kick" data-id="${esc(m.id)}">Retirer</button></span>`}</div>`).join("")}</div></details></div>`;
   return h;
 }
@@ -4113,6 +4118,9 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 41, d: "15 déc.", t: "Règle du groupe", items: [
+    "👻 Le chef peut désactiver le mode invisible pour tout le groupe (Profils › Ton groupe). Tout le monde est prévenu dans le tchat.",
+    "🔄 Les mises à jour importantes s'installent maintenant tout de suite, sans attendre."] },
   { v: 40, d: "14 déc.", t: "Bouton QR corrigé", items: [
     "🎫 « Mon QR » ouvre bien l'appli Fitness Park (au lieu d'une page « Élément introuvable »).",
     "📲 Android : nouvelle appli (19) à installer une fois, elle retrouve Fitness Park même si son nom change."] },
@@ -6228,6 +6236,7 @@ async function webCheck(force) {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
     const v = await r.json();
+    if (v.build > BUILD && v.force && BUILD < v.force) { toast("Mise à jour obligatoire…"); setTimeout(() => applyUpdate(), 1800); return; }
     window.__ofqUpdate(v.build > BUILD ? v.build : force ? 0 : -2);
   } catch (e) { if (force) window.__ofqUpdate(-1); }
 }
@@ -6618,8 +6627,18 @@ async function handleAct(b) {
   else if (act === "runsave") { const r = saveRun(b.dataset.id); if (r) { closeSheet(null); animate = false; render(true); confetti(["#c6f19d", "#8fd3ff", "#ffffff"]); toast(`${fmt(r.km)} km en ${fmtDur(r.s)} · ${pace(r.km, r.s)}`); checkTrophies(r.mid); } }
   else if (act === "rundel") { const rr = (state.runs || []).find(r => r.id === b.dataset.id); if (!rr || rr.mid !== state.me) { toast("Ce n'est pas ta course"); return; } const ok = await ask("Supprimer cette course ?", [{ label: "Supprimer", value: true, cls: "danger" }, { label: "Annuler", value: false }]); if (ok) { mergeDeleted([b.dataset.id]); state.runs = (state.runs || []).filter(r => r.id !== b.dataset.id); publish({ k: "del", ids: [b.dataset.id] }); schedulePush(); save(true); render(true); } }
   else if (act === "water") { addWater(b.dataset.id, +b.dataset.v); animate = false; render(true); vib(15); }
+  else if (act === "noinvis") {
+    if (!isLeader()) return;
+    const off = b.dataset.v === "1", g = curGroup();
+    const ok = await ask(off ? "Désactiver le mode invisible pour tout le groupe ? Chacun sera prévenu, et toi aussi tu seras visible." : "Autoriser à nouveau le mode invisible ?", [{ label: off ? "Désactiver" : "Autoriser", value: true, cls: "primary" }, { label: "Annuler", value: false }]); if (!ok) return;
+    g.noInvis = off; publishRoster(); schedulePush(300); render(true);
+    const me = member(state.me), txt = off ? `👻 ${me.name} a désactivé le mode invisible dans le groupe : tout le monde voit qui est à la salle.` : `👻 ${me.name} a réautorisé le mode invisible.`;
+    postChat({ t: txt }).then(m => { if (m) { state.chat = state.chat || []; chatMerge([Object.assign({}, m, { ok: true })]); chatRefresh(); } }).catch(() => {});
+    toast(off ? "Mode invisible désactivé pour tout le groupe" : "Mode invisible autorisé");
+  }
   else if (act === "invisible") {
     const m = member(state.me); if (!m) return;
+    if (curGroup().noInvis) { toast(`Mode invisible désactivé par ${leaderName()}`); return; }
     m.invisible = b.dataset.v === "1"; touch(m); save(true);
     publish({ k: "prof", m }); schedulePush(500);
     animate = false; render(true); vib(30);
@@ -6828,6 +6847,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:40-->
+<!--ofq-end:41-->
 </body>
 </html>
