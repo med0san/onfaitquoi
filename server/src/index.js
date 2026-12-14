@@ -12,8 +12,8 @@ const CORS = {
 };
 const ID = /^[A-Za-z0-9_-]{1,40}$/, MSG = /^[A-Za-z0-9]{4,32}$/, MED = /^[a-z0-9]{10,40}$/, NAME = /^[a-z0-9_]{2,24}$/;
 const KEEP = 45 * 864e5;
-const PART = 3_000_000, SUB = 1_500_000, MAXPARTS = 27;
-const TYPES = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|3gpp|x-m4v))$/;
+const PART = 3_000_000, SUB = 1_500_000, MAXPARTS = 70;   // jusqu'à ~200 Mo
+const TYPES = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|3gpp|x-m4v)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav))$/;
 const OLD_API = "https://onfaitquoi-app.netlify.app/api/";
 const SITE = "https://med0san.github.io/onfaitquoi/";
 
@@ -78,6 +78,7 @@ export class DB extends DurableObject {
       if (what === "gif") return await this.gifApi(req, u, a, b, c);
       if (what === "emoji") return await this.emojiApi(req, a, b);
       if (what === "sugg") return await this.suggApi(req, a, b);
+      if (what === "defi") return await this.defiApi(req, a, b);
       if (what === "import") return await this.importApi(req, u);
       return json({ error: "not found" }, 404);
     } catch (e) { return json({ error: "server", msg: String(e && e.message || e) }, 500); }
@@ -127,7 +128,7 @@ export class DB extends DurableObject {
       const rows = this.all("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND ts > ? ORDER BY ts DESC LIMIT 200", grp, since).reverse();
       const sm = this.kjson("seen/" + grp) || {}, seen = {};
       for (const [x, v] of Object.entries(sm)) if (v && v.t) seen[x] = v.t;
-      return json({ msgs: rows.map(r => JSON.parse(r.body)), seen, at: Date.now() });
+      return json({ msgs: rows.map(r => JSON.parse(r.body)), seen, pin: this.kjson("pin/" + grp), at: Date.now() });
     }
     if (req.method !== "POST") return json({ error: "method" }, 405);
     if (!mid) return json({ error: "mid" }, 400);
@@ -137,6 +138,14 @@ export class DB extends DurableObject {
     const to = typeof body.to === "string" && ID.test(body.to) && body.to !== mid ? body.to : null;
     const pair = to ? [mid, to].sort().join("__") : "";
 
+    // message épinglé en haut du tchat de l'équipe
+    if (body.pin) {
+      const id = String(body.pin.id || "");
+      if (body.pin.on === false) { this.kset("pin/" + grp, "null"); return json({ ok: true, pin: null }); }
+      if (!MSG.test(id) || !this.one("SELECT 1 AS x FROM msgs WHERE grp = ? AND pair = '' AND id = ?", grp, id)) return json({ error: "id" }, 400);
+      const pin = { id, by: mid, ts: Date.now() }; this.kset("pin/" + grp, pin);
+      return json({ ok: true, pin });
+    }
     // « vu » : jusqu'où j'ai lu une conversation (équipe ou privé)
     if (body.seen) {
       const c = String(body.seen.c || ""), ts = Math.min(Date.now() + 60000, +body.seen.ts || 0);
@@ -163,8 +172,9 @@ export class DB extends DurableObject {
     const msg = { id: MSG.test(String(body.id || "")) ? String(body.id) : rid(), mid, t, ts: Date.now() };
     if (to) msg.to = to;
     const md = body.media;
-    if (md && MED.test(md.id || "") && (md.kind === "image" || md.kind === "video")) {
+    if (md && MED.test(md.id || "") && (md.kind === "image" || md.kind === "video" || md.kind === "audio")) {
       msg.media = { id: md.id, kind: md.kind, w: Math.min(10000, +md.w || 0), h: Math.min(10000, +md.h || 0) };
+      if (md.kind === "audio") { msg.media.dur = Math.min(600, +md.dur || 0); if (Array.isArray(md.wave)) msg.media.wave = md.wave.slice(0, 48).map(n => Math.max(0, Math.min(9, Math.round(+n || 0)))).join(""); else if (typeof md.wave === "string" && /^[0-9]{1,48}$/.test(md.wave)) msg.media.wave = md.wave; }
       if (md.kind === "video") { msg.media.dur = Math.min(3600, +md.dur || 0); if (MED.test(md.poster || "")) msg.media.poster = md.poster; }
       if (md.gif) msg.media.gif = 1;
     }
@@ -298,7 +308,7 @@ export class DB extends DurableObject {
   }
   note(grp, msg) {
     const nm = this.nameOf(grp, msg.mid);
-    const what = msg.t || (msg.media ? (msg.media.gif ? "GIF" : msg.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo") : msg.gif ? "GIF" : msg.sticker ? "Autocollant" : msg.poll ? "📊 Sondage : " + msg.poll.q : "…");
+    const what = msg.t || (msg.media ? (msg.media.gif ? "GIF" : msg.media.kind === "video" ? "🎬 Vidéo" : msg.media.kind === "audio" ? "🎤 Message vocal" : "📷 Photo") : msg.gif ? "GIF" : msg.sticker ? "Autocollant" : msg.poll ? "📊 Sondage : " + msg.poll.q : "…");
     return { nm, title: msg.to ? `🔒 ${nm}` : `💬 ${nm}`, body: what.slice(0, 180) };
   }
   async pushGroup(grp, exceptMid, only, opts = {}) {
@@ -324,7 +334,7 @@ export class DB extends DurableObject {
       else if (opts.msg) {
         const n = opts.note || this.note(grp, opts.msg), title = t.ping ? `📣 ${n.nm} t'a mentionné` : n.title;
         pl = { web_push: 8030, notification: { title, body: n.body, navigate: SITE + "#chat", tag: "chat" }, ofq: { chat: 1, m: { id: opts.msg.id, mid: opts.msg.mid, ts: opts.msg.ts, to: opts.msg.to || null, mn: opts.msg.mn || [], title, n: n.body } } };
-      } else pl = { web_push: 8030, notification: { title: "On fait quoi ?", body: "Du nouveau dans l'équipe 💪", navigate: SITE, tag: "ofq" }, ofq: {} };
+      } else pl = { web_push: 8030, notification: { title: "On fait quoi ?", body: opts.text || "Du nouveau dans l'équipe 💪", navigate: SITE, tag: "ofq" }, ofq: {} };
       const st = await this.sendPush(t.ep, t.sub, pl).catch(e => "err " + (e.message || e));
       diag[t.mid] = st;
       if (st === 404 || st === 410) {   // abonnement mort : on l'oublie pour que le téléphone en refasse un
@@ -347,7 +357,7 @@ export class DB extends DurableObject {
     const k = `rl/${grp}/${mid}`;
     if (Date.now() - (+this.kget(k) || 0) < 20000) return json({ ok: true, skipped: true });
     this.kset(k, String(Date.now()));
-    return json(Object.assign({ ok: true }, await this.pushGroup(grp, mid)));
+    return json(Object.assign({ ok: true }, await this.pushGroup(grp, mid, null, { text: typeof body.n === "string" ? body.n.slice(0, 160) : "" })));
   }
 
   // ---------- GIF (Giphy) ----------
@@ -430,6 +440,36 @@ export class DB extends DurableObject {
     return json(box);
   }
 
+  // ---------- défi de la semaine ----------
+  async defiApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    const wk = weekKey(), kk = "defi/" + grp;
+    let d = this.kjson(kk);
+    if (d && d.wk !== wk) { this.kset("defiprev/" + grp, d); d = null; this.kset(kk, "null"); }
+    const out = () => json({ wk, defi: d, prev: this.kjson("defiprev/" + grp) });
+    if (req.method === "GET") return out();
+    if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
+    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (body && body.set) {
+      if (d && d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "exists" }, 409);
+      const t = String(body.set.t || "").trim().slice(0, 60), goal = Math.round(+body.set.goal || 0), unit = String(body.set.unit || "").trim().slice(0, 20);
+      if (t.length < 2 || !(goal > 0 && goal <= 100000)) return json({ error: "bad" }, 400);
+      d = Object.assign(d || { prog: {} }, { wk, t, goal, unit, by: mid, at: Date.now() });
+    } else if (body && body.add != null) {
+      if (!d) return json({ error: "none" }, 404);
+      const n = Math.round(+body.add || 0); if (!n || Math.abs(n) > 10000) return json({ error: "bad" }, 400);
+      d.prog[mid] = Math.max(0, (d.prog[mid] || 0) + n);
+    } else if (body && body.del) {
+      if (!d) return out();
+      if (d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
+      d = null;
+    } else return json({ error: "bad" }, 400);
+    this.kset(kk, d || "null");
+    return out();
+  }
+
   // ---------- déménagement depuis l'ancien serveur (une seule fois, protégé par un jeton) ----------
   async importApi(req, u) {
     const tok = u.searchParams.get("tok") || "";
@@ -477,6 +517,11 @@ export class DB extends DurableObject {
 }
 
 const IMPORT_HASH = "dc33510a7b5839a40875ca407ed293cf060324155bad74340ae8598fb20a4d5c";
+
+function weekKey() {   // lundi de la semaine en cours, heure de Paris
+  const d = new Date(Date.now() + 3600e3), day = (d.getUTCDay() + 6) % 7;
+  return new Date(d.getTime() - day * 864e5).toISOString().slice(0, 10);
+}
 
 function quiet(d, important) {
   if (!d) return false;

@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:34-->
+<!--ofq-build:35-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -699,6 +699,86 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .ch-who > div { min-width: 0; }
 .ch-title { font-size: 21px !important; margin: 0 !important; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ch-who .av { width: 38px !important; height: 38px !important; }
+
+/* messages vocaux */
+.msg-aud { display: flex; align-items: center; gap: 10px; min-width: 210px; max-width: 260px; padding: 4px 2px; --p: 0%; cursor: pointer; }
+.aud-btn { flex: none; width: 38px; height: 38px; border-radius: 50%; background: var(--lime); color: #111; display: grid; place-items: center; }
+.msg.me .aud-btn { background: #111; color: var(--lime); }
+.aud-btn svg { width: 18px; height: 18px; margin-left: 2px; }
+.aud-btn .i-pause, .msg-aud.playing .aud-btn .i-play { display: none; }
+.msg-aud.playing .aud-btn .i-pause { display: block; margin: 0; }
+.aud-w { flex: 1; height: 30px; display: flex; align-items: center; gap: 2px; -webkit-mask: linear-gradient(90deg, #000 var(--p), rgba(0,0,0,.45) var(--p)); mask: linear-gradient(90deg, #000 var(--p), rgba(0,0,0,.45) var(--p)); }
+.aud-w i { flex: 1; min-width: 2px; border-radius: 2px; background: currentColor; }
+.msg-aud:not(.playing) .aud-w { -webkit-mask: none; mask: none; opacity: .6; }
+.aud-t { flex: none; font-size: 12.5px; font-variant-numeric: tabular-nums; opacity: .8; min-width: 32px; text-align: right; }
+.rec-bar { display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 4px 0; }
+.rec-x { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: #f87171; display: grid; place-items: center; }
+.rec-x svg { width: 20px; height: 20px; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ef4444; animation: recb 1s infinite; flex: none; }
+@keyframes recb { 50% { opacity: .25; } }
+#rec-t { font-variant-numeric: tabular-nums; min-width: 40px; }
+.rec-w { flex: 1; height: 34px; display: flex; align-items: center; justify-content: flex-end; gap: 2px; overflow: hidden; }
+.rec-w i { width: 3px; flex: none; border-radius: 2px; background: var(--lime); }
+.chat-send.mic { background: var(--surface-2); color: var(--lime); border: 1px solid var(--line); }
+/* message épinglé */
+.pin-bar { position: sticky; top: calc(var(--sb, 0px) + 6px); z-index: 6; display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 10px 14px; border-radius: 14px; border: 1px solid rgba(var(--acc-rgb), .3); background: rgba(var(--surf-rgb, 22,24,20), .94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); color: var(--ink); text-align: left; font: inherit; }
+.pin-ic { font-size: 17px; flex: none; }
+.pin-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pin-tx b { font-size: 12.5px; color: var(--lime); }
+.pin-tx span { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* outils de salle */
+.gym-card h3 { font-size: 17px; }
+.gym-who { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gym-p { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 4px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+.gym-p .av { width: 26px; height: 26px; font-size: 12px; }
+.gym-p small { color: var(--muted); font-size: 11.5px; }
+.gym-acts { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.gym-acts .btn { flex: 1; min-width: 140px; }
+.tool-row { display: flex; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.tool-row button { flex: 1; min-height: 42px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 650; font-size: 14.5px; }
+.set-chrono { min-height: 44px; border-radius: 12px; border: 1px solid rgba(var(--acc-rgb), .4); background: rgba(var(--acc-rgb), .1); color: var(--lime); font: inherit; font-weight: 700; font-size: 14px; padding: 0 10px; white-space: nowrap; }
+.chip-btn { min-height: 36px; padding: 0 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 650; font-size: 14px; }
+.chip-btn:active { background: rgba(var(--acc-rgb), .2); }
+.defi-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+.defi-r { display: flex; align-items: center; gap: 10px; }
+.defi-r .av { width: 30px; height: 30px; font-size: 13px; }
+.defi-rk { width: 20px; text-align: center; font-size: 15px; flex: none; }
+.defi-mid { flex: 1; min-width: 0; }
+.defi-mid small { color: var(--muted); font-variant-numeric: tabular-nums; }
+.defi-r.me b { color: var(--lime); }
+.defi-bar { height: 7px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 5px; }
+.defi-bar i { display: block; height: 100%; border-radius: 4px; transition: width .4s var(--ease); }
+.defi-add { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.defi-ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pl-bar { display: flex; align-items: center; justify-content: center; gap: 2px; margin-top: 16px; min-height: 110px; }
+.pl-bar i { width: 13px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,.25); }
+.pl-shaft { width: 70px; height: 8px; background: #9aa0a6; border-radius: 2px; flex: none; }
+.pl-end { width: 18px; height: 6px; background: #9aa0a6; border-radius: 2px; flex: none; }
+.pl-res { margin-top: 12px; font-size: 16px; }
+/* chrono plein écran */
+.chrono-ov { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: none; flex-direction: column; align-items: center; padding: calc(env(safe-area-inset-top, 0px) + 14px) 18px calc(env(safe-area-inset-bottom, 0px) + 18px); overflow-y: auto; }
+.chrono-ov.on { display: flex; }
+.chr-top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.chr-x { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font-size: 18px; }
+.chr-name { margin-top: 18px; color: var(--muted); font-weight: 650; text-align: center; }
+.chr-ring { position: relative; width: min(78vw, 330px); aspect-ratio: 1; margin-top: 10px; }
+.chr-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.chr-ring circle { fill: none; stroke-width: 7; }
+.chr-ring .bg { stroke: var(--surface-2); }
+.chr-ring .fg { stroke: var(--lime); stroke-linecap: round; transition: stroke-dashoffset .15s linear; }
+.chr-ring .fg.done { stroke: #4ade80; }
+.chr-in { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.chr-in b { font-family: var(--display); font-size: clamp(64px, 22vw, 104px); font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1; }
+.chr-in span { color: var(--muted); margin-top: 8px; font-weight: 600; min-height: 1.3em; }
+.chrono-ov.end .chr-in b { color: #4ade80; }
+.chr-pre { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; max-width: 420px; }
+.chr-pre button, .chr-adj button { min-height: 40px; padding: 0 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-weight: 650; }
+.chr-pre button[aria-pressed="true"] { background: var(--lime); color: #111; border-color: var(--lime); }
+.chr-adj { display: flex; align-items: center; gap: 12px; margin-top: 12px; color: var(--muted); font-size: 14px; }
+.chr-acts { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; width: min(100%, 420px); margin-top: auto; padding-top: 22px; }
+.chr-go { min-height: 60px; font-size: 19px; }
+.chr-save { width: min(100%, 420px); margin-top: 10px; min-height: 54px; background: #4ade80; color: #0a0b09; font-weight: 800; }
 </style>
 </head>
 <body>
@@ -730,7 +810,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 34;
+const BUILD = 35;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1121,7 +1201,7 @@ function memberToday(mid) {
   if (isInvisible(mid)) return isOff(mid, tk) ? { c: "off", t: "absent" } : null;
   if (isOff(mid, tk)) return { c: "off", t: "absent" };
   if (logsOn(tk).some(l => l.entries && l.entries[mid])) return { c: "ok", t: "fini" };
-  if (state.feed.some(f => f.from === mid && f.at > Date.now() - 4 * 36e5 && /à la salle/.test(f.text))) return { c: "gym", t: "à la salle" };
+  if (state.feed.some(f => f.from === mid && f.at > Date.now() - 4 * 36e5 && /à la salle/.test(f.text)) || gymHere().some(x => x.m.id === mid)) return { c: "gym", t: "à la salle" };
   return null;
 }
 function chips() {
@@ -1175,6 +1255,7 @@ function viewSeance() {
   }
   h += installBanner();
   h += notifBanner();
+  h += gymCard() + defiCard();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -1223,11 +1304,11 @@ function viewSeance() {
       const rv = d.rir && d.rir[m.id] && d.rir[m.id][i], allDone = sets.slice(0, t.sets).every(x => x.done);
       const kgLab = e.k === "assist" ? "aide" : e.k === "bw" ? "lest" : "kg";
       h += `<div class="person"><div class="person-head"><span class="dot" style="background:${esc(m.color)}"></span><b>${esc(m.name)}</b><span class="target">${t.sets} × ${esc(t.reps)}</span><span class="small muted">repos ${fmtRest(t.rest)}</span></div>
-        <p class="hint">${sg.html}</p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
+        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""}</p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
       sets.slice(0, t.sets).forEach((st, si) => {
         const base = `data-m="${esc(m.id)}" data-i="${i}" data-s="${si}"`;
         h += `<div class="set${st.done ? " done" : ""}"><span class="n">${si + 1}</span>
-          ${e.k === "time" ? `<div class="field"><input disabled value="—" aria-hidden="true"></div>`
+          ${e.k === "time" ? `<button type="button" class="set-chrono" data-act="chrono" ${base} data-t="${Math.max(...(String(t.reps).match(/\d+/g) || [30]).map(Number))}" data-n="${esc(e.n)} · série ${si + 1}" aria-label="${esc(m.name)}, série ${si + 1} : lancer le chrono">⏱️ Chrono</button>`
             : `<div class="field"><input inputmode="decimal" placeholder="${sg.kg != null ? fmt(sg.kg) : "0"}" aria-label="${esc(m.name)}, série ${si + 1} : ${kgLab}" data-in="kg" ${base} value="${esc(st.kg)}"><span>${kgLab}</span></div>`}
           <div class="field"><input inputmode="numeric" placeholder="${esc(String(t.reps).replace(" s", ""))}" aria-label="${esc(m.name)}, série ${si + 1} : ${e.k === "time" ? "secondes" : "répétitions"}" data-in="reps" ${base} value="${esc(st.reps)}"><span>${e.k === "time" ? "s" : "reps"}</span></div>
           <button type="button" class="check" data-act="done" ${base} data-rest="${t.rest}" aria-label="${esc(m.name)}, série ${si + 1} faite" aria-pressed="${st.done}">${ICON.check}</button></div>`;
@@ -1292,7 +1373,7 @@ function viewJours() {
   const days = new Set(yearLogs.map(l => l.date));
   const prDays = new Set(yearLogs.filter(l => Object.entries(l.prs || {}).some(([mid, a]) => (who === "all" || mid === who) && a.length)).map(l => l.date));
   const t = tonnage(yearLogs, who);
-  let h = `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
+  let h = defiCard() + `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
     <div class="yearbar"><button type="button" class="iconbtn" data-act="year" data-d="-1" aria-label="Année précédente">${ICON.left}</button>
       <div style="text-align:center"><h1>${y}</h1><p class="muted small" style="margin-top:2px"><span data-count="${days.size}">0</span> séances</p></div>
       <button type="button" class="iconbtn" data-act="year" data-d="1" aria-label="Année suivante">${ICON.right}</button></div>
@@ -2302,7 +2383,7 @@ const touch = m => { if (m) m.upd = Date.now(); };
 
 /* ---------- ntfy ---------- */
 async function publish(o) {
-  o.from = owner(); o.at = Date.now();
+  o.from = owner(); o.at = Date.now(); publish.lastN = o.n || "";
   if (o.k === "prof" && o.m) o.m = Object.assign({}, o.m, { weights: (o.m.weights || []).slice(-45), meas: (o.m.meas || []).slice(-8) });
   const body = JSON.stringify(o);
   if (body.length > 3900) return false;
@@ -2378,6 +2459,9 @@ function ingest(msgs, isLive) {
   for (const d of msgs) {
     if (d.k === "typing") { typingGot(d); continue; }
     if (d.k === "seen") { seenGot(d); continue; }
+    if (d.k === "pin") { pinGot(d); continue; }
+    if (d.k === "gym") { gymGot(d); continue; }
+    if (d.k === "defi") { defiFetch(true); continue; }
     if (state.sync.seen.includes(d._id)) continue;
     if (isPending() && d.k !== "roster" && d.k !== "rej") continue;   // relu une fois accepté
     state.sync.seen.push(d._id);
@@ -2428,6 +2512,7 @@ function myPayload() {
     meals: state.meals.filter(x => x.mid === state.me && x.day >= since).map(x => { const { photo, ...r } = x; return r; }),
     runs: (state.runs || []).filter(r => r.mid === state.me),
     sub: state.me && state.subs[state.me] || null,
+    gym: state.gym && state.gym[state.me] || null,
     roster: isLeader() && Array.isArray(g.roster) ? { ids: g.roster, v: g.rv || 1, name: g.name } : null,
     dnd: state.notifConf ? { until: +state.notifConf.dndUntil || 0, quiet: state.notifConf.quiet || null, tz: new Date().getTimezoneOffset(), only: !!state.notifConf.only, off: !!state.notifConf.off, muteTeam: !!state.notifConf.muteTeam } : null
   };
@@ -2448,6 +2533,7 @@ function absorb(p, who) {
   mergeOffs((p.offs || []).filter(x => x && x.mid === o)); mergeMeals((p.meals || []).filter(x => x && x.mid === o)); mergeRuns((p.runs || []).filter(x => x && x.mid === o));
   (p.members || []).forEach(m => mergeMember(m, o));
   if (p.sub && o) state.subs[o] = p.sub;
+  if (p.gym && o && o !== state.me && +p.gym.at > 0) { state.gym = state.gym || {}; const c = state.gym[o]; if (!c || p.gym.at > c.at || (p.gym.out || 0) > (c.out || 0)) state.gym[o] = { at: +p.gym.at, out: +p.gym.out || 0 }; }
 }
 let pushT = null, syncing = false;
 function schedulePush(ms = 2500) { clearTimeout(pushT); pushT = setTimeout(pushMine, ms); }
@@ -2628,7 +2714,7 @@ function setupNative() {
 // réveille les téléphones des potes (notifications) via notre serveur
 function relayPush() {
   if (!state.me || !state.wkey || isPending()) return;
-  fetch(PUSH_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "x-ofq-key": state.wkey } }).catch(() => {});
+  fetch(PUSH_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "x-ofq-key": state.wkey, "Content-Type": "application/json" }, body: JSON.stringify({ n: String(publish.lastN || "").slice(0, 160) }) }).catch(() => {});
 }
 function timerNotif(sec, name) { if (NATIVE && state.notif.on) try { NATIVE.schedule(1, Date.now() + sec * 1000, "Repos terminé", `${name} : série suivante !`); } catch (e) {} }
 function timerNotifCancel() { if (NATIVE) try { NATIVE.cancel(1); } catch (e) {} }
@@ -3943,7 +4029,7 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["pin"]);
+const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode"]);
 
 /* =================================================================
    v17 : journal des mises à jour, réglages machine, chrono de séance,
@@ -3952,6 +4038,14 @@ const KEEP_SHEET = new Set(["pin"]);
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 35, d: "14 déc.", t: "Outils de salle", items: [
+    "📍 Qui est à la salle ? Touche « Je suis à la salle » dans Séance : tout le monde voit qui y est, avec l'heure.",
+    "🎫 Bouton « Mon QR » : ouvre directement l'appli Fitness Park pour passer l'entrée.",
+    "⏱️ Chrono pour le gainage (décompte 3-2-1, bip à l'objectif, le temps s'inscrit dans la série) et minuteur libre.",
+    "🏋️ Calcul des disques : tape 100 kg, l'appli dit quoi mettre de chaque côté.",
+    "🏆 Défi de la semaine : 300 pompes, 100 tractions… chacun ajoute ses reps, classement en direct.",
+    "🎤 Messages vocaux dans le tchat, 📌 messages épinglés, 🎬 vidéos jusqu'à 200 Mo.",
+    "📲 Android : nouvelle appli à installer (micro pour les vocaux, ouverture directe de Fitness Park)."] },
   { v: 34, d: "14 déc.", t: "Nouveau tchat", items: [
     "💬 Le tchat s'ouvre sur la liste de tes conversations, comme Discord : le groupe et chaque pote, avec le dernier message, l'heure et les non-lus.",
     "🔎 Recherche un pote en haut de la liste, touche une conversation pour l'ouvrir, et la flèche ‹ pour revenir.",
@@ -4233,7 +4327,8 @@ function sanitize(m) {
   if (!m || !m.id || !m.mid || typeof m.t !== "string") return null;
   const x = { id: String(m.id), mid: String(m.mid), t: m.t.slice(0, 1000), ts: +m.ts || Date.now(), ok: !!m.ok };
   const md = m.media;
-  if (md && /^[a-z0-9]{10,40}$/.test(md.id || "") && (md.kind === "image" || md.kind === "video")) x.media = { id: md.id, kind: md.kind, w: +md.w || 0, h: +md.h || 0, dur: +md.dur || 0, poster: /^[a-z0-9]{10,40}$/.test(md.poster || "") ? md.poster : "", gif: md.gif ? 1 : 0 };
+  if (md && /^[a-z0-9]{10,40}$/.test(md.id || "") && (md.kind === "image" || md.kind === "video" || md.kind === "audio")) x.media = { id: md.id, kind: md.kind, w: +md.w || 0, h: +md.h || 0, dur: +md.dur || 0, poster: /^[a-z0-9]{10,40}$/.test(md.poster || "") ? md.poster : "", gif: md.gif ? 1 : 0 };
+  if (x.media && x.media.kind === "audio") x.media.wave = typeof md.wave === "string" && /^[0-9]{1,48}$/.test(md.wave) ? md.wave : Array.isArray(md.wave) ? md.wave.slice(0, 48).map(n => Math.max(0, Math.min(9, Math.round(+n || 0)))).join("") : "";
   if (m.gif && /^https:\/\/media[0-9]*\.giphy\.com\//.test(m.gif.url || "")) x.gif = { url: m.gif.url, mp4: /^https:\/\/media[0-9]*\.giphy\.com\//.test(m.gif.mp4 || "") ? m.gif.mp4 : "", w: +m.gif.w || 0, h: +m.gif.h || 0 };
   if (m.re && m.re.id) x.re = { id: String(m.re.id), mid: String(m.re.mid || ""), t: String(m.re.t || "").slice(0, 120) };
   if (Array.isArray(m.mn)) x.mn = m.mn.map(String).slice(0, 30);
@@ -4286,7 +4381,7 @@ async function chatFetch() {
     if (!r.ok) return 0;
     const j = await r.json();
     const n = chatMerge((j.msgs || []).map(m => Object.assign({}, m, { ok: true })));
-    const sc = seenAbsorb("team", j.seen);
+    const sc = seenAbsorb("team", j.seen) | pinAbsorb(j);
     if (n || sc) { save(true); chatRefresh(); updateChatBadge(); }
     dmFetch();
     return n;
@@ -4341,7 +4436,7 @@ async function chatSend(text, extra = {}, tmpIn) {
   if (!canWrite()) return;
   const dm = conv !== "team";
   const id = tmpIn ? tmpIn.id : uid() + uid().slice(0, 4);
-  const re = extra.re !== undefined ? extra.re : (chatReply ? { id: chatReply.id, mid: chatReply.mid, t: (chatReply.t || (chatReply.media ? (chatReply.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo") : chatReply.gif ? "GIF" : chatReply.poll ? "📊 " + chatReply.poll.q : "")).slice(0, 120) } : null);
+  const re = extra.re !== undefined ? extra.re : (chatReply ? { id: chatReply.id, mid: chatReply.mid, t: (chatReply.t || (chatReply.media ? (chatReply.media.kind === "video" ? "🎬 Vidéo" : chatReply.media.kind === "audio" ? "🎤 Message vocal" : "📷 Photo") : chatReply.gif ? "GIF" : chatReply.poll ? "📊 " + chatReply.poll.q : "")).slice(0, 120) } : null);
   const mn = dm ? [] : parseMentions(text);
   const payload = { id, t: text };
   if (extra.media) payload.media = extra.media;
@@ -4362,7 +4457,7 @@ async function chatSend(text, extra = {}, tmpIn) {
     const msg = await postChat(payload);
     if (silent) { if (dm) dmMerge([Object.assign({}, msg, { ok: true })]); else { chatMerge([Object.assign({}, msg, { ok: true })]); publish({ k: "chat", m: msg }); } save(true); chatRefresh(); return; }
     Object.assign(tmp, sanitize(Object.assign({}, msg, { ok: true }))); delete tmp.sending; delete tmp.fail; tmp.ok = true;
-    const what = text ? (text.length > 90 ? text.slice(0, 88) + "…" : text) : msg.media ? (msg.media.gif ? "GIF" : msg.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo") : msg.gif ? "GIF" : msg.poll ? "📊 Sondage : " + msg.poll.q : msg.sticker ? "🖼️ Autocollant :" + msg.sticker.name + ":" : "";
+    const what = text ? (text.length > 90 ? text.slice(0, 88) + "…" : text) : msg.media ? (msg.media.gif ? "GIF" : msg.media.kind === "video" ? "🎬 Vidéo" : msg.media.kind === "audio" ? "🎤 Message vocal" : "📷 Photo") : msg.gif ? "GIF" : msg.poll ? "📊 Sondage : " + msg.poll.q : msg.sticker ? "🖼️ Autocollant :" + msg.sticker.name + ":" : "";
     if (dm) publish({ k: "dm", to: conv, id: msg.id, n: `${me.name} t'a écrit en privé`, tt: "🔒 Message privé", tab: "chat:" + me.id, nid: 4901 + (me.id.charCodeAt(0) % 90) });
     else publish({ k: "chat", m: msg, n: `${me.name} : ${what}`, tt: `💬 ${curGroup().name}`, tm: msg.mn && msg.mn.includes("all") ? `📣 ${me.name} @tout le monde` : `📣 ${me.name} t'a mentionné`, tab: "chat" });
     if (dm) (state.dmSeen = state.dmSeen || {})[conv] = Math.max((state.dmSeen || {})[conv] || 0, tmp.ts);
@@ -4390,6 +4485,7 @@ function chatRetry(id) {
   const arr = rawList(convOf()), m = arr.find(x => x.id === id && x.fail); if (!m) return;
   const f = localMedia.get(id); arr.splice(arr.indexOf(m), 1);
   if (f && f.file) { chatMedia(f.file, m.t); return; }
+  if (f && f.blob && m.media && m.media.kind === "audio") { chatAudio(f.blob, f.type, m.media.dur, m.media.wave, convOf()); return; }
   chatSend(m.t, { gif: m.gif, poll: m.poll, re: m.re || null });
 }
 
@@ -4503,7 +4599,7 @@ function relTime(ts) {
 function msgPreview(m) {
   if (!m) return "";
   if (m.t) return m.t.replace(/\s+/g, " ");
-  if (m.media) return m.media.gif ? "GIF" : m.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo";
+  if (m.media) return m.media.gif ? "GIF" : m.media.kind === "video" ? "🎬 Vidéo" : m.media.kind === "audio" ? "🎤 Message vocal" + (m.media.dur ? " (" + audDur(m.media.dur) + ")" : "") : "📷 Photo";
   if (m.gif) return "GIF"; if (m.sticker) return "🖼️ Autocollant"; if (m.poll) return "📊 " + m.poll.q;
   return "…";
 }
@@ -4547,13 +4643,13 @@ function viewChat() {
   if (!state.me) return onboarding();
   const g = curGroup(), conv = convOf(), inbox = chatInbox || isPending();
   if (!inbox) markSeen(conv); save(true);
-  setTimeout(() => { fitDock(); updateChatBadge(); if (!inbox) chatScrollEnd(false); chatFetch(); emojiFetch(); suggFetch(); try { if (NATIVE && NATIVE.clearNotifs) NATIVE.clearNotifs(); } catch (e) {} }, 30);
+  setTimeout(() => { fitDock(); sendBtnMode(); updateChatBadge(); if (!inbox) chatScrollEnd(false); chatFetch(); emojiFetch(); suggFetch(); try { if (NATIVE && NATIVE.clearNotifs) NATIVE.clearNotifs(); } catch (e) {} }, 30);
   const title = inbox ? `<div><p class="eyebrow" style="margin-top:12px">Tchat · ${esc(g.name)}</p><h1 style="margin-top:6px">Messages</h1></div>`
     : `<button type="button" class="ch-back" data-act="inbox" aria-label="Retour aux conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ch-who">${conv === "team" ? `<span class="ib-team sm">${esc((g.name || "?").charAt(0).toUpperCase())}</span>` : avatar(member(conv))}<div><h1 class="ch-title">${conv === "team" ? esc(g.name) : esc(member(conv).name)}</h1><p class="xs muted">${conv === "team" ? `👥 ${teamMembers().length} membres` : "🔒 Privé · seuls vous deux"}</p></div></div>`;
   let h = `<div class="chat-head${inbox ? "" : " in-conv"}">${title}<button type="button" class="chat-bell${dndActive() ? " on" : ""}" data-act="notifset" aria-label="Réglages des notifications">${dndActive() ? "🌙" : nconf().only ? "📣" : "🔔"}</button><button type="button" class="chat-bell" data-act="sugg" aria-label="Boîte à idées">💡${suggNew() ? `<i class="sg-dot">${suggNew()}</i>` : ""}</button></div>${dndActive() ? `<p class="xs" style="color:var(--violet,#a78bfa);margin-top:4px">🌙 Ne pas déranger ${esc(dndLabel())}</p>` : ""}`;
   if (isPending()) return h + `<div class="card"><p class="small muted">Tu pourras lire et écrire dès que ${esc(leaderName())} t'aura accepté dans le groupe.</p></div>`;
   if (inbox) return inboxView(h);
-  h += `<div class="chat-list" id="chat-list" aria-live="polite">${chatMsgsHtml(conv)}</div>
+  h += pinBar() + `<div class="chat-list" id="chat-list" aria-live="polite">${chatMsgsHtml(conv)}</div>
     <div class="chat-dock">
       <div class="mention-box" id="mention-box" hidden></div>
       <div class="typing" id="typing" aria-live="polite">${typingHtml()}</div>
@@ -4592,6 +4688,7 @@ function msgMenu(id) {
   return `<p class="eyebrow">${esc(who.name)} · ${esc(chatTime(m.ts))}</p>${m.ok ? reactBar(id) : ""}${m.t ? `<p class="small" style="margin-top:6px;max-height:4.4em;overflow:hidden">${esc(m.t)}</p>` : ""}
     <div class="att-opts">${m.ok ? `<button type="button" class="att-opt" data-act="seenwho" data-id="${esc(id)}"><span>👁️</span><b>Vu par ${seenBy(conv, m).length}${conv === "team" ? " / " + teamMembers().filter(x => x.id !== m.mid && x.id !== state.me).length : ""}</b></button>` : ""}<button type="button" class="att-opt" data-act="msgreply" data-id="${esc(id)}"><span>↩️</span><b>Répondre</b></button>
     ${m.mid === state.me && m.ok && m.t && !m.poll ? `<button type="button" class="att-opt" data-act="msgedit" data-id="${esc(id)}"><span>✏️</span><b>Modifier</b></button>` : ""}
+    ${conv === "team" && m.ok ? (state.pinMsg && state.pinMsg.id === id ? `<button type="button" class="att-opt" data-act="msgunpin" data-id="${esc(id)}"><span>📌</span><b>Désépingler</b></button>` : `<button type="button" class="att-opt" data-act="msgpin" data-id="${esc(id)}"><span>📌</span><b>Épingler en haut du tchat</b></button>`) : ""}
     ${m.t ? `<button type="button" class="att-opt" data-act="msgcopy" data-id="${esc(id)}"><span>📋</span><b>Copier le texte</b></button>` : ""}
     ${conv === "team" && m.mid !== state.me && member(m.mid) ? `<button type="button" class="att-opt" data-act="conv" data-id="${esc(m.mid)}"><span>🔒</span><b>Écrire en privé à ${esc(who.name)}</b></button>` : ""}
     ${conv === "team" && m.mid !== state.me && member(m.mid) ? `<button type="button" class="att-opt" data-act="msgping" data-id="${esc(m.mid)}"><span>📣</span><b>Mentionner ${esc(who.name)}</b></button>` : ""}
@@ -4616,7 +4713,7 @@ function mentionPick(name) {
   t.value = before + t.value.slice(pos); chatDraft = t.value; t.focus(); t.setSelectionRange(before.length, before.length); chatGrow(t);
   const box = $("#mention-box"); if (box) box.hidden = true;
 }
-document.addEventListener("input", e => { if (e.target && e.target.id === "chat-in") { chatDraft = e.target.value; chatGrow(e.target); if (!emoSuggest(e.target)) mentionSuggest(e.target); } });
+document.addEventListener("input", e => { if (e.target && e.target.id === "chat-in") { chatDraft = e.target.value; chatGrow(e.target); sendBtnMode(); if (!emoSuggest(e.target)) mentionSuggest(e.target); } });
 document.addEventListener("keydown", e => { if (e.target && e.target.id === "chat-in" && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); chatSend(e.target.value); } });
 setInterval(() => { if (tab === "chat" && !document.hidden) chatFetch(); }, 20000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden && tab === "chat") { chatFetch(); chatRefresh(); } });
@@ -4710,11 +4807,115 @@ setTimeout(() => { try { const t = new URLSearchParams(location.search).get("tab
 
 /* ---------- photos et vidéos ---------- */
 const MEDIA_API = OFQ_API + "media/";
-const MEDIA_PART = 3000000, MEDIA_MAX = 80 * 1024 * 1024;
+const MEDIA_PART = 3000000, MEDIA_MAX = 200 * 1024 * 1024;
 const mediaUrl = id => `${MEDIA_API}${grpKey()}/${id}`;
 function mediaId() { return Date.now().toString(36).padStart(8, "0") + Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6); }
+const audDur = d => `${Math.floor((+d || 0) / 60)}:${String(Math.round((+d || 0) % 60)).padStart(2, "0")}`;
+/* ---------- messages vocaux : lecture ---------- */
+let audEl = null, audId = null, audRaf = 0;
+function audStop() { if (audEl) { audEl.pause(); } const b = audId && document.querySelector(`.msg-aud[data-id="${audId}"]`); if (b) { b.classList.remove("playing"); b.style.setProperty("--p", "0%"); } audId = null; cancelAnimationFrame(audRaf); }
+function audToggle(b) {
+  const id = b.dataset.id;
+  if (audId === id && audEl && !audEl.paused) { audEl.pause(); b.classList.remove("playing"); return; }
+  if (audId !== id) { audStop(); audEl = new Audio(b.dataset.src); audEl.preload = "auto"; audId = id; audEl.onended = () => audStop(); audEl.onerror = () => { toast("Vocal illisible sur ce téléphone"); audStop(); }; }
+  audEl.play().then(() => {
+    const step = () => { const el = document.querySelector(`.msg-aud[data-id="${audId}"]`); if (!el || !audEl) return; el.classList.add("playing"); const d = audEl.duration && isFinite(audEl.duration) ? audEl.duration : 0; el.style.setProperty("--p", d ? (audEl.currentTime / d * 100).toFixed(1) + "%" : "0%"); const t = el.querySelector(".aud-t"); if (t) t.textContent = audDur(audEl.currentTime); if (!audEl.paused) audRaf = requestAnimationFrame(step); };
+    step();
+  }).catch(() => toast("Touche encore pour écouter"));
+}
+/* ---------- messages vocaux : enregistrement ---------- */
+let rec = null;
+function recMime() { const c = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus"]; try { return c.find(x => window.MediaRecorder && MediaRecorder.isTypeSupported(x)) || ""; } catch (e) { return ""; } }
+async function recStart() {
+  if (rec || !canWrite()) return;
+  if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ton téléphone ne permet pas d'enregistrer ici"); return; }
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) { toast("Autorise le micro pour envoyer un vocal"); return; }
+  const mime = recMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined), chunks = [];
+  rec = { mr, stream, chunks, t0: Date.now(), levels: [], cancel: false, conv: convOf() };
+  try { const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.fftSize); rec.ac = ac;
+    rec.iv = setInterval(() => { an.getByteTimeDomainData(buf); let m = 0; for (const v of buf) m = Math.max(m, Math.abs(v - 128)); rec.levels.push(Math.min(9, Math.round(m / 128 * 18))); recUi(); }, 100);
+  } catch (e) { rec.iv = setInterval(recUi, 250); }
+  mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  mr.onstop = () => recDone();
+  mr.start(500); vib(15); recUi(true);
+  rec.max = setTimeout(() => recStop(false), 180000);
+}
+function recUi(first) {
+  const bar = $(".chat-bar"); if (!bar || !rec) return;
+  let r = $("#rec-bar");
+  if (!r) { r = document.createElement("div"); r.id = "rec-bar"; r.className = "rec-bar"; r.innerHTML = `<button type="button" class="rec-x" data-act="recx" aria-label="Annuler le vocal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg></button><span class="rec-dot"></span><b id="rec-t">0:00</b><span class="rec-w" id="rec-w"></span><button type="button" class="chat-send" data-act="recsend" aria-label="Envoyer le vocal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg></button>`; bar.after(r); bar.hidden = true; fitDock(); }
+  const t = $("#rec-t"); if (t) t.textContent = audDur((Date.now() - rec.t0) / 1000);
+  const w = $("#rec-w"); if (w) w.innerHTML = rec.levels.slice(-36).map(n => `<i style="height:${15 + n * 9}%"></i>`).join("");
+}
+function recStop(cancel) {
+  if (!rec) return; rec.cancel = cancel; clearInterval(rec.iv); clearTimeout(rec.max);
+  try { if (rec.mr.state !== "inactive") rec.mr.stop(); else recDone(); } catch (e) { recDone(); }
+}
+async function recDone() {
+  const r = rec; if (!r) return; rec = null;
+  r.stream.getTracks().forEach(t => t.stop()); try { r.ac && r.ac.close(); } catch (e) {}
+  const rb = $("#rec-bar"); if (rb) rb.remove(); const bar = $(".chat-bar"); if (bar) bar.hidden = false; fitDock();
+  const dur = (Date.now() - r.t0) / 1000;
+  if (r.cancel) { toast("Vocal supprimé"); return; }
+  if (dur < 0.8) { toast("Maintiens un peu plus longtemps : vocal trop court"); return; }
+  const type = (r.mr.mimeType || r.chunks[0] && r.chunks[0].type || "audio/webm").split(";")[0];
+  const blob = new Blob(r.chunks, { type });
+  // forme d'onde résumée en 32 barres
+  const L = r.levels.length ? r.levels : [3], wave = Array.from({ length: 32 }, (_, i) => { const a = Math.floor(i * L.length / 32), b = Math.max(a + 1, Math.floor((i + 1) * L.length / 32)); return Math.max(...L.slice(a, b)); }).join("");
+  await chatAudio(blob, type, Math.round(dur), wave, r.conv);
+}
+async function chatAudio(blob, type, dur, wave, conv) {
+  const me = member(state.me); if (!me) return;
+  const arr = conv === "team" ? (state.chat = state.chat || []) : ((state.dms = state.dms || {})[conv] = (state.dms[conv] || []));
+  const tmp = { id: uid() + uid().slice(0, 4), mid: me.id, t: "", ts: Date.now(), ok: false, sending: true, prog: .01 };
+  if (conv !== "team") tmp.to = conv;
+  if (chatReply) tmp.re = { id: chatReply.id, mid: chatReply.mid, t: (chatReply.t || "média").slice(0, 120) };
+  const loc = { url: URL.createObjectURL(blob) }; localMedia.set(tmp.id, loc);
+  const media = { kind: "audio", dur, wave };
+  tmp.media = Object.assign({ id: "local0000000" }, media); arr.push(tmp); chatReply = null; chatRefresh(true, true);
+  try {
+    media.id = await uploadMedia(blob, type, p => { tmp.prog = Math.max(.02, p * .97); chatRefresh(); });
+    tmp.media = Object.assign({}, media);
+    await chatSend("", { media, re: tmp.re || null }, tmp);
+  } catch (e) {
+    tmp.sending = false; tmp.fail = true; tmp.prog = 0; loc.blob = blob; loc.type = type;
+    toast("Vocal pas envoyé : vérifie ta connexion"); chatRefresh(true);
+  }
+}
+function sendBtnMode() {
+  const b = $(".chat-bar .chat-send"), i = $("#chat-in"); if (!b || !i) return;
+  const mic = !i.value.trim() && !chatEdit && !!window.MediaRecorder;
+  if (b.classList.contains("mic") === mic) return;
+  b.classList.toggle("mic", mic); b.setAttribute("aria-label", mic ? "Enregistrer un message vocal" : "Envoyer");
+  b.innerHTML = mic ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M13 6l6 6-6 6"/></svg>';
+}
+/* ---------- message épinglé ---------- */
+function pinBar() {
+  const p = state.pinMsg; if (!p || convOf() !== "team") return "";
+  const m = chatList("team").find(x => x.id === p.id); if (!m) return "";
+  return `<button type="button" class="pin-bar" data-act="pinjump" data-id="${esc(m.id)}"><span class="pin-ic">📌</span><span class="pin-tx"><b>Épinglé par ${esc((member(p.by) || {}).name || "?")}</b><span>${esc(((member(m.mid) || {}).name || "?") + " : " + msgPreview(m))}</span></span></button>`;
+}
+function pinAbsorb(j) { if (!j || !("pin" in j)) return false; const a = JSON.stringify(state.pinMsg || null), b = JSON.stringify(j.pin || null); if (a === b) return false; state.pinMsg = j.pin || null; return true; }
+async function msgPinSet(id, on) {
+  closeSheet(null);
+  try {
+    const url = `${CHAT_API}${grpKey()}/${encodeURIComponent(state.me)}`;
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey }, body: JSON.stringify({ pin: { id, on } }) });
+    if (!r.ok) throw new Error();
+    const j = await r.json(); state.pinMsg = j.pin || null; save(true);
+    publish({ k: "pin", pin: state.pinMsg });
+    toast(on ? "📌 Message épinglé" : "Message désépinglé"); animate = false; render(true);
+  } catch (e) { toast("Pas réussi : vérifie ta connexion"); }
+}
+function pinGot(d) { if (!d.from || !inRoster(d.from)) return; state.pinMsg = d.pin && d.pin.id ? d.pin : null; save(true); if (tab === "chat" && !chatInbox && convOf() === "team") { const pb = $(".pin-bar"), h = pinBar(); if (pb) { if (h) pb.outerHTML = h; else pb.remove(); } else if (h) { const l = $("#chat-list"); if (l) l.insertAdjacentHTML("beforebegin", h); } } }
 function mediaHtml(m) {
   const md = m.media, loc = localMedia.get(m.id) || {}, src = loc.url || mediaUrl(md.id), ratio = md.w && md.h ? `aspect-ratio:${md.w}/${md.h};` : "";
+  if (md.kind === "audio") {
+    const w = (md.wave || "").padEnd(32, "2").slice(0, 32).split("").map(n => +n);
+    return `<div class="msg-aud" data-act="audplay" data-id="${esc(m.id)}" data-src="${esc(src)}" role="button" aria-label="Écouter le message vocal (${audDur(md.dur)})"><span class="aud-btn"><svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span><span class="aud-w">${w.map(n => `<i style="height:${18 + n * 9}%"></i>`).join("")}</span><span class="aud-t">${audDur(md.dur)}</span></div>`;
+  }
   if (md.kind === "image") return `<span class="msg-img" data-act="chatimg" data-src="${esc(src)}" role="button" style="${ratio}" aria-label="Agrandir la photo"><img src="${esc(src)}" alt="Photo" loading="lazy" decoding="async">${md.gif ? "<i>GIF</i>" : ""}</span>`;
   const poster = loc.poster || (md.poster ? mediaUrl(md.poster) : "");
   return `<div class="msg-vid" style="${ratio}" data-act="noop"><video src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} controls playsinline preload="${poster ? "none" : "metadata"}"></video>${md.dur ? `<span class="vdur">${Math.floor(md.dur / 60)}:${String(Math.round(md.dur % 60)).padStart(2, "0")}</span>` : ""}</div>`;
@@ -4769,7 +4970,7 @@ async function chatMedia(file, caption) {
   const isGif = file.type === "image/gif" || /\.gif$/i.test(file.name || "");
   const isVid = !isGif && (/^video\//.test(file.type) || /\.(mp4|mov|m4v|webm|3gp)$/i.test(file.name || ""));
   if (!isVid && !isGif && !/^image\//.test(file.type)) { toast("Ce fichier n'est ni une photo ni une vidéo"); return; }
-  if (isVid && file.size > MEDIA_MAX) { toast(`Vidéo trop lourde (${Math.round(file.size / 1048576)} Mo, max 80) : coupe-la ou filme en 720p`); return; }
+  if (isVid && file.size > MEDIA_MAX) { toast(`Vidéo trop lourde (${Math.round(file.size / 1048576)} Mo, max 200) : coupe-la ou filme en 1080p`); return; }
   if (isGif && file.size > 12 * 1048576) { toast("GIF trop lourd (max 12 Mo)"); return; }
   caption = (caption != null ? caption : (($("#chat-in") || {}).value || chatDraft)).trim().slice(0, 1000);
   const conv = convOf(), arr = conv === "team" ? (state.chat = state.chat || []) : ((state.dms = state.dms || {})[conv] = (state.dms[conv] || []));
@@ -4830,8 +5031,14 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || toolsAct(act, b)) return true;
   const id = b.dataset.id;
+  if (act === "msgpin") { msgPinSet(id, true); return true; }
+  if (act === "msgunpin") { msgPinSet(id, false); return true; }
+  if (act === "pinjump") { const el = document.querySelector(`.msg-b[data-id="${id}"]`); if (el) { const mm = el.closest(".msg") || el; mm.scrollIntoView({ behavior: "smooth", block: "center" }); mm.classList.add("flash"); setTimeout(() => mm.classList.remove("flash"), 1600); } return true; }
+  if (act === "audplay") { audToggle(b); return true; }
+  if (act === "recx") { recStop(true); return true; }
+  if (act === "recsend") { recStop(false); return true; }
   if (act === "inbox") { chatInbox = true; chatReply = null; chatEdit = null; animate = false; render(true); window.scrollTo(0, 0); return true; }
   if (act === "conv") { closeSheet(null); chatInbox = false; state.chatConv = id; chatReply = null; chatDraft = ""; save(true); if (tab !== "chat") go("chat"); else { animate = false; render(true); chatScrollEnd(false); } if (id !== "team") dmFetch(); return true; }
   if (act === "seenwho") { const h = seenSheet(id); if (h) openSheet(h); return true; }
@@ -5329,6 +5536,262 @@ function jumpBtns() {
 window.addEventListener("scroll", () => { requestAnimationFrame(jumpBtns); }, { passive: true });
 setInterval(jumpBtns, 1000);
 
+/* =================================================================
+   OUTILS DE SALLE : chrono / minuteur, calcul des disques,
+   « Qui est à la salle ? » + QR Fitness Park, défi de la semaine.
+   ================================================================= */
+const FP_PKG = "digifit.android.virtuagym.pro.fitnessparksuperclub";
+const FP_IOS = "https://apps.apple.com/fr/app/id1514794906";
+const DEFI_API = OFQ_API + "defi/";
+
+/* ---------- ⏱ Chrono et minuteur (plein écran) ---------- */
+let chr = null, chrIv = 0, chrLock = null;
+const fmtS = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+function chrNow() { return chr ? chr.acc + (chr.running ? (Date.now() - chr.start) / 1000 : 0) : 0; }
+function chronoOpen(o = {}) {
+  chronoClose(true);
+  chr = { mode: o.mode || "up", target: o.target || 0, acc: 0, start: 0, running: false, set: o.set || null, fired: false, pre: 0, name: o.name || "" };
+  let el = document.getElementById("chrono-ov");
+  if (!el) { el = document.createElement("div"); el.id = "chrono-ov"; el.className = "chrono-ov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Chrono"); document.body.appendChild(el); }
+  el.classList.add("on"); chronoDraw(true);
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); } catch (e) {}
+}
+document.addEventListener("click", e => { const ov = e.target.closest && e.target.closest("#chrono-ov"); if (!ov) return; const b = e.target.closest("[data-act]"); if (b) { e.preventDefault(); chronoAct(b.dataset.act, b); } });
+function chronoClose(silent) {
+  clearInterval(chrIv); chrIv = 0; chr = null;
+  try { chrLock && chrLock.release(); } catch (e) {} chrLock = null;
+  const el = document.getElementById("chrono-ov"); if (el) el.classList.remove("on");
+}
+function chronoDraw(full) {
+  const el = document.getElementById("chrono-ov"); if (!el || !chr) return;
+  const t = chrNow(), down = chr.mode === "down", left = chr.target - t, show = down ? Math.max(0, left) : t;
+  const p = chr.target ? Math.min(1, t / chr.target) : 0, done = chr.target && t >= chr.target;
+  if (full) {
+    const presets = [20, 30, 45, 60, 90, 120, 180];
+    el.innerHTML = `<div class="chr-top"><button type="button" class="chr-x" data-act="chrx" aria-label="Fermer le chrono">✕</button>
+      <div class="seg sm chr-mode" role="group" aria-label="Mode"><button type="button" data-act="chrmode" data-v="up" aria-pressed="${!down}">Chrono</button><button type="button" data-act="chrmode" data-v="down" aria-pressed="${down}">Minuteur</button></div><span style="width:44px"></span></div>
+      <p class="chr-name">${esc(chr.name || (down ? "Minuteur" : chr.set ? "Gainage" : "Chrono"))}</p>
+      <div class="chr-ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" class="bg"/><circle cx="60" cy="60" r="54" class="fg" id="chr-fg" stroke-dasharray="339.3" stroke-dashoffset="339.3"/></svg>
+        <div class="chr-in"><b id="chr-t">0:00</b><span id="chr-sub"></span></div></div>
+      <div class="chr-pre" role="group" aria-label="Durée">${presets.map(s => `<button type="button" data-act="chrset" data-v="${s}" aria-pressed="${chr.target === s}">${s < 60 ? s + " s" : fmtS(s)}</button>`).join("")}</div>
+      <div class="chr-adj"><button type="button" data-act="chradj" data-v="-15">−15 s</button><span>${chr.target ? (down ? "Durée " : "Objectif ") + fmtS(chr.target) : "Sans objectif"}</span><button type="button" data-act="chradj" data-v="15">+15 s</button></div>
+      <div class="chr-acts"><button type="button" class="btn ghost" data-act="chrreset">↺ Zéro</button><button type="button" class="btn primary chr-go" data-act="chrgo" id="chr-go">Démarrer</button></div>
+      ${chr.set ? `<button type="button" class="btn block chr-save" data-act="chrsave" id="chr-save" hidden>✓ Noter la série</button>` : ""}`;
+  }
+  const tt = document.getElementById("chr-t"); if (tt) tt.textContent = chr.pre > 0 ? String(chr.pre) : fmtS(show);
+  const sub = document.getElementById("chr-sub");
+  if (sub) sub.textContent = chr.pre > 0 ? "Prêt…" : done ? (down ? "Terminé !" : "Objectif atteint 💪") : chr.running ? (down ? "restant" : chr.target ? `objectif ${fmtS(chr.target)}` : "") : t > 0 ? "en pause" : "";
+  const fg = document.getElementById("chr-fg"); if (fg) { fg.style.strokeDashoffset = String(339.3 * (1 - (down ? Math.min(1, t / (chr.target || 1)) : p))); fg.classList.toggle("done", !!done); }
+  const go = document.getElementById("chr-go"); if (go) go.textContent = chr.running || chr.pre > 0 ? "Pause" : t > 0 ? "Reprendre" : "Démarrer";
+  const sv = document.getElementById("chr-save"); if (sv) { sv.hidden = !(t >= 1 && !chr.running && chr.pre <= 0); sv.textContent = `✓ Noter ${Math.round(t)} s`; }
+  document.getElementById("chrono-ov").classList.toggle("end", !!done && chr.running);
+}
+function chronoTick() {
+  if (!chr) return;
+  if (chr.pre > 0) return;
+  const t = chrNow();
+  if (chr.target) {
+    const left = chr.target - t;
+    if (left <= 3.05 && left > 0 && Math.ceil(left) !== chr.lastBeep) { chr.lastBeep = Math.ceil(left); tone(660, .12); }
+    if (left <= 0 && !chr.fired) {
+      chr.fired = true; beep(); vib([200, 100, 200]); speak(chr.mode === "down" ? "Temps écoulé" : "Objectif atteint");
+      if (chr.mode === "down") { chr.acc = chr.target; chr.running = false; clearInterval(chrIv); chrIv = 0; }
+    }
+  }
+  chronoDraw();
+}
+function tone(f, d) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; o.connect(g); g.connect(audio.destination); g.gain.setValueAtTime(.0001, audio.currentTime); g.gain.exponentialRampToValueAtTime(.25, audio.currentTime + .02); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime + d); o.start(); o.stop(audio.currentTime + d + .05); } catch (e) {} }
+function chronoGo() {
+  if (!chr) return;
+  if (chr.running || chr.pre > 0) {   // pause
+    if (chr.pre > 0) { chr.pre = 0; clearInterval(chr.preIv); }
+    else { chr.acc = chrNow(); chr.running = false; }
+    clearInterval(chrIv); chrIv = 0; chronoDraw(); return;
+  }
+  if (chr.mode === "down" && chr.target && chrNow() >= chr.target) { chr.acc = 0; chr.fired = false; }
+  try { navigator.wakeLock && navigator.wakeLock.request("screen").then(l => { chrLock = l; }).catch(() => {}); } catch (e) {}
+  const begin = () => { chr.start = Date.now(); chr.running = true; tone(990, .25); vib(40); clearInterval(chrIv); chrIv = setInterval(chronoTick, 100); chronoDraw(); };
+  if (chrNow() === 0 && chr.mode === "up") {   // décompte 3-2-1 pour se mettre en position
+    chr.pre = 3; tone(520, .12); chronoDraw();
+    chr.preIv = setInterval(() => { if (!chr) return; chr.pre--; if (chr.pre > 0) { tone(520, .12); chronoDraw(); } else { clearInterval(chr.preIv); begin(); } }, 1000);
+  } else begin();
+}
+function chronoSave() {
+  if (!chr || !chr.set) return;
+  const s = chr.set, secs = Math.round(chrNow());
+  const inp = document.querySelector(`input[data-in="reps"][data-m="${CSS.escape(s.m)}"][data-i="${s.i}"][data-s="${s.s}"]`);
+  if (inp) { inp.value = String(secs); inp.dispatchEvent(new Event("input", { bubbles: true })); }
+  else { const sets = getSets(s.m, +s.i, +s.s + 1); sets[+s.s].reps = String(secs); save(); }
+  chronoClose();
+  const chk = document.querySelector(`.check[data-m="${CSS.escape(s.m)}"][data-i="${s.i}"][data-s="${s.s}"]`);
+  if (chk && chk.getAttribute("aria-pressed") !== "true") chk.click();
+  toast(`Gainage : ${secs} s noté 💪`);
+}
+function chronoAct(act, b) {
+  if (act === "chrono") { const set = b.dataset.m ? { m: b.dataset.m, i: b.dataset.i, s: b.dataset.s } : null; chronoOpen({ mode: "up", target: +b.dataset.t || 0, set, name: b.dataset.n || "" }); return true; }
+  if (act === "chrx") { chronoClose(); return true; }
+  if (act === "chrgo") { chronoGo(); return true; }
+  if (act === "chrreset") { if (!chr) return true; clearInterval(chrIv); clearInterval(chr.preIv); chrIv = 0; Object.assign(chr, { acc: 0, running: false, fired: false, pre: 0, lastBeep: 0 }); chronoDraw(); return true; }
+  if (act === "chrmode") { if (!chr) return true; const was = chr.mode; chr.mode = b.dataset.v; if (chr.mode === "down" && !chr.target) chr.target = 60; if (was !== chr.mode) { clearInterval(chrIv); chrIv = 0; Object.assign(chr, { acc: 0, running: false, fired: false, pre: 0 }); } chronoDraw(true); return true; }
+  if (act === "chrset") { if (!chr) return true; chr.target = +b.dataset.v; chr.fired = chrNow() >= chr.target && chr.mode === "up"; chronoDraw(true); return true; }
+  if (act === "chradj") { if (!chr) return true; chr.target = Math.max(chr.mode === "down" ? 5 : 0, Math.min(3600, (chr.target || 0) + +b.dataset.v)); chr.fired = chr.target ? chrNow() >= chr.target : false; chronoDraw(true); return true; }
+  if (act === "chrsave") { chronoSave(); return true; }
+  return false;
+}
+
+/* ---------- 🏋️ Calcul des disques ---------- */
+const PLATES = [25, 20, 15, 10, 5, 2.5, 1.25];
+const fmtP = p => String(p).replace(".", ",");
+const PLATE_COL = { 25: "#e5484d", 20: "#3e63dd", 15: "#ffc53d", 10: "#46a758", 5: "#f4f4f5", 2.5: "#8b8d98", 1.25: "#c2c4cc" };
+function plateSplit(total, bar) {
+  let side = (total - bar) / 2; if (side < 0) return null;
+  const out = []; for (const p of PLATES) { while (side >= p - 1e-9) { out.push(p); side = Math.round((side - p) * 100) / 100; } }
+  return { out, rest: side * 2 };
+}
+function platesHtml(kg, bar) {
+  const r = plateSplit(kg, bar);
+  if (!kg || kg <= 0) return `<p class="small muted" style="margin-top:12px">Tape la charge totale (barre comprise).</p>`;
+  if (!r) return `<p class="small" style="margin-top:12px">La barre seule fait déjà ${fmt(bar)} kg.</p>`;
+  const h = p => 38 + p * 2.6;
+  return `<div class="pl-bar" aria-hidden="true"><span class="pl-end"></span>${r.out.slice().reverse().map(p => `<i style="height:${h(p)}px;background:${PLATE_COL[p]}"></i>`).join("")}<span class="pl-shaft"></span>${r.out.map(p => `<i style="height:${h(p)}px;background:${PLATE_COL[p]}"></i>`).join("")}<span class="pl-end"></span></div>
+    <p class="pl-res"><b>De chaque côté :</b> ${r.out.length ? r.out.map(fmtP).join(" + ") + " kg" : "rien, barre seule"}</p>
+    ${r.rest > 0.01 ? `<p class="xs muted">Il manque ${fmtP(r.rest)} kg pour tomber juste : ${fmtP(kg - r.rest)} kg possible.</p>` : `<p class="xs muted">${fmtP(bar)} kg de barre + ${fmtP((kg - bar) / 2)} kg par côté = ${fmtP(kg)} kg</p>`}`;
+}
+let plBar = 20;
+function platesSheet(kg) {
+  return `<p class="eyebrow">Outil</p><h3 id="sheet-h" style="margin-top:6px">🏋️ Quels disques mettre ?</h3>
+    <div class="row" style="gap:10px;margin-top:12px"><div class="field" style="flex:1"><input id="pl-kg" inputmode="decimal" placeholder="Ex. 100" value="${kg ? fmt(kg) : ""}" aria-label="Charge totale en kg"><span>kg</span></div></div>
+    <p class="lbl" style="margin-top:12px">Barre</p><div class="seg sm" role="group" aria-label="Poids de la barre">${[[20, "Olympique 20"], [15, "15"], [10, "EZ 10"], [7, "Courte 7"]].map(([v, l]) => `<button type="button" data-act="plbar" data-v="${v}" aria-pressed="${plBar === v}">${l}</button>`).join("")}</div>
+    <div id="pl-out">${platesHtml(kg, plBar)}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+}
+function platesUpd() { const i = document.getElementById("pl-kg"), o = document.getElementById("pl-out"); if (i && o) o.innerHTML = platesHtml(num(i.value) || 0, plBar); }
+document.addEventListener("input", e => { if (e.target && e.target.id === "pl-kg") platesUpd(); });
+
+/* ---------- 📍 Qui est à la salle ? ---------- */
+const GYM_TTL = 3 * 36e5;
+function gymHere() {
+  const now = Date.now(), out = [];
+  for (const m of teamMembers()) {
+    const g = (state.gym || {})[m.id];
+    if (g && g.at > now - GYM_TTL && !(g.out > g.at)) { out.push({ m, at: g.at }); continue; }
+    if (m.id !== state.me && state.feed && state.feed.some(f => f.from === m.id && f.at > now - GYM_TTL && /à la salle/.test(f.text)) && !(g && g.out > now - GYM_TTL)) {
+      const f = state.feed.filter(f => f.from === m.id && /à la salle/.test(f.text)).sort((a, b) => b.at - a.at)[0];
+      out.push({ m, at: f.at });
+    }
+  }
+  return out.filter(x => !isInvisible(x.m.id) || x.m.id === state.me).sort((a, b) => a.at - b.at);
+}
+function iAmHere() { const g = (state.gym || {})[state.me]; return !!(g && g.at > Date.now() - GYM_TTL && !(g.out > g.at)); }
+function gymSet(on) {
+  const me = member(state.me); if (!me) return;
+  state.gym = state.gym || {};
+  const g = on ? { at: Date.now() } : Object.assign({}, state.gym[state.me] || {}, { out: Date.now() });
+  state.gym[state.me] = g; save(true); schedulePush(1500);
+  if (!isInvisible(state.me)) publish(on ? { k: "gym", g, n: `📍 ${me.name} est à la salle` } : { k: "gym", g }).then(() => { if (on) relayPush(); });
+}
+function gymGot(d) {
+  if (!d.from || !inRoster(d.from) || !d.g || !(+d.g.at > 0)) return;
+  state.gym = state.gym || {}; const cur = state.gym[d.from];
+  if (!cur || +d.g.at > cur.at || (+d.g.out || 0) > (cur.out || 0)) { state.gym[d.from] = { at: +d.g.at, out: +d.g.out || 0 }; save(true); if (tab === "seance") softRender(); }
+}
+function gymCard() {
+  if (!state.me || state.me === "all" || isPending()) return "";
+  const here = gymHere(), me = iAmHere();
+  const list = here.length ? `<div class="gym-who">${here.map(x => `<span class="gym-p">${avatar(x.m)}<b>${esc(x.m.id === state.me ? "Toi" : x.m.name)}</b><small>${esc(chatTime(x.at))}</small></span>`).join("")}</div>` : `<p class="small muted" style="margin-top:4px">Personne pour l'instant.</p>`;
+  return `<div class="card gym-card"><div class="row between"><h3>📍 À la salle</h3>${here.length ? `<span class="tag main">${here.length}</span>` : ""}</div>${list}
+    <div class="gym-acts">${me ? `<button type="button" class="btn ghost sm" data-act="gymout">Je pars 👋</button>` : `<button type="button" class="btn primary sm" data-act="gymin">Je suis à la salle</button>`}<button type="button" class="btn ghost sm fp-btn" data-act="fpqr">🎫 Mon QR</button></div>
+    <div class="tool-row"><button type="button" data-act="chrono" data-t="0">⏱️ Chrono</button><button type="button" data-act="plates">🏋️ Disques</button></div></div>`;
+}
+function fpOpen() {
+  // le QR change à chaque ouverture : on ouvre directement l'appli Fitness Park
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+  try { if (NATIVE && NATIVE.openApp && NATIVE.openApp(FP_PKG)) return; } catch (e) {}
+  if (ios) { location.href = FP_IOS; return; }
+  if (/Android/.test(navigator.userAgent)) { location.href = `market://launch?id=${FP_PKG}`; setTimeout(() => { if (!document.hidden) location.href = `https://play.google.com/store/apps/details?id=${FP_PKG}`; }, 1500); return; }
+  toast("Ouvre l'appli Fitness Park sur ton téléphone");
+}
+
+/* ---------- 🏆 Défi de la semaine ---------- */
+let defi = null, defiAt = 0;
+async function defiFetch(force) {
+  if (!state.me || isPending() || (!force && Date.now() - defiAt < 60000)) return;
+  defiAt = Date.now();
+  try { const r = await fetch(DEFI_API + grpKey() + "?t=" + Date.now()); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(defi); defi = j; if (ch && (tab === "seance" || tab === "jours")) softRender(); } catch (e) {}
+}
+async function defiPost(body) {
+  try {
+    const r = await fetch(DEFI_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey }, body: JSON.stringify(body) });
+    if (r.status === 409) { toast("Il y a déjà un défi cette semaine"); return false; }
+    if (r.status === 403) { toast("Seul celui qui a lancé le défi (ou le chef) peut le changer"); return false; }
+    if (!r.ok) throw new Error();
+    defi = await r.json(); publish({ k: "defi" }); softRender(); return true;
+  } catch (e) { toast("Pas réussi : vérifie ta connexion"); return false; }
+}
+function defiCard() {
+  if (!state.me || state.me === "all" || isPending()) return "";
+  if (!defi) { defiFetch(); return ""; }
+  const d = defi.defi;
+  if (!d) {
+    const p = defi.prev && defi.prev.prog ? Object.entries(defi.prev.prog).sort((a, b) => b[1] - a[1])[0] : null;
+    return `<div class="card defi"><div class="row between"><h3>🏆 Défi de la semaine</h3></div>
+      ${p && member(p[0]) ? `<p class="xs muted" style="margin-top:4px">La semaine dernière (${esc(defi.prev.t)}) : 🥇 ${esc(member(p[0]).name)} avec ${fmtInt(p[1])} ${esc(defi.prev.unit)}</p>` : ""}
+      <p class="small muted" style="margin-top:6px">Pas encore de défi cette semaine. Lance-en un pour toute l'équipe !</p>
+      <button type="button" class="btn primary sm" style="margin-top:10px" data-act="defiset">Lancer un défi</button></div>`;
+  }
+  const rows = teamMembers().map(m => ({ m, n: (d.prog || {})[m.id] || 0 })).sort((a, b) => b.n - a.n);
+  const mine = (d.prog || {})[state.me] || 0, unit = d.unit || "";
+  const steps = d.goal >= 1000 ? [50, 100, 250] : d.goal >= 200 ? [10, 25, 50] : [1, 5, 10];
+  return `<div class="card defi"><div class="row between"><h3>🏆 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu">⋯</button></div>
+    <p class="xs muted" style="margin-top:2px">Objectif : ${fmtInt(d.goal)} ${esc(unit)} chacun avant dimanche soir · lancé par ${esc((member(d.by) || {}).name || "?")}</p>
+    <div class="defi-rows">${rows.map((x, i) => `<div class="defi-r${x.m.id === state.me ? " me" : ""}"><span class="defi-rk">${x.n >= d.goal ? "✅" : i === 0 && x.n ? "🥇" : i === 1 && x.n ? "🥈" : i === 2 && x.n ? "🥉" : ""}</span>${avatar(x.m)}<div class="defi-mid"><div class="row between"><b>${esc(x.m.name)}</b><small>${fmtInt(x.n)} / ${fmtInt(d.goal)}</small></div><div class="defi-bar"><i style="width:${Math.min(100, x.n / d.goal * 100).toFixed(1)}%;background:${esc(x.m.color || "var(--lime)")}"></i></div></div></div>`).join("")}</div>
+    <div class="defi-add"><span class="small">J'ajoute :</span>${steps.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother">Autre…</button></div>
+    ${mine ? `<p class="xs muted" style="margin-top:6px">Toi : ${fmtInt(mine)} ${esc(unit)}${mine >= d.goal ? " — défi réussi 🎉" : ` — encore ${fmtInt(d.goal - mine)}`}</p>` : ""}</div>`;
+}
+function defiSheet(d) {
+  const ex = [["Pompes", 300, "pompes"], ["Tractions", 100, "tractions"], ["Gainage", 600, "secondes"], ["Squats", 500, "squats"], ["Séances", 4, "séances"], ["Pas", 70000, "pas"]];
+  return `<p class="eyebrow">Défi de la semaine</p><h3 id="sheet-h" style="margin-top:6px">🏆 ${d ? "Modifier le défi" : "Lancer un défi"}</h3>
+    <div class="defi-ideas">${ex.map(([t, g, u]) => `<button type="button" class="chip-btn" data-act="defiidea" data-t="${esc(t)}" data-g="${g}" data-u="${esc(u)}">${esc(t)} · ${fmtInt(g)}</button>`).join("")}</div>
+    <label class="lbl" for="df-t" style="margin-top:12px">Le défi</label><input class="input" id="df-t" maxlength="60" placeholder="Ex. 300 pompes" value="${esc(d ? d.t : "")}">
+    <div class="grid2" style="margin-top:10px"><div><label class="lbl" for="df-g">Objectif (chacun)</label><input class="input" id="df-g" inputmode="numeric" placeholder="300" value="${d ? d.goal : ""}"></div><div><label class="lbl" for="df-u">Unité</label><input class="input" id="df-u" maxlength="20" placeholder="pompes" value="${esc(d ? d.unit : "")}"></div></div>
+    <p class="xs muted" style="margin-top:8px">Chacun ajoute ce qu'il fait pendant la semaine. Ça repart à zéro lundi.</p>
+    <div class="acts"><button type="button" class="btn primary" data-act="defigo">${d ? "Enregistrer" : "Lancer le défi"}</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+async function defiAdd(n) { vib(10); const ok = await defiPost({ add: n }); if (ok) toast(`+${n} ajouté 💪`); }
+function defiOther() {
+  openSheet(`<h3 id="sheet-h">Combien tu ajoutes ?</h3><div class="field" style="margin-top:12px"><input id="df-n" inputmode="numeric" placeholder="Ex. 35"><span>${esc((defi && defi.defi && defi.defi.unit) || "")}</span></div><p class="xs muted" style="margin-top:6px">Mets un nombre négatif (ex. -10) pour corriger une erreur.</p>
+    <div class="acts"><button type="button" class="btn primary" data-act="defiaddn">Ajouter</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+  setTimeout(() => { const i = document.getElementById("df-n"); i && i.focus(); }, 60);
+}
+
+/* ---------- actions ---------- */
+function toolsAct(act, b) {
+  if (chronoAct(act, b)) return true;
+  if (act === "plates") { openSheet(platesSheet(+b.dataset.kg || 0)); setTimeout(() => { const i = document.getElementById("pl-kg"); if (i && !i.value) i.focus(); }, 60); return true; }
+  if (act === "plbar") { plBar = +b.dataset.v; document.querySelectorAll('[data-act="plbar"]').forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === plBar))); platesUpd(); return true; }
+  if (act === "gymin") { gymSet(true); toast("📍 L'équipe voit que tu es à la salle"); softRender(); return true; }
+  if (act === "gymout") { gymSet(false); toast("À la prochaine 👋"); softRender(); return true; }
+  if (act === "fpqr") { if (!iAmHere()) gymSet(true); fpOpen(); return true; }
+  if (act === "defiset") { openSheet(defiSheet(null)); return true; }
+  if (act === "defiidea") { const t = document.getElementById("df-t"), g = document.getElementById("df-g"), u = document.getElementById("df-u"); if (t) t.value = `${b.dataset.g} ${b.dataset.u}`.replace(/^(\d+)/, m => fmtInt(+m)); if (g) g.value = b.dataset.g; if (u) u.value = b.dataset.u; return true; }
+  if (act === "defigo") {
+    const t = (document.getElementById("df-t") || {}).value || "", g = num((document.getElementById("df-g") || {}).value), u = (document.getElementById("df-u") || {}).value || "";
+    if (t.trim().length < 2) { toast("Écris le défi"); return true; } if (!(g > 0)) { toast("Mets un objectif"); return true; }
+    defiPost({ set: { t: t.trim(), goal: g, unit: u.trim() } }).then(ok => { if (ok) { closeSheet(null); toast("🏆 Défi lancé !"); } }); return true;
+  }
+  if (act === "defiadd") { defiAdd(+b.dataset.v); return true; }
+  if (act === "defiother") { defiOther(); return true; }
+  if (act === "defiaddn") { const n = Math.round(num((document.getElementById("df-n") || {}).value) || 0); if (!n) { toast("Tape un nombre"); return true; } closeSheet(null); defiAdd(n); return true; }
+  if (act === "defimenu") {
+    const d = defi && defi.defi, can = d && (d.by === state.me || isLeader());
+    openSheet(`<h3 id="sheet-h">🏆 ${esc(d ? d.t : "Défi")}</h3><div class="att-opts" style="margin-top:10px">${can ? `<button type="button" class="att-opt" data-act="defiedit"><span>✏️</span><b>Modifier le défi</b></button><button type="button" class="att-opt danger" data-act="defidel"><span>🗑️</span><b>Arrêter le défi</b></button>` : `<p class="small muted">Seul ${esc((member(d && d.by) || {}).name || "celui qui l'a lancé")} ou le chef peut le modifier.</p>`}</div><div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+    return true;
+  }
+  if (act === "defiedit") { openSheet(defiSheet(defi && defi.defi)); return true; }
+  if (act === "defidel") { closeSheet(null); defiPost({ del: true }).then(ok => ok && toast("Défi arrêté")); return true; }
+  return false;
+}
+
 /* ---------- Mise à jour automatique ----------
    Android : l'appli télécharge seule la nouvelle page depuis Netlify (Updater.java)
    et nous prévient ici. iPhone / site : on compare avec version.json du site. */
@@ -5426,7 +5889,7 @@ const FAQ = [
   { q: "Envoyer un message privé", k: "prive mp dm secret seul deux conversation privee", go: "chat",
     a: ["En haut du tchat, touche le <b>prénom</b> de ton pote (à côté de 👥 Équipe).", "Seuls vous deux pouvez lire. La notif ne montre pas le contenu aux autres."] },
   { q: "Envoyer une photo, une vidéo ou un GIF", k: "photo video gif image camera filmer galerie envoyer media", go: "chat",
-    a: ["Dans le tchat, touche <b>＋</b>.", "Choisis <b>Photo</b>, <b>Filmer</b>, <b>Galerie</b> ou <b>GIF</b>.", "Les vidéos vont jusqu'à 80 Mo. Touche une photo pour l'agrandir."] },
+    a: ["Dans le tchat, touche <b>＋</b>.", "Choisis <b>Photo</b>, <b>Filmer</b>, <b>Galerie</b> ou <b>GIF</b>.", "Les vidéos vont jusqu'à 200 Mo. Touche une photo pour l'agrandir."] },
   { q: "Faire un sondage", k: "sondage vote voter question choix poll", go: "chat",
     a: ["Dans le tchat, touche <b>＋</b> › <b>Sondage</b>.", "Écris la question et au moins 2 choix (un ou plusieurs choix possibles).", "On voit qui a voté quoi."] },
   { q: "Réagir avec un émoji", k: "reaction reagir emoji like pouce feu", go: "chat",
@@ -5439,6 +5902,22 @@ const FAQ = [
     a: ["Dans le tchat, touche <b>💡</b> en haut.", "Écris ton idée. Les autres peuvent la soutenir avec ▲.", "Med indique si elle est prévue ou faite."] },
   { q: "Remonter tout en haut du tchat", k: "remonter haut bas defiler scroll fleche", go: "chat",
     a: ["Dans le tchat, utilise les boutons <b>↑</b> et <b>↓</b> sur le côté pour aller tout en haut ou tout en bas."] },
+  { q: "Envoyer un message vocal", k: "vocal audio micro enregistrer voix message vocal", go: "chat",
+    a: ["Dans une conversation, quand la zone d'écriture est vide, le bouton à droite devient un <b>🎤 micro</b>.", "Touche-le pour enregistrer (autorise le micro la première fois).", "Touche <b>➤</b> pour l'envoyer, ou la <b>poubelle</b> pour l'annuler. 3 minutes max.", "Pour écouter, touche ▶ sur le vocal."] },
+  { q: "Épingler un message", k: "epingler epingle pin important haut garder", go: "chat",
+    a: ["Dans le tchat du groupe, touche le message › <b>📌 Épingler en haut du tchat</b>.", "Il reste en haut pour tout le monde. Touche-le pour y aller.", "Pour l'enlever : touche le message › <b>Désépingler</b>."] },
+  { q: "Dire que je suis à la salle", k: "salle arrive present check in qui est la ici gym localisation", go: "seance",
+    a: ["Onglet <b>Séance</b>, carte <b>📍 À la salle</b> : touche <b>Je suis à la salle</b>.", "Tes potes voient que tu y es (et à quelle heure). Ça s'efface tout seul après 3 h, ou avec <b>Je pars</b>.", "En mode invisible, personne ne le voit."] },
+  { q: "Mon QR code Fitness Park", k: "qr code fitness park entree badge scanner carte acces porte", go: "seance",
+    a: ["Onglet <b>Séance</b>, carte À la salle › <b>🎫 Mon QR</b>.", "Ça ouvre directement l'appli Fitness Park (sur iPhone : touche « Ouvrir » sur la page qui s'affiche), puis son bouton QR jaune en bas.", "Le QR Fitness Park change à chaque ouverture : on ne peut pas le garder dans notre appli, une copie serait refusée à l'entrée."] },
+  { q: "Chrono pour le gainage", k: "chrono chronometre minuteur timer gainage planche secondes compte a rebours temps", go: "seance",
+    a: ["Pour un exercice en secondes (gainage), touche <b>⏱️ Chrono</b> sur la série : décompte 3-2-1, puis ça bipe à l'objectif.", "Touche <b>Pause</b> quand tu lâches, puis <b>✓ Noter</b> : le temps s'inscrit dans la série.", "Chrono ou minuteur libre : carte <b>📍 À la salle</b> › <b>⏱️ Chrono</b>.", "Le repos entre les séries démarre tout seul quand tu coches une série."] },
+  { q: "Quels disques mettre sur la barre", k: "disques poids barre calcul charger plaque kg cote", go: "seance",
+    a: ["Carte <b>📍 À la salle</b> › <b>🏋️ Disques</b>, ou le lien <b>🏋️ Disques</b> sous un exercice à la barre.", "Tape la charge totale : l'appli dit quoi mettre de chaque côté.", "Choisis la barre : olympique 20 kg, 15 kg, EZ 10 kg ou courte 7 kg."] },
+  { q: "Le défi de la semaine", k: "defi challenge semaine pompes tractions objectif competition", go: "seance",
+    a: ["Carte <b>🏆 Défi de la semaine</b> (Séance et Jours) : touche <b>Lancer un défi</b>, choisis-en un (ex. 300 pompes).", "Chacun ajoute ce qu'il fait avec <b>+10</b>, <b>+25</b>… ou <b>Autre</b> (un nombre négatif corrige une erreur).", "Classement en direct, tout repart à zéro lundi."] },
+  { q: "Envoyer une longue vidéo", k: "video lourde longue taille limite mo", go: "chat",
+    a: ["Les vidéos vont jusqu'à <b>200 Mo</b> : ＋ › Galerie ou Filmer.", "Plus lourd ? Filme en 1080p plutôt qu'en 4K, ou coupe la vidéo."] },
   { q: "Mon code à 4 chiffres", k: "code pin mot de passe oublie changer verrou cadenas 4 chiffres", go: "profils",
     a: ["Le code protège ton profil : personne ne peut écrire à ta place.", "Pour le changer : <b>Profils</b> › Compte › <b>Changer mon code</b>.", "Oublié ? Demande à Med."] },
   { q: "Noter ma séance", k: "seance noter series poids reps exercice muscu entrainement", go: "seance",
@@ -5666,7 +6145,7 @@ async function handleAct(b) {
   else if (act === "exnotedel") { saveExNote(b.dataset.id, ""); render(true); toast("Réglage effacé"); }
   else if (act === "mealagain") mealAgain(b.dataset.id);
   else if (act === "quickmeal") quickMeal();
-  else if (act === "chatsend") { const i = $("#chat-in"); chatSend(i ? i.value : chatDraft); if (i) i.focus(); }
+  else if (act === "chatsend") { const i = $("#chat-in"); if (b.classList.contains("mic") && !(i && i.value.trim())) { recStart(); return; } chatSend(i ? i.value : chatDraft); if (i) i.focus(); }
   else if (act === "chatq") chatSend(b.dataset.v);
   else if (act === "chatretry") chatRetry(b.dataset.id);
   else if (act === "chatattach") openSheet(attachSheet());
@@ -5918,6 +6397,8 @@ Format JSON exact : {"titre": "nom court du plat", "kcal": nombre, "proteines": 
 /* bouton Retour d'Android */
 window.__back = () => {
   if ($("#sheet").classList.contains("on")) { closeSheet(null); return true; }
+  if (chr) { chronoClose(); return true; }
+  if (tab === "chat" && !chatInbox) { if (rec) recStop(true); chatInbox = true; render(true); return true; }
   if (tab !== "seance") { go("seance"); return true; }
   return false;
 };
@@ -5944,6 +6425,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:34-->
+<!--ofq-end:35-->
 </body>
 </html>
