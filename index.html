@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:39-->
+<!--ofq-build:40-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -878,7 +878,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 39;
+const BUILD = 40;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4113,6 +4113,9 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 40, d: "14 déc.", t: "Bouton QR corrigé", items: [
+    "🎫 « Mon QR » ouvre bien l'appli Fitness Park (au lieu d'une page « Élément introuvable »).",
+    "📲 Android : nouvelle appli (19) à installer une fois, elle retrouve Fitness Park même si son nom change."] },
   { v: 39, d: "14 déc.", t: "Ensemble", items: [
     "🟢 Dispo ce soir ? Choisis 🟢 Dispo, 🟡 Peut-être ou 🔴 Pas ce soir dans la carte À la salle : ça s'affiche dans le tchat, sur ta carte de profil et dans /salle sur Discord.",
     "🤝 Séance en duo : invite un pote (carte À la salle › Duo, ou depuis sa carte de profil). Vous voyez les séries de l'autre en direct.",
@@ -5811,10 +5814,17 @@ function gymCard() {
 }
 function fpOpen() {
   // le QR change à chaque ouverture : on ouvre directement l'appli Fitness Park
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
-  try { if (NATIVE && NATIVE.openApp && NATIVE.openApp(FP_PKG)) return; } catch (e) {}
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent), android = /Android/.test(navigator.userAgent);
+  const play = `https://play.google.com/store/apps/details?id=${FP_PKG}`;
+  let hasOpen = false; try { hasOpen = !!(NATIVE && typeof NATIVE.openApp === "function"); } catch (e) {}
+  if (hasOpen) { try { if (NATIVE.openApp(FP_PKG)) return; } catch (e) {} location.href = play; return; }
   if (ios) { location.href = FP_IOS; return; }
-  if (/Android/.test(navigator.userAgent)) { location.href = `market://launch?id=${FP_PKG}`; setTimeout(() => { if (!document.hidden) location.href = `https://play.google.com/store/apps/details?id=${FP_PKG}`; }, 1500); return; }
+  if (android && NATIVE) {   // ancienne appli Android : elle ne sait pas ouvrir une autre appli
+    openSheet(`<h3 id="sheet-h">🎫 Mettre à jour l'appli</h3><p class="small muted" style="margin-top:8px">Ton appli Android est trop ancienne pour ouvrir Fitness Park directement. Installe la nouvelle version une fois (tes données restent).</p>
+      <div class="acts"><a class="btn primary" href="${esc(APP_SITE)}OnFaitQuoi.apk">Télécharger la nouvelle appli</a><a class="btn ghost" href="${play}">Ouvrir Fitness Park via le Play Store</a><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+    return;
+  }
+  if (android) { location.href = `intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${FP_PKG};S.browser_fallback_url=${encodeURIComponent(play)};end`; return; }
   toast("Ouvre l'appli Fitness Park sur ton téléphone");
 }
 
@@ -6818,6 +6828,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:39-->
+<!--ofq-end:40-->
 </body>
 </html>
