@@ -2,6 +2,8 @@
   "name": "onfaitquoi",
   "main": "src/index.js",
   "compatibility_date": "2025-03-01",
+  "keep_vars": true,
+  "vars": { "OFQ_GROUP": "VILLEPINTE", "DISCORD_CHANNEL": "on-fait-quoi" },
   "durable_objects": { "bindings": [{ "name": "DB", "class_name": "DB" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DB"] }]
 }

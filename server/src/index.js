@@ -29,7 +29,7 @@ export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const u = new URL(req.url);
-    if (!u.pathname.startsWith("/api/")) return json({ ok: true, app: "On fait quoi ?", site: SITE });
+    if (!u.pathname.startsWith("/api/") && u.pathname !== "/discord") return json({ ok: true, app: "On fait quoi ?", site: SITE });
     const stub = env.DB.get(env.DB.idFromName("ofq"));
     try { return await stub.fetch(req); }
     catch (e) { return json({ error: "server", msg: String(e && e.message || e) }, 500); }
@@ -70,7 +70,9 @@ export class DB extends DurableObject {
   async fetch(req) {
     const u = new URL(req.url), p = u.pathname.replace(/\/+$/, "").split("/").slice(2).map(decodeURIComponent);
     const [what, a, b, c] = p;
+    if (u.pathname === "/discord") return this.discordInteraction(req);
     try {
+      if (what === "discord") return await this.discordAdmin(req, u);
       if (what === "backup") return await this.backupApi(req, a, b);
       if (what === "chat") return await this.chatApi(req, u, a, b);
       if (what === "media") return await this.mediaApi(req, u, a, b);
@@ -354,6 +356,7 @@ export class DB extends DurableObject {
     if (!r || !r.kh || key.length < 20 || r.kh !== await sha(key)) return json({ error: "locked" }, 403);
     let body = {}; try { body = await req.json(); } catch (e) {}
     if (body && body.test) return json(Object.assign({ ok: true }, await this.pushGroup(grp, null, [mid], { test: true })));
+    if (body && typeof body.n === "string" && body.n.trim()) this.ctx.waitUntil(this.discordFeed(grp, body.n.slice(0, 200)).catch(() => null));
     const k = `rl/${grp}/${mid}`;
     if (Date.now() - (+this.kget(k) || 0) < 20000) return json({ ok: true, skipped: true });
     this.kset(k, String(Date.now()));
@@ -440,6 +443,122 @@ export class DB extends DurableObject {
     return json(box);
   }
 
+  // ---------- bot Discord ----------
+  // Infos en direct dans le salon #on-fait-quoi + commandes /salle, /defi, /semaine, /disques, /profil, /appli.
+  dGroup() { return this.env.OFQ_GROUP || "VILLEPINTE"; }
+  async dApi(path, method = "GET", body) {
+    const tok = this.env.DISCORD_TOKEN; if (!tok) throw new Error("no token");
+    const r = await fetch("https://discord.com/api/v10" + path, { method, headers: { Authorization: "Bot " + tok, "Content-Type": "application/json", "User-Agent": "DiscordBot (https://med0san.github.io/onfaitquoi, 1)" }, body: body ? JSON.stringify(body) : undefined });
+    const t = await r.text(); let j = null; try { j = JSON.parse(t); } catch (e) {}
+    if (!r.ok) throw Object.assign(new Error("discord " + r.status + " " + t.slice(0, 200)), { status: r.status });
+    return j;
+  }
+  async dChannel() {
+    let ch = this.kget("discord/channel");
+    if (ch) return ch;
+    const name = this.env.DISCORD_CHANNEL || "on-fait-quoi";
+    for (const g of await this.dApi("/users/@me/guilds")) {
+      const c = (await this.dApi(`/guilds/${g.id}/channels`)).find(x => x.type === 0 && x.name === name);
+      if (c) { this.kset("discord/channel", c.id); return c.id; }
+    }
+    throw new Error("salon introuvable");
+  }
+  async discordFeed(grp, text) {
+    if (!this.env.DISCORD_TOKEN || grp !== this.dGroup()) return;
+    const k = "discord/last/" + text.slice(0, 80);
+    if (Date.now() - (+this.kget(k) || 0) < 10 * 60000) return;   // pas deux fois la même info en 10 min
+    this.kset(k, String(Date.now()));
+    const ch = await this.dChannel();
+    await this.dApi(`/channels/${ch}/messages`, "POST", { content: text, allowed_mentions: { parse: [] } });
+  }
+  async discordAdmin(req, u) {
+    const tok = u.searchParams.get("tok") || "";
+    if (!tok || hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tok))) !== IMPORT_HASH) return json({ error: "no" }, 403);
+    const step = u.searchParams.get("step");
+    if (step === "status") return json({ token: !!this.env.DISCORD_TOKEN, app: this.env.DISCORD_APP_ID || null, pk: !!this.env.DISCORD_PUBLIC_KEY, channel: this.kget("discord/channel") });
+    if (step === "commands") {
+      const app = this.env.DISCORD_APP_ID;
+      const cmds = [
+        { name: "salle", description: "Qui est à la salle en ce moment ?" },
+        { name: "defi", description: "Le défi de la semaine et le classement" },
+        { name: "semaine", description: "Les séances de la semaine de chacun" },
+        { name: "profil", description: "Les stats d'un membre", options: [{ type: 3, name: "membre", description: "Son prénom", required: true }] },
+        { name: "disques", description: "Quels disques mettre de chaque côté de la barre", options: [{ type: 10, name: "charge", description: "Charge totale en kg (barre comprise)", required: true }, { type: 10, name: "barre", description: "Poids de la barre (20 par défaut)", required: false, choices: [{ name: "Olympique 20 kg", value: 20 }, { name: "15 kg", value: 15 }, { name: "EZ 10 kg", value: 10 }, { name: "Courte 7 kg", value: 7 }] }] },
+        { name: "appli", description: "Le lien de l'appli On fait quoi ?" },
+      ];
+      return json(await this.dApi(`/applications/${app}/commands`, "PUT", cmds));
+    }
+    if (step === "hello") { this.kset("discord/channel", ""); const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: "👋 Salut l'équipe ! Je poste ici les infos de l'appli en direct (qui est à la salle, séances finies, records, défis). Tapez **/** pour voir mes commandes : /salle, /defi, /semaine, /profil, /disques, /appli." }); return json({ ok: true, ch }); }
+    if (step === "say") { const t = (u.searchParams.get("t") || "").slice(0, 1500); if (!t) return json({ error: "t" }, 400); const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } }); return json({ ok: true }); }
+    return json({ error: "step" }, 400);
+  }
+  async discordInteraction(req) {
+    const pk = this.env.DISCORD_PUBLIC_KEY, sig = req.headers.get("x-signature-ed25519") || "", ts = req.headers.get("x-signature-timestamp") || "", body = await req.text();
+    if (!pk || !sig || !ts) return new Response("bad", { status: 401 });
+    try {
+      const key = await crypto.subtle.importKey("raw", unhex(pk), { name: "Ed25519" }, false, ["verify"]);
+      if (!(await crypto.subtle.verify({ name: "Ed25519" }, key, unhex(sig), new TextEncoder().encode(ts + body)))) return new Response("bad signature", { status: 401 });
+    } catch (e) { return new Response("bad signature", { status: 401 }); }
+    const it = JSON.parse(body);
+    if (it.type === 1) return Response.json({ type: 1 });
+    if (it.type !== 2) return Response.json({ type: 4, data: { content: "?", flags: 64 } });
+    const opt = n => ((it.data.options || []).find(o => o.name === n) || {}).value;
+    let data;
+    try { data = this.dAnswer(it.data.name, opt); } catch (e) { data = { content: "Oups, je n'ai pas réussi : " + String(e.message || e).slice(0, 100), flags: 64 }; }
+    return Response.json({ type: 4, data: Object.assign({ allowed_mentions: { parse: [] } }, data) });
+  }
+  dTeam() {
+    const grp = this.dGroup(), people = {}, logs = [];
+    for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
+      let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
+      const me = (p.members || []).find(m => m && m.id === r.mid);
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null };
+      for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
+    }
+    const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
+    return { people, logs: uniq };
+  }
+  dAnswer(cmd, opt) {
+    const C = 0xC7F29A, now = Date.now(), { people, logs } = this.dTeam(), list = Object.values(people);
+    const wk = weekKey(), inWeek = l => l.date >= wk;
+    if (cmd === "appli") return { embeds: [{ color: C, title: "📲 On fait quoi ? · Passione", description: `[Ouvrir l'appli](${SITE})\n\niPhone : ouvre le lien dans Safari › Partager › Sur l'écran d'accueil.\nAndroid : [installer l'appli](${SITE}OnFaitQuoi.apk).`, url: SITE }] };
+    if (cmd === "salle") {
+      const here = list.filter(p => p.gym && p.gym.at > now - 3 * 36e5 && !(p.gym.out > p.gym.at)).sort((a, b) => a.gym.at - b.gym.at);
+      const t = ts => new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+      return { embeds: [{ color: C, title: "📍 À la salle en ce moment", description: here.length ? here.map(p => `• **${p.name}** depuis ${t(p.gym.at)}`).join("\n") : "Personne pour l'instant. Qui est chaud ? 💪" }] };
+    }
+    if (cmd === "defi") {
+      const d = this.kjson("defi/" + this.dGroup());
+      if (!d || d.wk !== wk) return { embeds: [{ color: C, title: "🏆 Défi de la semaine", description: "Pas encore de défi cette semaine. Lancez-en un dans l'appli (onglet Séance) !" }] };
+      const rows = list.map(p => ({ p, n: (d.prog || {})[p.id] || 0 })).sort((a, b) => b.n - a.n);
+      const bar = n => { const f = Math.round(Math.min(1, n / d.goal) * 10); return "▰".repeat(f) + "▱".repeat(10 - f); };
+      return { embeds: [{ color: C, title: `🏆 ${d.t}`, description: `Objectif : **${d.goal} ${d.unit}** chacun avant dimanche\n\n` + rows.map((x, i) => `${x.n >= d.goal ? "✅" : ["🥇", "🥈", "🥉"][i] && x.n ? ["🥇", "🥈", "🥉"][i] : "▫️"} **${x.p.name}** ${bar(x.n)} ${x.n}/${d.goal}`).join("\n") }] };
+    }
+    if (cmd === "semaine") {
+      const rows = list.map(p => { const ls = logs.filter(l => inWeek(l) && l.entries[p.id]); return { p, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[p.id] || []).length), 0) }; }).sort((a, b) => b.n - a.n || b.pr - a.pr);
+      return { embeds: [{ color: C, title: "📅 La semaine de l'équipe", description: rows.map((x, i) => `${["🥇", "🥈", "🥉"][i] && x.n ? ["🥇", "🥈", "🥉"][i] : "▫️"} **${x.p.name}** : ${x.n} séance${x.n > 1 ? "s" : ""}${x.pr ? ` · ${x.pr} record${x.pr > 1 ? "s" : ""} 🔥` : ""}`).join("\n") || "Personne n'a encore de séance.", footer: { text: "Depuis lundi" } }] };
+    }
+    if (cmd === "profil") {
+      const q = norm(String(opt("membre") || "")), p = list.find(x => norm(x.name) === q) || list.find(x => norm(x.name).startsWith(q));
+      if (!p) return { content: `Je ne connais personne qui s'appelle « ${opt("membre")} » dans le groupe. Membres : ${list.map(x => x.name).join(", ")}.`, flags: 64 };
+      const mine = logs.filter(l => l.entries[p.id]), month = new Date(now + 3600e3).toISOString().slice(0, 7);
+      const last = mine.slice().sort((a, b) => b.date.localeCompare(a.date))[0], prs = mine.reduce((a, l) => a + (((l.prs || {})[p.id] || []).length), 0);
+      return { embeds: [{ color: p.color ? parseInt(String(p.color).replace("#", ""), 16) || C : C, title: `💪 ${p.name}`, fields: [
+        { name: "Cette semaine", value: `${new Set(mine.filter(inWeek).map(l => l.date)).size} séance(s)`, inline: true },
+        { name: "Ce mois-ci", value: `${new Set(mine.filter(l => l.date.startsWith(month)).map(l => l.date)).size} séance(s)`, inline: true },
+        { name: "Records battus", value: String(prs), inline: true },
+        { name: "Dernière séance", value: last ? `${last.name || "Séance"} · ${last.date.split("-").reverse().slice(0, 2).join("/")}` : "aucune", inline: false }] }] };
+    }
+    if (cmd === "disques") {
+      const kg = +opt("charge") || 0, bar = +opt("barre") || 20, P = [25, 20, 15, 10, 5, 2.5, 1.25];
+      let side = (kg - bar) / 2; if (side < 0) return { content: `La barre seule fait déjà ${bar} kg.`, flags: 64 };
+      const out = []; for (const x of P) while (side >= x - 1e-9) { out.push(x); side = Math.round((side - x) * 100) / 100; }
+      const f = n => String(n).replace(".", ",");
+      return { embeds: [{ color: C, title: `🏋️ ${f(kg)} kg sur une barre de ${f(bar)} kg`, description: `De chaque côté : **${out.length ? out.map(f).join(" + ") + " kg" : "rien, barre seule"}**${side > 0.001 ? `\nIl manque ${f(side * 2)} kg pour tomber juste.` : ""}` }] };
+    }
+    return { content: "Commande inconnue", flags: 64 };
+  }
+
   // ---------- défi de la semaine ----------
   async defiApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
@@ -457,10 +576,13 @@ export class DB extends DurableObject {
       const t = String(body.set.t || "").trim().slice(0, 60), goal = Math.round(+body.set.goal || 0), unit = String(body.set.unit || "").trim().slice(0, 20);
       if (t.length < 2 || !(goal > 0 && goal <= 100000)) return json({ error: "bad" }, 400);
       d = Object.assign(d || { prog: {} }, { wk, t, goal, unit, by: mid, at: Date.now() });
+      this.ctx.waitUntil(this.discordFeed(grp, `🏆 Nouveau défi de la semaine lancé par ${this.nameOf(grp, mid)} : **${t}** (${goal} ${unit} chacun avant dimanche)`).catch(() => null));
     } else if (body && body.add != null) {
       if (!d) return json({ error: "none" }, 404);
       const n = Math.round(+body.add || 0); if (!n || Math.abs(n) > 10000) return json({ error: "bad" }, 400);
-      d.prog[mid] = Math.max(0, (d.prog[mid] || 0) + n);
+      const before = d.prog[mid] || 0;
+      d.prog[mid] = Math.max(0, before + n);
+      if (before < d.goal && d.prog[mid] >= d.goal) this.ctx.waitUntil(this.discordFeed(grp, `✅ ${this.nameOf(grp, mid)} a réussi le défi « ${d.t} » !`).catch(() => null));
     } else if (body && body.del) {
       if (!d) return out();
       if (d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
@@ -517,6 +639,9 @@ export class DB extends DurableObject {
 }
 
 const IMPORT_HASH = "dc33510a7b5839a40875ca407ed293cf060324155bad74340ae8598fb20a4d5c";
+
+const unhex = h => Uint8Array.from((h.match(/../g) || []).map(x => parseInt(x, 16)));
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
 function weekKey() {   // lundi de la semaine en cours, heure de Paris
   const d = new Date(Date.now() + 3600e3), day = (d.getUTCDay() + 6) % 7;
