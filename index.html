@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:37-->
+<!--ofq-build:38-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -789,6 +789,45 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .chr-acts { display: grid; grid-template-columns: 1fr 1.6fr; gap: 10px; width: min(100%, 420px); margin-top: auto; padding-top: 22px; }
 .chr-go { min-height: 60px; font-size: 19px; }
 .chr-save { width: min(100%, 420px); margin-top: 10px; min-height: 54px; background: #4ade80; color: #0a0b09; font-weight: 800; }
+
+/* carte de profil façon Discord */
+.pc { margin: -20px -20px 0; padding: 0 20px 4px; }
+.pc-ban { height: 110px; border-radius: 23px 23px 0 0; background-size: cover; background-position: center; margin: 0 -20px; }
+.pc-ban.sm { height: 70px; margin: 6px 0 0; border-radius: 14px; }
+.pc-head { position: relative; display: flex; align-items: flex-end; gap: 12px; margin-top: -46px; min-height: 92px; }
+.pc-av { position: relative; flex: none; }
+.pc-av .av { width: 92px !important; height: 92px !important; font-size: 38px !important; box-shadow: 0 0 0 6px var(--surface); }
+.pc-dot { position: absolute; right: 2px; bottom: 4px; width: 24px; height: 24px; border-radius: 50%; border: 5px solid var(--surface); background: #80848e; }
+.pc-dot.gym { background: #23a55a; } .pc-dot.ok { background: var(--lime); } .pc-dot.off { background: #f23f43; } .pc-dot.inv { background: #80848e; }
+.pc-note { position: relative; align-self: flex-start; margin-top: 52px; max-width: 62%; padding: 8px 12px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); font-size: 13.5px; color: var(--ink); line-height: 1.3; font-style: italic; }
+.pc-note::before { content: ""; position: absolute; left: -8px; bottom: -6px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+.pc-note.add { font: inherit; font-size: 13.5px; color: var(--muted); }
+.pc-name { font-family: var(--display); font-size: 26px !important; font-weight: 800; margin: 10px 0 0 !important; }
+.pc-sub { color: var(--muted); font-size: 14px; margin-top: 2px; }
+.pc-badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-top: 10px; padding: 4px 6px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); font-size: 19px; color: var(--ink); }
+.pc-badges span { width: 28px; height: 28px; display: grid; place-items: center; }
+.pc-badges em { font-style: normal; font-size: 13px; font-weight: 700; color: var(--muted); padding: 0 4px; }
+.pc-box { margin-top: 12px; padding: 12px 14px; border-radius: 16px; background: var(--surface-2); border: 1px solid var(--line); }
+.pc-lbl { font-size: 13px; font-weight: 750; color: var(--ink); display: flex; align-items: center; gap: 8px; }
+.pc-live { background: #f23f43; color: #fff; font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 6px; letter-spacing: .02em; }
+.pc-bio { margin-top: 6px; font-size: 14.5px; line-height: 1.45; white-space: pre-wrap; }
+.pc-act { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.pc-act-ic { width: 46px; height: 46px; border-radius: 12px; background: var(--surface); display: grid; place-items: center; font-size: 22px; flex: none; }
+.pc-act b { display: block; font-size: 15px; }
+.pc-act small { color: var(--muted); font-size: 13px; }
+.pc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; text-align: center; }
+.pc-stats b { display: block; font-family: var(--display); font-size: 20px; font-weight: 800; }
+.pc-stats small { color: var(--muted); font-size: 11.5px; }
+.pc-link { margin-top: 10px; width: 100%; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; text-align: left; padding: 0; }
+.pc-blist { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.pc-bi { display: flex; align-items: center; gap: 12px; }
+.pc-bi > span { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; font-size: 21px; flex: none; }
+.pc-bi b { display: block; } .pc-bi small { color: var(--muted); font-size: 13px; }
+.pc-bi.off { opacity: .5; }
+.pc-cols { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.pc-cols button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; }
+.pc-cols button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--lime); }
+[data-act="prof"] { cursor: pointer; }
 </style>
 </head>
 <body>
@@ -820,7 +859,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 37;
+const BUILD = 38;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1711,6 +1750,7 @@ function viewProfils() {
       <details class="acc" style="background:rgba(0,0,0,.2)"><summary><b>Charges de départ</b></summary><div class="body"><p class="xs dim">Estimées d'après ton poids (${m.weight} kg) et tes curls (${m.curl} kg, marteau ${m.hammer} kg). Pour 8 à 10 reps en gardant 2 reps sous le pied. Fais une série test et ajuste.</p>
         ${[...new Set(rotFor(m).map(sid => SESSIONS[sid]).flatMap(s => s.items.filter(it => !it[2] || it[2] === m.goal).map(it => resolveEx(it[0], m.id))))].map(id => { const v = startLoad(m, id), e = EX[id]; return `<div class="line"><span>${esc(e.n)}</span><span>${v == null ? (e.k === "time" ? "30 s" : "poids du corps") : e.k === "assist" ? `${v} kg d'aide` : e.k === "db" ? `${fmt(v)} kg / haltère` : `${fmt(v)} kg`}</span></div>`; }).join("")}</div></details>
       ${records(m)}
+      <button type="button" class="btn ghost sm" style="margin-top:12px" data-act="prof" data-id="${esc(m.id)}">🪪 Voir ${m.id === state.me ? "ma carte de profil" : "son profil"}</button>
       ${m.id === state.me ? `<div class="ph-edit" style="margin-top:12px">${avatar(m, true)}<div><b>Ma photo de profil</b><div class="btns" style="margin-top:6px"><label class="btn ghost sm" style="cursor:pointer">📷 ${photoUrl(m) ? "Changer" : "Ajouter une photo"}<input type="file" id="ph-file" accept="image/*" hidden></label>${photoUrl(m) ? `<button type="button" class="btn ghost sm" data-act="phrm">Retirer</button>` : ""}</div></div></div>` : ""}
       ${m.id === state.me ? `<details class="acc" style="background:rgba(0,0,0,.2)"><summary><b>Modifier</b></summary><div class="body" style="display:grid;gap:10px">
         <div class="grid2"><div><label class="lbl" for="n-${esc(m.id)}">Prénom</label><input class="input" id="n-${esc(m.id)}" data-in="mf" data-k="name" data-id="${esc(m.id)}" value="${esc(m.name)}" maxlength="20"></div>
@@ -4051,6 +4091,10 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 38, d: "14 déc.", t: "Profils façon Discord", items: [
+    "🪪 Touche la photo de quelqu'un (tchat, À la salle, défi, Vu par…) : sa carte de profil s'ouvre, comme sur Discord.",
+    "🏅 Bannière, petite bulle, pseudo, « À propos de moi », badges (tes trophées + 👑 chef, 🔥 série, 🏆 défi), activité EN DIRECT quand il est à la salle, stats.",
+    "✏️ Personnalise la tienne : Profils › « Voir ma carte de profil » › Modifier (bannière en couleur, en image ou en GIF)."] },
   { v: 37, d: "14 déc.", t: "Photos de profil", items: [
     "📷 Mets ta photo de profil : Profils › ton profil › « Ajouter une photo ». Fais glisser et zoome pour bien te cadrer. Merci IPPO pour l'idée !",
     "👀 Elle s'affiche partout : tchat, liste des conversations, Vu par, À la salle, défi, classement."] },
@@ -4545,7 +4589,7 @@ function chatMsgsHtml(conv) {
     const bigEmo = !md && !m.poll && !m.re && isEmojiOnly(m.t);
     const quote = m.re ? `<button type="button" class="msg-re" data-act="chatjump" data-id="${esc(m.re.id)}"><b>${esc((member(m.re.mid) || {}).name || "Message")}</b><span>${esc(m.re.t || "…")}</span></button>` : "";
     h += `<div class="msg${mine ? " me" : ""}${grouped ? " grp" : ""}${onlyEmoji || bigEmo ? " emo" : ""}${md ? " has-media" : ""}${m.sticker ? " stk" : ""}${m.poll ? " has-poll" : ""}${mentionsMe(m) ? " ping" : ""}" id="m-${esc(m.id)}">
-      ${mine ? "" : `<span class="msg-av">${grouped ? "" : avatar(who)}</span>`}
+      ${mine ? "" : `<span class="msg-av"${grouped ? "" : ` data-act="prof" data-id="${esc(who.id)}" role="button" aria-label="Profil de ${esc(who.name)}"`}>${grouped ? "" : avatar(who)}</span>`}
       <div class="msg-b" data-act="${m.fail ? "chatretry" : "msgmenu"}" data-id="${esc(m.id)}" role="button" tabindex="0">${!mine && !grouped ? `<b class="msg-n" style="color:${esc(who.color || "var(--lime)")}">${esc(who.name)}</b>` : ""}${quote}${md}${m.poll ? pollHtml(m) : ""}${m.t ? `<p>${richText(m.t)}</p>` : ""}${reactsHtml(m)}<small>${m.sending ? (m.prog ? `envoi ${Math.round(m.prog * 100)} %` : "envoi…") : m.fail ? "⚠ pas envoyé · toucher pour réessayer" : (m.edited ? "modifié · " : "") + chatTime(m.ts)}</small></div></div>`;
     const sv = seenAt[m.id];
     if (sv && sv.length) h += `<div class="seen-row${mine ? " me" : ""}" data-act="seenwho" data-id="${esc(m.id)}" role="button" aria-label="Vu par ${esc(sv.map(x => x.name).join(", "))}">${sv.length > 1 || conv === "team" ? "" : "<span>Vu</span>"}${sv.slice(0, 8).map(x => `<i class="seen-av" style="background:${esc(x.color || "#888")}${photoUrl(x) ? `;background-image:url('${esc(photoUrl(x))}');background-size:cover;color:transparent` : ""}" title="${esc(x.name)}">${esc((x.name || "?").charAt(0).toUpperCase())}</i>`).join("")}${sv.length > 8 ? `<span>+${sv.length - 8}</span>` : ""}</div>`;
@@ -4602,7 +4646,7 @@ function seenSheet(id) {
   const yes = seenBy(conv, m), ids = new Set(yes.map(x => x.id).concat(m.mid));
   const no = (conv === "team" ? teamMembers() : [member(conv)]).filter(x => x && !ids.has(x.id) && x.id !== state.me);
   return `<p class="eyebrow">Message de ${esc((member(m.mid) || {}).name || "?")} · ${esc(chatTime(m.ts))}</p><h3 id="sheet-h" style="margin-top:6px">👁️ Vu par ${yes.length}</h3>
-    <div class="seen-list">${yes.map(x => `<div class="seen-li">${avatar(x)}<b>${esc(x.name)}</b><span class="xs muted">✓ vu</span></div>`).join("") || `<p class="small muted">Personne pour l'instant.</p>`}</div>
+    <div class="seen-list">${yes.map(x => `<div class="seen-li" data-act="prof" data-id="${esc(x.id)}" role="button">${avatar(x)}<b>${esc(x.name)}</b><span class="xs muted">✓ vu</span></div>`).join("") || `<p class="small muted">Personne pour l'instant.</p>`}</div>
     ${no.length ? `<p class="lbl" style="margin-top:12px">Pas encore vu</p><div class="seen-list">${no.map(x => `<div class="seen-li off">${avatar(x)}<b>${esc(x.name)}</b></div>`).join("")}</div>` : ""}
     <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
 }
@@ -4664,7 +4708,7 @@ function viewChat() {
   if (!inbox) markSeen(conv); save(true);
   setTimeout(() => { fitDock(); sendBtnMode(); updateChatBadge(); if (!inbox) chatScrollEnd(false); chatFetch(); emojiFetch(); suggFetch(); try { if (NATIVE && NATIVE.clearNotifs) NATIVE.clearNotifs(); } catch (e) {} }, 30);
   const title = inbox ? `<div><p class="eyebrow" style="margin-top:12px">Tchat · ${esc(g.name)}</p><h1 style="margin-top:6px">Messages</h1></div>`
-    : `<button type="button" class="ch-back" data-act="inbox" aria-label="Retour aux conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ch-who">${conv === "team" ? `<span class="ib-team sm">${esc((g.name || "?").charAt(0).toUpperCase())}</span>` : avatar(member(conv))}<div><h1 class="ch-title">${conv === "team" ? esc(g.name) : esc(member(conv).name)}</h1><p class="xs muted">${conv === "team" ? `👥 ${teamMembers().length} membres` : "🔒 Privé · seuls vous deux"}</p></div></div>`;
+    : `<button type="button" class="ch-back" data-act="inbox" aria-label="Retour aux conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ch-who">${conv === "team" ? `<span class="ib-team sm">${esc((g.name || "?").charAt(0).toUpperCase())}</span>` : `<span data-act="prof" data-id="${esc(conv)}" role="button" aria-label="Voir son profil">${avatar(member(conv))}</span>`}<div><h1 class="ch-title">${conv === "team" ? esc(g.name) : esc(member(conv).name)}</h1><p class="xs muted">${conv === "team" ? `👥 ${teamMembers().length} membres` : "🔒 Privé · seuls vous deux"}</p></div></div>`;
   let h = `<div class="chat-head${inbox ? "" : " in-conv"}">${title}<button type="button" class="chat-bell${dndActive() ? " on" : ""}" data-act="notifset" aria-label="Réglages des notifications">${dndActive() ? "🌙" : nconf().only ? "📣" : "🔔"}</button><button type="button" class="chat-bell" data-act="sugg" aria-label="Boîte à idées">💡${suggNew() ? `<i class="sg-dot">${suggNew()}</i>` : ""}</button></div>${dndActive() ? `<p class="xs" style="color:var(--violet,#a78bfa);margin-top:4px">🌙 Ne pas déranger ${esc(dndLabel())}</p>` : ""}`;
   if (isPending()) return h + `<div class="card"><p class="small muted">Tu pourras lire et écrire dès que ${esc(leaderName())} t'aura accepté dans le groupe.</p></div>`;
   if (inbox) return inboxView(h);
@@ -5732,7 +5776,7 @@ function gymGot(d) {
 function gymCard() {
   if (!state.me || state.me === "all" || isPending()) return "";
   const here = gymHere(), me = iAmHere();
-  const list = here.length ? `<div class="gym-who">${here.map(x => `<span class="gym-p">${avatar(x.m)}<b>${esc(x.m.id === state.me ? "Toi" : x.m.name)}</b><small>${esc(chatTime(x.at))}</small></span>`).join("")}</div>` : `<p class="small muted" style="margin-top:4px">Personne pour l'instant.</p>`;
+  const list = here.length ? `<div class="gym-who">${here.map(x => `<span class="gym-p" data-act="prof" data-id="${esc(x.m.id)}" role="button">${avatar(x.m)}<b>${esc(x.m.id === state.me ? "Toi" : x.m.name)}</b><small>${esc(chatTime(x.at))}</small></span>`).join("")}</div>` : `<p class="small muted" style="margin-top:4px">Personne pour l'instant.</p>`;
   return `<div class="card gym-card"><div class="row between"><h3>📍 À la salle</h3>${here.length ? `<span class="tag main">${here.length}</span>` : ""}</div>${list}
     <div class="gym-acts">${me ? `<button type="button" class="btn ghost sm" data-act="gymout">Je pars 👋</button>` : `<button type="button" class="btn primary sm" data-act="gymin">Je suis à la salle</button>`}<button type="button" class="btn ghost sm fp-btn" data-act="fpqr">🎫 Mon QR</button></div>
     <div class="tool-row"><button type="button" data-act="chrono" data-t="0">⏱️ Chrono</button><button type="button" data-act="plates">🏋️ Disques</button></div></div>`;
@@ -5778,7 +5822,7 @@ function defiCard() {
   const steps = d.goal >= 1000 ? [50, 100, 250] : d.goal >= 200 ? [10, 25, 50] : [1, 5, 10];
   return `<div class="card defi"><div class="row between"><h3>🏆 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu">⋯</button></div>
     <p class="xs muted" style="margin-top:2px">Objectif : ${fmtInt(d.goal)} ${esc(unit)} chacun avant dimanche soir · lancé par ${esc((member(d.by) || {}).name || "?")}</p>
-    <div class="defi-rows">${rows.map((x, i) => `<div class="defi-r${x.m.id === state.me ? " me" : ""}"><span class="defi-rk">${x.n >= d.goal ? "✅" : i === 0 && x.n ? "🥇" : i === 1 && x.n ? "🥈" : i === 2 && x.n ? "🥉" : ""}</span>${avatar(x.m)}<div class="defi-mid"><div class="row between"><b>${esc(x.m.name)}</b><small>${fmtInt(x.n)} / ${fmtInt(d.goal)}</small></div><div class="defi-bar"><i style="width:${Math.min(100, x.n / d.goal * 100).toFixed(1)}%;background:${esc(x.m.color || "var(--lime)")}"></i></div></div></div>`).join("")}</div>
+    <div class="defi-rows">${rows.map((x, i) => `<div class="defi-r${x.m.id === state.me ? " me" : ""}"><span class="defi-rk">${x.n >= d.goal ? "✅" : i === 0 && x.n ? "🥇" : i === 1 && x.n ? "🥈" : i === 2 && x.n ? "🥉" : ""}</span><span data-act="prof" data-id="${esc(x.m.id)}" role="button">${avatar(x.m)}</span><div class="defi-mid"><div class="row between"><b>${esc(x.m.name)}</b><small>${fmtInt(x.n)} / ${fmtInt(d.goal)}</small></div><div class="defi-bar"><i style="width:${Math.min(100, x.n / d.goal * 100).toFixed(1)}%;background:${esc(x.m.color || "var(--lime)")}"></i></div></div></div>`).join("")}</div>
     <div class="defi-add"><span class="small">J'ajoute :</span>${steps.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother">Autre…</button></div>
     ${mine ? `<p class="xs muted" style="margin-top:6px">Toi : ${fmtInt(mine)} ${esc(unit)}${mine >= d.goal ? " — défi réussi 🎉" : ` — encore ${fmtInt(d.goal - mine)}`}</p>` : ""}</div>`;
 }
@@ -5800,7 +5844,7 @@ function defiOther() {
 
 /* ---------- actions ---------- */
 function toolsAct(act, b) {
-  if (chronoAct(act, b) || photoAct(act)) return true;
+  if (chronoAct(act, b) || photoAct(act) || profAct(act, b)) return true;
   if (act === "plates") { openSheet(platesSheet(+b.dataset.kg || 0)); setTimeout(() => { const i = document.getElementById("pl-kg"); if (i && !i.value) i.focus(); }, 60); return true; }
   if (act === "plbar") { plBar = +b.dataset.v; document.querySelectorAll('[data-act="plbar"]').forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === plBar))); platesUpd(); return true; }
   if (act === "gymin") { gymSet(true); toast("📍 L'équipe voit que tu es à la salle"); softRender(); return true; }
@@ -5886,6 +5930,117 @@ function photoAct(act) {
   return false;
 }
 
+/* =================================================================
+   CARTE DE PROFIL façon Discord : bannière, photo + statut, petite
+   bulle, badges (trophées), « À propos de moi », activité en direct,
+   stats, et bouton pour écrire en privé ou modifier son profil.
+   ================================================================= */
+const BANNERS = ["#5865f2", "#c6f19d", "#f472b6", "#fb923c", "#38bdf8", "#a78bfa", "#f43f5e", "#14b8a6", "#facc15", "#1f2937"];
+const mediaOk = id => typeof id === "string" && /^[a-z0-9]{10,40}$/.test(id);
+const bannerUrl = m => m && mediaOk(m.bannerImg) ? `${MEDIA_API}${grpKey()}/${m.bannerImg}` : "";
+function roleBadges(m) {
+  const b = [];
+  if (isLeader(m.id)) b.push({ ic: "👑", n: "Chef du groupe", d: "Il a créé le groupe et accepte les nouveaux." });
+  const st = streakWeeks(m.id); if (st >= 2) b.push({ ic: "🔥", n: `${st} semaines d'affilée`, d: "Au moins une séance chaque semaine." });
+  const d = defi && defi.defi; if (d && ((d.prog || {})[m.id] || 0) >= d.goal) b.push({ ic: "🏆", n: "Défi de la semaine réussi", d: d.t });
+  return b;
+}
+function badgesOf(m) {
+  return [...roleBadges(m), ...trophiesOf(m.id).filter(x => x.ok).reverse().map(x => ({ ic: x.ic, n: x.n, d: x.d }))];
+}
+function activityOf(m) {
+  const tk = todayKey(), st = memberToday(m.id);
+  const live = state.feed.filter(f => f.from === m.id && f.at > Date.now() - 4 * 36e5 && /à la salle/.test(f.text)).sort((a, b) => b.at - a.at)[0];
+  const g = gymHere().find(x => x.m.id === m.id);
+  const done = logsOn(tk).find(l => l.entries && l.entries[m.id]);
+  if (st && st.c === "off") return { live: false, ic: "😴", t: "Ne vient pas aujourd'hui", s: "" };
+  if (done) return { live: false, ic: "✅", t: `A fini ${done.name || "sa séance"} aujourd'hui`, s: ((done.prs || {})[m.id] || []).length ? `${done.prs[m.id].length} record(s) battu(s) 🔥` : "" };
+  if (live || g) return { live: true, ic: "🏋️", t: live && /\(([^)]+)\)/.test(live.text) ? `En séance : ${live.text.match(/\(([^)]+)\)/)[1]}` : "À la salle", s: `depuis ${chatTime((g && g.at) || live.at)}` };
+  const last = state.logs.filter(l => l.entries && l.entries[m.id]).sort((a, b) => b.date.localeCompare(a.date))[0];
+  if (last) { const d = Math.round((fromKey(tk) - fromKey(last.date)) / 864e5); return { live: false, ic: "🗓️", t: `Dernière séance : ${last.name || "séance"}`, s: d === 1 ? "hier" : d === 0 ? "aujourd'hui" : `il y a ${d} jours` }; }
+  return null;
+}
+function profStats(m) {
+  const s = trophyStats(m.id), wk = dKey(monday(new Date()));
+  const week = new Set(state.logs.filter(l => l.entries && l.entries[m.id] && l.date >= wk).map(l => l.date)).size;
+  return [["Séances", s.n], ["Semaine", week], ["Records", s.prs], ["Série", `${s.streak} sem.`]];
+}
+function profCard(mid) {
+  const m = member(mid); if (!m) return "";
+  const me = mid === state.me, st = memberToday(mid), act = activityOf(m), bad = badgesOf(m);
+  const ban = bannerUrl(m), banCol = m.banner || m.color || "#5865f2";
+  const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : isInvisible(mid) ? "inv" : "";
+  const goal = GOALS[m.goal] ? GOALS[m.goal].label : "";
+  return `<div class="pc">
+    <div class="pc-ban" style="background:${esc(banCol)}${ban ? `;background-image:url('${esc(ban)}')` : ""}"></div>
+    <div class="pc-head"><div class="pc-av">${avatar(m, true)}${dot ? `<i class="pc-dot ${dot}" title="${esc(st ? st.t : "invisible")}"></i>` : ""}</div>
+      ${m.note ? `<div class="pc-note">${esc(m.note)}</div>` : me ? `<button type="button" class="pc-note add" data-act="profedit">＋ Ta petite bulle ?</button>` : ""}</div>
+    <h3 id="sheet-h" class="pc-name">${esc(m.name)}</h3>
+    <p class="pc-sub">${esc(m.id)}${m.pron ? ` · ${esc(m.pron)}` : ""}${goal ? ` · ${esc(goal)}` : ""}</p>
+    ${bad.length ? `<button type="button" class="pc-badges" data-act="profbadges" data-id="${esc(mid)}" aria-label="Voir ses ${bad.length} badges">${bad.slice(0, 7).map(b => `<span title="${esc(b.n)}">${b.ic}</span>`).join("")}${bad.length > 7 ? `<em>+${bad.length - 7}</em>` : ""}</button>` : ""}
+    ${m.bio ? `<div class="pc-box"><p class="pc-lbl">À propos de moi</p><p class="pc-bio">${esc(m.bio)}</p></div>` : ""}
+    ${act ? `<div class="pc-box">${act.live ? `<p class="pc-lbl">En direct <span class="pc-live">EN DIRECT</span></p>` : `<p class="pc-lbl">Activité</p>`}<div class="pc-act"><span class="pc-act-ic">${act.ic}</span><div><b>${esc(act.t)}</b>${act.s ? `<small>${esc(act.s)}</small>` : ""}</div></div></div>` : ""}
+    <div class="pc-box"><div class="pc-stats">${profStats(m).map(([k, v]) => `<div><b>${esc(String(v))}</b><small>${esc(k)}</small></div>`).join("")}</div>
+      <button type="button" class="pc-link" data-act="profstats" data-id="${esc(mid)}">Afficher toutes les statistiques ›</button></div>
+    <div class="acts">${me ? `<button type="button" class="btn primary" data-act="profedit">✏️ Modifier le profil</button>` : `<button type="button" class="btn primary" data-act="profdm" data-id="${esc(mid)}">💬 Envoyer un message</button>`}<button type="button" class="btn ghost" data-close>Fermer</button></div></div>`;
+}
+function profOpen(mid) { if (!member(mid)) return; openSheet(profCard(mid)); }
+function badgesSheet(mid) {
+  const m = member(mid), b = badgesOf(m), all = trophiesOf(mid);
+  return `<p class="eyebrow">Badges de ${esc(m.name)}</p><h3 id="sheet-h" style="margin-top:6px">${b.length} badge${b.length > 1 ? "s" : ""}</h3>
+    <div class="pc-blist">${b.map(x => `<div class="pc-bi"><span>${x.ic}</span><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></div>`).join("")}</div>
+    ${all.some(x => !x.ok) ? `<p class="lbl" style="margin-top:14px">À débloquer</p><div class="pc-blist">${all.filter(x => !x.ok).map(x => `<div class="pc-bi off"><span>🔒</span><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></div>`).join("")}</div>` : ""}
+    <div class="acts"><button type="button" class="btn ghost" data-act="prof" data-id="${esc(mid)}">‹ Retour au profil</button></div>`;
+}
+function profEditSheet() {
+  const m = member(state.me), ban = bannerUrl(m);
+  return `<p class="eyebrow">Mon profil</p><h3 id="sheet-h" style="margin-top:6px">✏️ Modifier le profil</h3>
+    <p class="lbl" style="margin-top:12px">Photo</p>
+    <div class="row" style="gap:12px">${avatar(m, true)}<label class="btn ghost sm" style="cursor:pointer">📷 ${photoUrl(m) ? "Changer" : "Ajouter"}<input type="file" id="ph-file" accept="image/*" hidden></label>${photoUrl(m) ? `<button type="button" class="btn ghost sm" data-act="phrm">Retirer</button>` : ""}</div>
+    <p class="lbl" style="margin-top:14px">Bannière</p>
+    <div class="pc-ban sm" style="background:${esc(m.banner || m.color)}${ban ? `;background-image:url('${esc(ban)}')` : ""}"></div>
+    <div class="pc-cols">${BANNERS.map(c => `<button type="button" data-act="profban" data-v="${c}" style="background:${c}" aria-label="Couleur ${c}" aria-pressed="${!ban && (m.banner || "") === c}"></button>`).join("")}</div>
+    <div class="row" style="gap:8px;margin-top:8px"><label class="btn ghost sm" style="cursor:pointer">🖼️ Image ou GIF<input type="file" id="ban-file" accept="image/*" hidden></label>${ban ? `<button type="button" class="btn ghost sm" data-act="profbanrm">Retirer l'image</button>` : ""}</div>
+    <label class="lbl" for="pf-note" style="margin-top:14px">Petite bulle (ce que tu fais, ton humeur…)</label>
+    <input class="input" id="pf-note" maxlength="60" placeholder="Ex. En prise de masse 💪" value="${esc(m.note || "")}">
+    <label class="lbl" for="pf-pron" style="margin-top:12px">Pseudo ou titre</label>
+    <input class="input" id="pf-pron" maxlength="24" placeholder="Ex. Le GOAT du développé" value="${esc(m.pron || "")}">
+    <label class="lbl" for="pf-bio" style="margin-top:12px">À propos de moi</label>
+    <textarea class="input" id="pf-bio" maxlength="190" rows="3" placeholder="Ex. Objectif 100 kg au développé couché avant l'été.">${esc(m.bio || "")}</textarea>
+    <div class="acts"><button type="button" class="btn primary" data-act="profsave">Enregistrer</button><button type="button" class="btn ghost" data-act="prof" data-id="${esc(state.me)}">Voir mon profil</button></div>`;
+}
+function profTouch(fields) { const m = member(state.me); if (!m) return; Object.assign(m, fields, { upd: Date.now() }); save(); schedulePush(500); publish({ k: "prof" }); }
+async function bannerPick(file) {
+  if (!file) return;
+  try {
+    let blob = file, type = file.type || "image/jpeg";
+    if (type !== "image/gif") {   // les GIF restent animés ; le reste est réduit
+      blob = await new Promise((ok, ko) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 1000 / img.naturalWidth), c = document.createElement("canvas"); c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : ko(), "image/jpeg", .85); }; img.onerror = ko; img.src = u; });
+      type = "image/jpeg";
+    } else if (file.size > 8e6) { toast("GIF trop lourd (8 Mo max)"); return; }
+    toast("Envoi de la bannière…");
+    const id = await uploadMedia(blob, type, () => {});
+    profTouch({ bannerImg: id }); openSheet(profEditSheet()); toast("🖼️ Bannière mise à jour");
+  } catch (e) { toast("Pas envoyée : vérifie ta connexion"); }
+}
+document.addEventListener("change", e => { if (e.target && e.target.id === "ban-file") { const f = e.target.files && e.target.files[0]; e.target.value = ""; bannerPick(f); } });
+function profAct(act, b) {
+  const id = b.dataset.id;
+  if (act === "prof") { profOpen(id); return true; }
+  if (act === "profbadges") { openSheet(badgesSheet(id)); return true; }
+  if (act === "profstats") { closeSheet(null); labWho = id; go("labo"); return true; }
+  if (act === "profdm") { closeSheet(null); chatInbox = false; state.chatConv = id; chatReply = null; chatDraft = ""; save(true); go("chat"); dmFetch(); return true; }
+  if (act === "profedit") { openSheet(profEditSheet()); return true; }
+  if (act === "profban") { profTouch({ banner: b.dataset.v, bannerImg: "" }); openSheet(profEditSheet()); return true; }
+  if (act === "profbanrm") { profTouch({ bannerImg: "" }); openSheet(profEditSheet()); return true; }
+  if (act === "profsave") {
+    const v = k => ((document.getElementById(k) || {}).value || "").trim();
+    profTouch({ note: v("pf-note").slice(0, 60), pron: v("pf-pron").slice(0, 24), bio: v("pf-bio").slice(0, 190) });
+    toast("Profil enregistré ✨"); profOpen(state.me); softRender(); return true;
+  }
+  return false;
+}
+
 /* ---------- Mise à jour automatique ----------
    Android : l'appli télécharge seule la nouvelle page depuis Netlify (Updater.java)
    et nous prévient ici. iPhone / site : on compare avec version.json du site. */
@@ -5964,6 +6119,8 @@ const FAQ = [
     a: ["Va dans l'onglet <b>Profils</b>, descends jusqu'à <b>Thème</b>.", "Sous « Mon fond d'écran », touche <b>📷 Choisir une photo</b> et prends-en une dans ta galerie.", "Règle <b>Assombrir</b> (pour bien lire le texte) et <b>Flou</b> avec les curseurs.", "Pour l'enlever : <b>Retirer</b>. La photo reste sur ton téléphone, les autres ne la voient pas."] },
   { q: "Mettre une photo de profil", k: "photo profil avatar image tete visage pp", go: "profils",
     a: ["Onglet <b>Profils</b>, ouvre ton profil (le premier).", "Touche <b>📷 Ajouter une photo</b> et choisis-en une.", "Fais glisser pour centrer ton visage, zoome avec le curseur (ou avec deux doigts), puis <b>Utiliser cette photo</b>.", "Elle s'affiche partout chez tout le groupe. <b>Retirer</b> remet ta lettre."] },
+  { q: "Ma carte de profil (bannière, bio, badges)", k: "profil carte banniere bio a propos badge badges trophee bulle statut pseudo discord", go: "profils",
+    a: ["Onglet <b>Profils</b> › <b>🪪 Voir ma carte de profil</b> › <b>✏️ Modifier le profil</b>.", "Choisis une <b>bannière</b> (couleur, image ou GIF), une <b>petite bulle</b>, un pseudo et ton <b>À propos de moi</b>.", "Les <b>badges</b> sont tes trophées débloqués (+ 👑 chef, 🔥 série, 🏆 défi réussi). Touche-les pour tous les voir.", "Touche la photo de n'importe qui pour voir sa carte."] },
   { q: "Changer la couleur de l'appli", k: "theme couleur fond noir nuit amoled prune violet bleu rose citron menthe", go: "profils",
     a: ["Onglet <b>Profils</b> › <b>Thème</b>.", "Choisis une <b>Couleur</b> (8 au choix) et un <b>Fond</b> (Noir, Nuit, AMOLED, Prune).", "Ça change tout de suite, seulement sur ton téléphone."] },
   { q: "Je ne reçois pas les notifications", k: "notif notification sonne pas recois rien iphone android alerte push bug", go: "chat",
@@ -6521,6 +6678,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:37-->
+<!--ofq-end:38-->
 </body>
 </html>
