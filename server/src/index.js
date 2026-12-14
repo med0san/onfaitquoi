@@ -261,6 +261,7 @@ export class DB extends DurableObject {
     // les médias utilisés comme émojis ou autocollants restent
     const keep = new Set();
     for (const r of this.all("SELECT v FROM kv WHERE k LIKE 'emojis/%'")) { try { const l = JSON.parse(r.v); [...l.emojis, ...l.stickers].forEach(e => keep.add(e.media)); } catch (e) {} }
+    for (const r of this.all("SELECT body FROM backups")) { try { (JSON.parse(r.body).members || []).forEach(m => m && m.photo && keep.add(m.photo)); } catch (e) {} }   // photos de profil
     for (const r of this.all("SELECT grp, id FROM media_meta")) {
       const t = tsOfId(r.id);
       if (t && t < lim && !keep.has(r.id)) { this.sql.exec("DELETE FROM media WHERE grp = ? AND id = ?", r.grp, r.id); this.sql.exec("DELETE FROM media_meta WHERE grp = ? AND id = ?", r.grp, r.id); }

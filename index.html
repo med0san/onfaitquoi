@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:36-->
+<!--ofq-build:37-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -129,6 +129,16 @@ p { margin: 0; }
 .chip[aria-pressed="true"] { border-color: var(--line-2); background: var(--surface-2); }
 .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 14px; color: #0a0b09; flex: none; }
 .av.lg { width: 52px; height: 52px; font-size: 22px; }
+.av { position: relative; overflow: hidden; }
+.av img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; }
+.av.ph { color: transparent; }
+.ph-edit { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+.ph-edit .av { width: 72px !important; height: 72px !important; font-size: 30px !important; }
+.ph-edit .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ph-crop { position: relative; width: min(72vw, 280px); aspect-ratio: 1; margin: 14px auto 0; border-radius: 50%; overflow: hidden; background: #000; touch-action: none; box-shadow: 0 0 0 3px var(--lime); }
+.ph-crop img { position: absolute; left: 50%; top: 50%; transform-origin: center; user-select: none; -webkit-user-drag: none; pointer-events: none; max-width: none; }
+.ph-zoom { display: flex; align-items: center; gap: 10px; margin-top: 14px; font-size: 14px; }
+.ph-zoom input { flex: 1; accent-color: var(--lime); }
 
 /* cards */
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px; margin-top: 12px; }
@@ -810,7 +820,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 36;
+const BUILD = 37;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1154,7 +1164,8 @@ const ICON = {
   right: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>',
   check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 };
-const avatar = (m, lg) => `<span class="av${lg ? " lg" : ""}" style="background:${esc(m.color)}">${esc((m.name || "?").charAt(0).toUpperCase())}</span>`;
+const photoUrl = m => m && typeof m.photo === "string" && /^[a-z0-9]{10,40}$/.test(m.photo) ? `${MEDIA_API}${grpKey()}/${m.photo}` : "";
+const avatar = (m, lg) => { const u = photoUrl(m); return `<span class="av${lg ? " lg" : ""}${u ? " ph" : ""}" style="background:${esc(m.color)}">${esc((m.name || "?").charAt(0).toUpperCase())}${u ? `<img src="${esc(u)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.remove('ph');this.remove()">` : ""}</span>`; };
 
 function render(keepScroll) {
   const y = window.scrollY;
@@ -1700,6 +1711,7 @@ function viewProfils() {
       <details class="acc" style="background:rgba(0,0,0,.2)"><summary><b>Charges de départ</b></summary><div class="body"><p class="xs dim">Estimées d'après ton poids (${m.weight} kg) et tes curls (${m.curl} kg, marteau ${m.hammer} kg). Pour 8 à 10 reps en gardant 2 reps sous le pied. Fais une série test et ajuste.</p>
         ${[...new Set(rotFor(m).map(sid => SESSIONS[sid]).flatMap(s => s.items.filter(it => !it[2] || it[2] === m.goal).map(it => resolveEx(it[0], m.id))))].map(id => { const v = startLoad(m, id), e = EX[id]; return `<div class="line"><span>${esc(e.n)}</span><span>${v == null ? (e.k === "time" ? "30 s" : "poids du corps") : e.k === "assist" ? `${v} kg d'aide` : e.k === "db" ? `${fmt(v)} kg / haltère` : `${fmt(v)} kg`}</span></div>`; }).join("")}</div></details>
       ${records(m)}
+      ${m.id === state.me ? `<div class="ph-edit" style="margin-top:12px">${avatar(m, true)}<div><b>Ma photo de profil</b><div class="btns" style="margin-top:6px"><label class="btn ghost sm" style="cursor:pointer">📷 ${photoUrl(m) ? "Changer" : "Ajouter une photo"}<input type="file" id="ph-file" accept="image/*" hidden></label>${photoUrl(m) ? `<button type="button" class="btn ghost sm" data-act="phrm">Retirer</button>` : ""}</div></div></div>` : ""}
       ${m.id === state.me ? `<details class="acc" style="background:rgba(0,0,0,.2)"><summary><b>Modifier</b></summary><div class="body" style="display:grid;gap:10px">
         <div class="grid2"><div><label class="lbl" for="n-${esc(m.id)}">Prénom</label><input class="input" id="n-${esc(m.id)}" data-in="mf" data-k="name" data-id="${esc(m.id)}" value="${esc(m.name)}" maxlength="20"></div>
         <div><label class="lbl" for="g-${esc(m.id)}">Objectif</label><select class="input" id="g-${esc(m.id)}" data-in="mf" data-k="goal" data-id="${esc(m.id)}"><option value="seche"${m.goal === "seche" ? " selected" : ""}>Sèche</option><option value="pdm"${m.goal === "pdm" ? " selected" : ""}>Prise de masse</option></select></div></div>
@@ -2462,6 +2474,7 @@ function ingest(msgs, isLive) {
     if (d.k === "pin") { pinGot(d); continue; }
     if (d.k === "gym") { gymGot(d); continue; }
     if (d.k === "defi") { defiFetch(true); continue; }
+    if (d.k === "prof") { if (inRoster(d.from)) setTimeout(() => syncNow(), 800); continue; }
     if (state.sync.seen.includes(d._id)) continue;
     if (isPending() && d.k !== "roster" && d.k !== "rej") continue;   // relu une fois accepté
     state.sync.seen.push(d._id);
@@ -4029,7 +4042,7 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode"]);
+const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "phsave"]);
 
 /* =================================================================
    v17 : journal des mises à jour, réglages machine, chrono de séance,
@@ -4038,6 +4051,9 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode"]);
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 37, d: "14 déc.", t: "Photos de profil", items: [
+    "📷 Mets ta photo de profil : Profils › ton profil › « Ajouter une photo ». Fais glisser et zoome pour bien te cadrer. Merci IPPO pour l'idée !",
+    "👀 Elle s'affiche partout : tchat, liste des conversations, Vu par, À la salle, défi, classement."] },
   { v: 36, d: "14 déc.", t: "Corrections tchat", items: [
     "⬆️ Les boutons pour remonter ou descendre n'apparaissent plus que quand tu fais défiler (↑ en remontant, ↓ en redescendant), puis disparaissent.",
     "🎤 Le micro revient bien après avoir envoyé un message. Sur Android, installe la nouvelle appli pour pouvoir enregistrer."] },
@@ -4532,7 +4548,7 @@ function chatMsgsHtml(conv) {
       ${mine ? "" : `<span class="msg-av">${grouped ? "" : avatar(who)}</span>`}
       <div class="msg-b" data-act="${m.fail ? "chatretry" : "msgmenu"}" data-id="${esc(m.id)}" role="button" tabindex="0">${!mine && !grouped ? `<b class="msg-n" style="color:${esc(who.color || "var(--lime)")}">${esc(who.name)}</b>` : ""}${quote}${md}${m.poll ? pollHtml(m) : ""}${m.t ? `<p>${richText(m.t)}</p>` : ""}${reactsHtml(m)}<small>${m.sending ? (m.prog ? `envoi ${Math.round(m.prog * 100)} %` : "envoi…") : m.fail ? "⚠ pas envoyé · toucher pour réessayer" : (m.edited ? "modifié · " : "") + chatTime(m.ts)}</small></div></div>`;
     const sv = seenAt[m.id];
-    if (sv && sv.length) h += `<div class="seen-row${mine ? " me" : ""}" data-act="seenwho" data-id="${esc(m.id)}" role="button" aria-label="Vu par ${esc(sv.map(x => x.name).join(", "))}">${sv.length > 1 || conv === "team" ? "" : "<span>Vu</span>"}${sv.slice(0, 8).map(x => `<i class="seen-av" style="background:${esc(x.color || "#888")}" title="${esc(x.name)}">${esc((x.name || "?").charAt(0).toUpperCase())}</i>`).join("")}${sv.length > 8 ? `<span>+${sv.length - 8}</span>` : ""}</div>`;
+    if (sv && sv.length) h += `<div class="seen-row${mine ? " me" : ""}" data-act="seenwho" data-id="${esc(m.id)}" role="button" aria-label="Vu par ${esc(sv.map(x => x.name).join(", "))}">${sv.length > 1 || conv === "team" ? "" : "<span>Vu</span>"}${sv.slice(0, 8).map(x => `<i class="seen-av" style="background:${esc(x.color || "#888")}${photoUrl(x) ? `;background-image:url('${esc(photoUrl(x))}');background-size:cover;color:transparent` : ""}" title="${esc(x.name)}">${esc((x.name || "?").charAt(0).toUpperCase())}</i>`).join("")}${sv.length > 8 ? `<span>+${sv.length - 8}</span>` : ""}</div>`;
     prev = m;
   });
   return h;
@@ -5784,7 +5800,7 @@ function defiOther() {
 
 /* ---------- actions ---------- */
 function toolsAct(act, b) {
-  if (chronoAct(act, b)) return true;
+  if (chronoAct(act, b) || photoAct(act)) return true;
   if (act === "plates") { openSheet(platesSheet(+b.dataset.kg || 0)); setTimeout(() => { const i = document.getElementById("pl-kg"); if (i && !i.value) i.focus(); }, 60); return true; }
   if (act === "plbar") { plBar = +b.dataset.v; document.querySelectorAll('[data-act="plbar"]').forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === plBar))); platesUpd(); return true; }
   if (act === "gymin") { gymSet(true); toast("📍 L'équipe voit que tu es à la salle"); softRender(); return true; }
@@ -5807,6 +5823,66 @@ function toolsAct(act, b) {
   }
   if (act === "defiedit") { openSheet(defiSheet(defi && defi.defi)); return true; }
   if (act === "defidel") { closeSheet(null); defiPost({ del: true }).then(ok => ok && toast("Défi arrêté")); return true; }
+  return false;
+}
+
+/* ---------- 📷 Photo de profil ---------- */
+let phCrop = null;
+document.addEventListener("change", e => { if (e.target && e.target.id === "ph-file") { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) phOpen(f); } });
+function phOpen(file) {
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    phCrop = { url, img, w: img.naturalWidth, h: img.naturalHeight, z: 1, x: 0, y: 0 };
+    openSheet(`<h3 id="sheet-h">📷 Ta photo de profil</h3><p class="small muted" style="margin-top:4px">Fais glisser pour centrer ton visage, zoome avec le curseur.</p>
+      <div class="ph-crop" id="ph-crop"><img id="ph-img" src="${url}" alt=""></div>
+      <label class="ph-zoom">🔍 <input type="range" id="ph-z" min="1" max="4" step="0.01" value="1" aria-label="Zoom"></label>
+      <div class="acts"><button type="button" class="btn primary" data-act="phsave">Utiliser cette photo</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+    setTimeout(phBind, 30);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast("Impossible de lire cette photo"); };
+  img.src = url;
+}
+function phBox() { const b = document.getElementById("ph-crop"); return b ? b.clientWidth : 280; }
+function phDraw() {
+  const c = phCrop, el = document.getElementById("ph-img"); if (!c || !el) return;
+  const B = phBox(), base = B / Math.min(c.w, c.h), sc = base * c.z, W = c.w * sc, H = c.h * sc;
+  c.x = Math.max(-(W - B) / 2, Math.min((W - B) / 2, c.x)); c.y = Math.max(-(H - B) / 2, Math.min((H - B) / 2, c.y));
+  el.style.width = W + "px"; el.style.height = H + "px"; el.style.transform = `translate(calc(-50% + ${c.x}px), calc(-50% + ${c.y}px))`;
+}
+function phBind() {
+  const box = document.getElementById("ph-crop"), z = document.getElementById("ph-z"); if (!box) return;
+  phDraw();
+  let pts = new Map(), last = null, pinch = null;
+  box.addEventListener("pointerdown", e => { box.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); last = { x: e.clientX, y: e.clientY }; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), z: phCrop.z }; } });
+  box.addEventListener("pointermove", e => {
+    if (!pts.has(e.pointerId) || !phCrop) return; pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()]; phCrop.z = Math.max(1, Math.min(4, pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d)); if (z) z.value = phCrop.z; }
+    else if (last) { phCrop.x += e.clientX - last.x; phCrop.y += e.clientY - last.y; last = { x: e.clientX, y: e.clientY }; }
+    phDraw();
+  });
+  const up = e => { pts.delete(e.pointerId); pinch = null; last = pts.size ? [...pts.values()][0] : null; };
+  box.addEventListener("pointerup", up); box.addEventListener("pointercancel", up);
+  if (z) z.addEventListener("input", () => { phCrop.z = +z.value; phDraw(); });
+}
+async function phSave() {
+  const c = phCrop; if (!c) return;
+  const B = phBox(), base = B / Math.min(c.w, c.h), sc = base * c.z, W = c.w * sc, H = c.h * sc;
+  // zone visible du cercle, ramenée en pixels de la photo d'origine
+  const sx = ((W - B) / 2 - c.x) / sc, sy = ((H - B) / 2 - c.y) / sc, sw = B / sc;
+  const cv = document.createElement("canvas"); cv.width = cv.height = 320;
+  cv.getContext("2d").drawImage(c.img, sx, sy, sw, sw, 0, 0, 320, 320);
+  const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.85));
+  const btn = document.querySelector('[data-act="phsave"]'); if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
+  try {
+    const id = await uploadMedia(blob, "image/jpeg", () => {});
+    const me = member(state.me); me.photo = id; me.upd = Date.now();
+    URL.revokeObjectURL(c.url); phCrop = null; save(); schedulePush(500); publish({ k: "prof" });
+    closeSheet(null); toast("📷 Photo de profil mise à jour"); softRender();
+  } catch (e) { if (btn) { btn.disabled = false; btn.textContent = "Utiliser cette photo"; } toast("Pas envoyée : vérifie ta connexion"); }
+}
+function photoAct(act) {
+  if (act === "phsave") { phSave(); return true; }
+  if (act === "phrm") { const me = member(state.me); if (me) { me.photo = ""; me.upd = Date.now(); save(); schedulePush(500); publish({ k: "prof" }); toast("Photo retirée"); softRender(); } return true; }
   return false;
 }
 
@@ -5886,6 +5962,8 @@ function initUpdate() {
 const FAQ = [
   { q: "Mettre une photo en fond d'écran", k: "fond ecran wallpaper photo image arriere plan perso personnaliser theme", go: "profils",
     a: ["Va dans l'onglet <b>Profils</b>, descends jusqu'à <b>Thème</b>.", "Sous « Mon fond d'écran », touche <b>📷 Choisir une photo</b> et prends-en une dans ta galerie.", "Règle <b>Assombrir</b> (pour bien lire le texte) et <b>Flou</b> avec les curseurs.", "Pour l'enlever : <b>Retirer</b>. La photo reste sur ton téléphone, les autres ne la voient pas."] },
+  { q: "Mettre une photo de profil", k: "photo profil avatar image tete visage pp", go: "profils",
+    a: ["Onglet <b>Profils</b>, ouvre ton profil (le premier).", "Touche <b>📷 Ajouter une photo</b> et choisis-en une.", "Fais glisser pour centrer ton visage, zoome avec le curseur (ou avec deux doigts), puis <b>Utiliser cette photo</b>.", "Elle s'affiche partout chez tout le groupe. <b>Retirer</b> remet ta lettre."] },
   { q: "Changer la couleur de l'appli", k: "theme couleur fond noir nuit amoled prune violet bleu rose citron menthe", go: "profils",
     a: ["Onglet <b>Profils</b> › <b>Thème</b>.", "Choisis une <b>Couleur</b> (8 au choix) et un <b>Fond</b> (Noir, Nuit, AMOLED, Prune).", "Ça change tout de suite, seulement sur ton téléphone."] },
   { q: "Je ne reçois pas les notifications", k: "notif notification sonne pas recois rien iphone android alerte push bug", go: "chat",
@@ -6443,6 +6521,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:36-->
+<!--ofq-end:37-->
 </body>
 </html>
