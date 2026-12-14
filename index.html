@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:33-->
+<!--ofq-build:34-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -668,6 +668,37 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .faq-it li { margin-bottom: 6px; }
 .faq-go { margin-bottom: 12px; }
 .faq-open { width: 100%; min-height: 46px; margin-top: 10px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); color: var(--muted); font: inherit; font-size: 15px; text-align: left; padding: 0 14px; display: flex; gap: 10px; align-items: center; }
+
+/* tchat : liste des conversations */
+.ib-search { display: flex; align-items: center; gap: 10px; margin-top: 14px; min-height: 46px; padding: 0 14px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+.ib-search svg { width: 18px; height: 18px; flex: none; }
+.ib-search input { flex: 1; min-width: 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; outline: none; }
+.ib-list { display: flex; flex-direction: column; margin: 10px -8px 0; }
+.ib-row { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 8px; border: 0; border-radius: 16px; background: none; color: var(--ink); text-align: left; font: inherit; min-height: 68px; }
+.ib-row:active { background: var(--surface-2); }
+.ib-av { flex: none; display: grid; place-items: center; }
+.ib-av .av, .ib-av > * { width: 48px !important; height: 48px !important; font-size: 19px !important; }
+.ib-team { position: relative; width: 48px; height: 48px; border-radius: 16px; background: linear-gradient(135deg, var(--lime), rgba(var(--acc-rgb), .55)); color: #111; font-weight: 800; font-size: 20px; display: grid; place-items: center; }
+.ib-team i { position: absolute; right: -4px; bottom: -4px; font-style: normal; font-size: 13px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); display: grid; place-items: center; box-shadow: 0 0 0 2px var(--bg); }
+.ib-team.sm { width: 38px; height: 38px; border-radius: 12px; font-size: 16px; }
+.ib-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.ib-mid b { font-size: 16.5px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+.ib-prev { font-size: 14.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib-row.unread .ib-mid b { color: var(--ink); font-weight: 800; }
+.ib-row.unread .ib-prev { color: var(--ink); font-weight: 600; }
+.ib-none { opacity: .7; font-style: italic; }
+.ib-typing { color: var(--lime); font-style: italic; }
+.ib-side { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; align-self: flex-start; padding-top: 4px; }
+.ib-side time { font-size: 12.5px; color: var(--muted); white-space: nowrap; }
+.ib-badge { font-style: normal; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: #f23f43; color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+.chat-head.in-conv { align-items: center; padding-top: 10px; }
+.ch-back { flex: none; width: 40px; height: 40px; margin-left: -8px; border: 0; background: none; color: var(--ink); display: grid; place-items: center; border-radius: 50%; }
+.ch-back:active { background: var(--surface-2); }
+.ch-back svg { width: 24px; height: 24px; }
+.ch-who { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.ch-who > div { min-width: 0; }
+.ch-title { font-size: 21px !important; margin: 0 !important; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-who .av { width: 38px !important; height: 38px !important; }
 </style>
 </head>
 <body>
@@ -699,7 +730,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 33;
+const BUILD = 34;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -2363,8 +2394,8 @@ function ingest(msgs, isLive) {
     else if (d.k === "run") { if (d.run && d.run.mid === d.from && mergeRuns([d.run])) changed = true; }
     else if (d.k === "dir") { Object.entries(d.dir || {}).forEach(([k, v]) => { if (k !== owner() && v && inRoster(k) && (k === d.from || !state.sync.dir[k])) state.sync.dir[k] = v; }); }
     else if (d.k === "sub") { if (d.mid && d.sub && d.mid === d.from) state.subs[d.mid] = d.sub; }
-    else if (d.k === "chat") { if (d.m && d.m.mid === d.from && !d.m.edit && !d.m.react && !d.m.vote) typingStop(d.from); if (d.m && d.m.mid === d.from && chatMerge([d.m])) { changed = true; chatRefresh(); const ping = mentionsMe(sanitize(d.m)); if (isLive && !mine && d.n && (tab !== "chat" || convOf() !== "team" || document.hidden || ping)) chatToast((ping ? "📣 " : "") + d.n, ping); } }
-    else if (d.k === "dm") { if (d.to === state.me && !mine) { dmFetch(); if (isLive && d.n && (tab !== "chat" || convOf() !== d.from || document.hidden)) chatToast("🔒 " + d.n, true); } }
+    else if (d.k === "chat") { if (d.m && d.m.mid === d.from && !d.m.edit && !d.m.react && !d.m.vote) typingStop(d.from); if (d.m && d.m.mid === d.from && chatMerge([d.m])) { changed = true; chatRefresh(); const ping = mentionsMe(sanitize(d.m)); if (isLive && !mine && d.n && (tab !== "chat" || chatInbox || convOf() !== "team" || document.hidden || ping)) chatToast((ping ? "📣 " : "") + d.n, ping); } }
+    else if (d.k === "dm") { if (d.to === state.me && !mine) { dmFetch(); if (isLive && d.n && (tab !== "chat" || chatInbox || convOf() !== d.from || document.hidden)) chatToast("🔒 " + d.n, true); } }
     else if (d.k === "swap") { /* remplacement d'exercice d'un pote : plus appliqué chez les autres */ }
     const forMe = !d.to || d.to === state.me || (d.to === "__leader" && isLeader());
     if (d.n && d.k !== "chat" && d.k !== "dm" && !mine && !d.ios && forMe && (ok || (d.k === "join" && isLeader()))) {
@@ -3921,6 +3952,10 @@ const KEEP_SHEET = new Set(["pin"]);
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 34, d: "14 déc.", t: "Nouveau tchat", items: [
+    "💬 Le tchat s'ouvre sur la liste de tes conversations, comme Discord : le groupe et chaque pote, avec le dernier message, l'heure et les non-lus.",
+    "🔎 Recherche un pote en haut de la liste, touche une conversation pour l'ouvrir, et la flèche ‹ pour revenir.",
+    "✍️ « Riri écrit… » s'affiche directement dans la liste."] },
   { v: 33, d: "14 déc.", t: "Vu par + Aide", items: [
     "👁️ Vu par : sous les messages, les petites pastilles montrent jusqu'où chaque pote a lu. Touche-les (ou un message › 👁️ Vu par) pour voir qui a vu et qui n'a pas encore vu.",
     "🔒 En privé, « Vu » s'affiche sous ton message quand ton pote l'a lu.",
@@ -4170,6 +4205,7 @@ const CHAT_API = OFQ_API + "chat/";
 const GIF_API = OFQ_API + "gif";
 const CHAT_QUICK = ["💪", "🔥", "J'arrive à la salle", "Je suis à la salle", "Qui est chaud ce soir ?", "Je serai en retard"];
 const EVERY = ["everyone", "tous", "tout", "all", "equipe", "team"];
+let chatInbox = true;   // le tchat s'ouvre sur la liste des conversations (comme Discord)
 let chatDraft = "", chatBusy = false, chatFetching = false, dmFetching = false, chatReply = null, chatEdit = null;
 const localMedia = new Map();      // aperçus locaux (jamais sauvegardés : ils meurent au redémarrage)
 
@@ -4455,11 +4491,52 @@ function seenSheet(id) {
     ${no.length ? `<p class="lbl" style="margin-top:12px">Pas encore vu</p><div class="seen-list">${no.map(x => `<div class="seen-li off">${avatar(x)}<b>${esc(x.name)}</b></div>`).join("")}</div>` : ""}
     <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
 }
-function convBar() {
-  const team = teamMembers().filter(m => m.id !== state.me), conv = convOf();
-  const dot = n => n ? `<i class="cdot">${n > 9 ? "9+" : n}</i>` : "";
-  return `<div class="conv" role="tablist" aria-label="Conversations"><button type="button" role="tab" data-act="conv" data-id="team" aria-selected="${conv === "team"}">👥 Équipe${dot(conv === "team" ? 0 : unreadOf("team"))}</button>${team.map(m => `<button type="button" role="tab" data-act="conv" data-id="${esc(m.id)}" aria-selected="${conv === m.id}">${avatar(m)}${esc(m.name)}${dot(conv === m.id ? 0 : unreadOf(m.id))}</button>`).join("")}</div>`;
+/* ---------- liste des conversations (accueil du tchat) ---------- */
+function relTime(ts) {
+  const d = Date.now() - ts;
+  if (d < 60e3) return "à l'instant";
+  if (d < 3600e3) return Math.floor(d / 60e3) + " min";
+  if (d < 864e5) return Math.floor(d / 3600e3) + " h";
+  if (d < 7 * 864e5) return Math.floor(d / 864e5) + " j";
+  return new Date(ts).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 }
+function msgPreview(m) {
+  if (!m) return "";
+  if (m.t) return m.t.replace(/\s+/g, " ");
+  if (m.media) return m.media.gif ? "GIF" : m.media.kind === "video" ? "🎬 Vidéo" : "📷 Photo";
+  if (m.gif) return "GIF"; if (m.sticker) return "🖼️ Autocollant"; if (m.poll) return "📊 " + m.poll.q;
+  return "…";
+}
+function inboxConvs() {
+  const g = curGroup();
+  return ["team", ...teamMembers().filter(m => m.id !== state.me).map(m => m.id)].map(c => {
+    const list = chatList(c), last = list[list.length - 1] || null, m = c === "team" ? null : member(c);
+    const ping = c === "team" && (state.chat || []).some(x => mentionsMe(x) && x.ts > (state.chatSeen || 0));
+    const now = Date.now(), typing = Object.entries(typers).filter(([mid, x]) => x.until > now && (c === "team" ? !x.to : x.to === state.me && mid === c)).map(([mid]) => (member(mid) || {}).name).filter(Boolean);
+    return { c, m, name: c === "team" ? g.name : m.name, last, ts: last ? last.ts : 0, unread: unreadOf(c), ping, typing };
+  }).sort((a, b) => (b.ts - a.ts) || (a.c === "team" ? -1 : b.c === "team" ? 1 : a.name.localeCompare(b.name)));
+}
+function inboxRows(q) {
+  const nq = faqNorm(q || "").trim();
+  const rows = inboxConvs().filter(x => !nq || faqNorm(x.name).includes(nq) || (x.c === "team" && "equipe groupe team".includes(nq)));
+  if (!rows.length) return `<p class="small muted" style="padding:16px 4px">Personne ne s'appelle « ${esc(q)} » dans le groupe.</p>`;
+  return rows.map(x => {
+    const av = x.c === "team" ? `<span class="ib-team">${esc((x.name || "?").charAt(0).toUpperCase())}<i>👥</i></span>` : avatar(x.m);
+    const who = x.last ? (x.last.mid === state.me ? "Toi : " : x.c === "team" ? ((member(x.last.mid) || {}).name || "?") + " : " : "") : "";
+    const prev = x.typing.length ? `<span class="ib-typing">${esc(x.typing.join(", "))} ${x.typing.length > 1 ? "écrivent" : "écrit"}…</span>`
+      : x.last ? esc(who + msgPreview(x.last)) : `<span class="ib-none">${x.c === "team" ? "Dis bonjour à l'équipe 👋" : "Démarrer une discussion privée"}</span>`;
+    const badge = x.ping ? `<i class="ib-badge">@</i>` : x.unread ? `<i class="ib-badge">${x.unread > 99 ? "99+" : x.unread}</i>` : "";
+    return `<button type="button" class="ib-row${x.unread ? " unread" : ""}" data-act="conv" data-id="${esc(x.c)}" aria-label="${esc(x.name)}${x.unread ? ", " + x.unread + " non lus" : ""}">
+      <span class="ib-av">${av}</span>
+      <span class="ib-mid"><b>${x.c === "team" ? "" : "🔒 "}${esc(x.name)}</b><span class="ib-prev">${prev}</span></span>
+      <span class="ib-side">${x.ts ? `<time>${esc(relTime(x.ts))}</time>` : ""}${badge}</span></button>`;
+  }).join("");
+}
+function inboxView(head) {
+  return head + chatNotifCard() + `<label class="ib-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" id="ib-q" placeholder="Rechercher un pote" autocomplete="off" aria-label="Rechercher une conversation"></label>
+    <div class="ib-list" id="chat-inbox">${inboxRows("")}</div>`;
+}
+document.addEventListener("input", e => { if (e.target && e.target.id === "ib-q") { const l = $("#chat-inbox"); if (l) l.innerHTML = inboxRows(e.target.value); } });
 function markSeen(conv) {
   const last = Math.max(0, ...chatList(conv).map(x => x.ts));
   seenReport(conv, Math.max(0, ...chatList(conv).filter(x => x.ok).map(x => x.ts)));
@@ -4468,12 +4545,15 @@ function markSeen(conv) {
 }
 function viewChat() {
   if (!state.me) return onboarding();
-  const g = curGroup(), conv = convOf();
-  markSeen(conv); save(true);
-  setTimeout(() => { fitDock(); updateChatBadge(); chatScrollEnd(false); chatFetch(); emojiFetch(); suggFetch(); try { if (NATIVE && NATIVE.clearNotifs) NATIVE.clearNotifs(); } catch (e) {} }, 30);
-  let h = `<div class="chat-head"><div><p class="eyebrow" style="margin-top:12px">Tchat · ${esc(g.name)}</p><h1 style="margin-top:6px">${conv === "team" ? "L'équipe" : `🔒 ${esc(member(conv).name)}`}</h1></div><button type="button" class="chat-bell${dndActive() ? " on" : ""}" data-act="notifset" aria-label="Réglages des notifications">${dndActive() ? "🌙" : nconf().only ? "📣" : "🔔"}</button><button type="button" class="chat-bell" data-act="sugg" aria-label="Boîte à idées">💡${suggNew() ? `<i class="sg-dot">${suggNew()}</i>` : ""}</button></div>${dndActive() ? `<p class="xs" style="color:var(--violet,#a78bfa);margin-top:4px">🌙 Ne pas déranger ${esc(dndLabel())}</p>` : ""}`;
+  const g = curGroup(), conv = convOf(), inbox = chatInbox || isPending();
+  if (!inbox) markSeen(conv); save(true);
+  setTimeout(() => { fitDock(); updateChatBadge(); if (!inbox) chatScrollEnd(false); chatFetch(); emojiFetch(); suggFetch(); try { if (NATIVE && NATIVE.clearNotifs) NATIVE.clearNotifs(); } catch (e) {} }, 30);
+  const title = inbox ? `<div><p class="eyebrow" style="margin-top:12px">Tchat · ${esc(g.name)}</p><h1 style="margin-top:6px">Messages</h1></div>`
+    : `<button type="button" class="ch-back" data-act="inbox" aria-label="Retour aux conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ch-who">${conv === "team" ? `<span class="ib-team sm">${esc((g.name || "?").charAt(0).toUpperCase())}</span>` : avatar(member(conv))}<div><h1 class="ch-title">${conv === "team" ? esc(g.name) : esc(member(conv).name)}</h1><p class="xs muted">${conv === "team" ? `👥 ${teamMembers().length} membres` : "🔒 Privé · seuls vous deux"}</p></div></div>`;
+  let h = `<div class="chat-head${inbox ? "" : " in-conv"}">${title}<button type="button" class="chat-bell${dndActive() ? " on" : ""}" data-act="notifset" aria-label="Réglages des notifications">${dndActive() ? "🌙" : nconf().only ? "📣" : "🔔"}</button><button type="button" class="chat-bell" data-act="sugg" aria-label="Boîte à idées">💡${suggNew() ? `<i class="sg-dot">${suggNew()}</i>` : ""}</button></div>${dndActive() ? `<p class="xs" style="color:var(--violet,#a78bfa);margin-top:4px">🌙 Ne pas déranger ${esc(dndLabel())}</p>` : ""}`;
   if (isPending()) return h + `<div class="card"><p class="small muted">Tu pourras lire et écrire dès que ${esc(leaderName())} t'aura accepté dans le groupe.</p></div>`;
-  h += convBar() + chatNotifCard() + `<div class="chat-list" id="chat-list" aria-live="polite">${chatMsgsHtml(conv)}</div>
+  if (inbox) return inboxView(h);
+  h += `<div class="chat-list" id="chat-list" aria-live="polite">${chatMsgsHtml(conv)}</div>
     <div class="chat-dock">
       <div class="mention-box" id="mention-box" hidden></div>
       <div class="typing" id="typing" aria-live="polite">${typingHtml()}</div>
@@ -4487,11 +4567,12 @@ function viewChat() {
 }
 function chatScrollEnd(smooth) { if (tab !== "chat") return; window.scrollTo({ top: document.documentElement.scrollHeight, behavior: smooth ? "smooth" : "auto" }); }
 function chatRefresh(force, scroll) {
+  const ib = $("#chat-inbox");
+  if (ib && tab === "chat") { const q = ($("#ib-q") || {}).value || ""; ib.innerHTML = inboxRows(q); updateChatBadge(); return; }
   const el = $("#chat-list"); if (!el || tab !== "chat") { updateChatBadge(); return; }
   const atEnd = scroll || force || (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 160);
   const conv = convOf();
   el.innerHTML = chatMsgsHtml(conv); fitDock();
-  const cb = $(".conv"); if (cb) cb.outerHTML = convBar();
   if (!document.hidden) markSeen(conv);
   updateChatBadge();
   if (atEnd) chatScrollEnd(true);
@@ -4553,7 +4634,7 @@ function pollCreate() {
   const q = (($("#poll-q") || {}).value || "").trim(), o = [...document.querySelectorAll(".poll-in")].map(x => x.value.trim()).filter(Boolean);
   if (!q) { toast("Écris la question"); return; } if (o.length < 2) { toast("Il faut au moins 2 réponses"); return; }
   const multi = !!($("#poll-multi") || {}).checked;
-  closeSheet(null); if (convOf() !== "team") state.chatConv = "team";
+  closeSheet(null); if (convOf() !== "team") state.chatConv = "team"; chatInbox = false;
   chatSend("", { poll: { q, o: o.slice(0, 8), multi }, re: null });
 }
 function pollVote(pid, i) {
@@ -4620,7 +4701,7 @@ function chatNotifCard() {
 function openTab(t) {
   if (!state.me || !t) return;
   const [tb, id] = String(t).split(":");
-  if (tb === "chat") { state.chatConv = id && member(id) ? id : "team"; chatReply = null; }
+  if (tb === "chat") { state.chatConv = id && member(id) ? id : "team"; chatReply = null; chatInbox = false; }
   go(tb === "chat" ? "chat" : tb);
 }
 window.__openTab = openTab;
@@ -4751,7 +4832,8 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 function chatAct(act, b) {
   if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b)) return true;
   const id = b.dataset.id;
-  if (act === "conv") { closeSheet(null); state.chatConv = id; chatReply = null; chatDraft = ""; save(true); if (tab !== "chat") go("chat"); else { animate = false; render(true); chatScrollEnd(false); } if (id !== "team") dmFetch(); return true; }
+  if (act === "inbox") { chatInbox = true; chatReply = null; chatEdit = null; animate = false; render(true); window.scrollTo(0, 0); return true; }
+  if (act === "conv") { closeSheet(null); chatInbox = false; state.chatConv = id; chatReply = null; chatDraft = ""; save(true); if (tab !== "chat") go("chat"); else { animate = false; render(true); chatScrollEnd(false); } if (id !== "team") dmFetch(); return true; }
   if (act === "seenwho") { const h = seenSheet(id); if (h) openSheet(h); return true; }
   if (act === "msgmenu") { const h = msgMenu(id); if (h) openSheet(h); return true; }
   if (act === "msgmenu" && Date.now() - swipeAt < 500) return true;
@@ -4761,7 +4843,7 @@ function chatAct(act, b) {
   if (act === "replyx") { chatReply = null; animate = false; render(true); return true; }
   if (act === "msgcopy") { closeSheet(null); const m = rawList(convOf()).find(x => x.id === id); if (m) navigator.clipboard.writeText(m.t).then(() => toast("Copié"), () => toast("Copie impossible")); return true; }
   if (act === "msgdel") { closeSheet(null); ask("Supprimer ce message pour tout le monde ?", [{ label: "Supprimer", value: true, cls: "danger" }, { label: "Annuler", value: false }]).then(ok => { if (ok) chatDelete(id); }); return true; }
-  if (act === "msgping") { closeSheet(null); const m = member(id); if (!m) return true; state.chatConv = "team"; chatDraft = (chatDraft ? chatDraft.trimEnd() + " " : "") + "@" + m.name.replace(/\s+/g, "") + " "; animate = false; render(true); setTimeout(() => { const i = $("#chat-in"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 100); return true; }
+  if (act === "msgping") { closeSheet(null); const m = member(id); if (!m) return true; state.chatConv = "team"; chatInbox = false; chatDraft = (chatDraft ? chatDraft.trimEnd() + " " : "") + "@" + m.name.replace(/\s+/g, "") + " "; animate = false; render(true); setTimeout(() => { const i = $("#chat-in"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 100); return true; }
   if (act === "pingall") { closeSheet(null); chatDraft = "@everyone " + chatDraft; animate = false; render(true); setTimeout(() => { const i = $("#chat-in"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 100); return true; }
   if (act === "mentionpick") { mentionPick(b.dataset.v); return true; }
   if (act === "chatjump") { const el = document.getElementById("m-" + id); if (el) { el.scrollIntoView({ behavior: "smooth", block: "center" }); el.classList.add("flash"); setTimeout(() => el.classList.remove("flash"), 1400); } return true; }
@@ -5212,7 +5294,7 @@ function typingHtml() {
   const txt = who.length === 1 ? `<b>${esc(who[0])}</b> est en train d'écrire` : who.length === 2 ? `<b>${esc(who[0])}</b> et <b>${esc(who[1])}</b> écrivent` : `<b>${who.length} personnes</b> écrivent`;
   return `<span class="dots"><i></i><i></i><i></i></span>${txt}…`;
 }
-function typingRefresh() { const el = $("#typing"); if (el) { const h = typingHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
+function typingRefresh() { if ($("#chat-inbox")) chatRefresh(); const el = $("#typing"); if (el) { const h = typingHtml(); if (el.innerHTML !== h) el.innerHTML = h; } }
 function typingGot(d) {
   if (!d.from || d.from === owner() || !inRoster(d.from) || Date.now() - (d.at || 0) > 12000) return;
   if (d.to && d.to !== state.me) return;
@@ -5494,7 +5576,7 @@ $("#timer-stop").onclick = stopTimer;
 /* =================================================================
    ACTIONS
    ================================================================= */
-document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (b) go(b.dataset.tab); });
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button[data-tab]"); if (!b) return; if (b.dataset.tab === "chat") { chatInbox = true; chatReply = null; chatEdit = null; } go(b.dataset.tab); });
 
 $("#app").addEventListener("input", e => {
   const t = e.target, k = t.dataset.in; if (!k) return;
@@ -5862,6 +5944,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:33-->
+<!--ofq-end:34-->
 </body>
 </html>
