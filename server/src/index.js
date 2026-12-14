@@ -26,6 +26,8 @@ const rid = () => Math.random().toString(36).slice(2, 12);
 const tsOfId = id => parseInt(id.slice(0, 8), 36) || 0;
 
 export default {
+  // dimanche soir : récap de la semaine sur Discord et dans l'appli
+  async scheduled(ev, env, ctx) { ctx.waitUntil(env.DB.get(env.DB.idFromName("ofq")).recapRun().catch(() => null)); },
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const u = new URL(req.url);
@@ -81,6 +83,8 @@ export class DB extends DurableObject {
       if (what === "emoji") return await this.emojiApi(req, a, b);
       if (what === "sugg") return await this.suggApi(req, a, b);
       if (what === "defi") return await this.defiApi(req, a, b);
+      if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
+      if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
       return json({ error: "not found" }, 404);
     } catch (e) { return json({ error: "server", msg: String(e && e.message || e) }, 500); }
@@ -476,6 +480,7 @@ export class DB extends DurableObject {
     const tok = u.searchParams.get("tok") || "";
     if (!tok || hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(tok))) !== IMPORT_HASH) return json({ error: "no" }, 403);
     const step = u.searchParams.get("step");
+    if (step === "recap") return json(await this.recapRun(true));
     if (step === "status") return json({ token: !!this.env.DISCORD_TOKEN, app: this.env.DISCORD_APP_ID || null, pk: !!this.env.DISCORD_PUBLIC_KEY, channel: this.kget("discord/channel") });
     if (step === "commands") {
       const app = this.env.DISCORD_APP_ID;
@@ -524,12 +529,43 @@ export class DB extends DurableObject {
     try { data = this.dAnswer(it.data.name, opt); } catch (e) { data = { content: "Oups, je n'ai pas réussi : " + String(e.message || e).slice(0, 100), flags: 64 }; }
     return Response.json({ type: 4, data: Object.assign({ allowed_mentions: { parse: [] } }, data) });
   }
+  async feedReacts() {
+    const c = this.kjson("discord/rxcache");
+    if (c && Date.now() - c.at < 60000) return c;
+    if (!this.env.DISCORD_TOKEN) return { items: [] };
+    let bot = this.kget("discord/botid");
+    if (!bot) { bot = (await this.dApi("/users/@me")).id; this.kset("discord/botid", bot); }
+    const ch = await this.dChannel(), msgs = await this.dApi(`/channels/${ch}/messages?limit=50`);
+    const items = msgs.filter(m => m.author && m.author.id === bot && m.content && m.reactions && m.reactions.length)
+      .map(m => ({ t: m.content, ts: Date.parse(m.timestamp), r: m.reactions.map(x => ({ e: x.emoji.id ? ":" + x.emoji.name + ":" : x.emoji.name, n: x.count })) }));
+    const out = { at: Date.now(), items };
+    this.kset("discord/rxcache", out);
+    return out;
+  }
+  async recapRun(force) {
+    const grp = this.dGroup(), wk = weekKey(), { people, logs } = this.dTeam(), list = Object.values(people);
+    const prev = this.kjson("recap/" + grp);
+    if (prev && prev.wk === wk && !force) return prev;
+    const rows = list.map(p => { const ls = logs.filter(l => l.date >= wk && l.entries[p.id]); let t = 0; for (const l of ls) for (const sets of Object.values(l.entries[p.id] || {})) if (Array.isArray(sets)) for (const x of sets) t += (+x.kg || 0) * (+x.reps || 0); return { id: p.id, name: p.name, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[p.id] || []).length), 0), t: Math.round(t) }; })
+      .sort((a, b) => b.n - a.n || b.pr - a.pr || b.t - a.t);
+    const d = this.kjson("defi/" + grp), defi = d && d.wk === wk ? { t: d.t, goal: d.goal, unit: d.unit, done: list.filter(p => ((d.prog || {})[p.id] || 0) >= d.goal).map(p => p.name), top: Object.entries(d.prog || {}).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => ({ name: (people[id] || {}).name || id, n })) } : null;
+    const tot = rows.reduce((a, r) => a + r.n, 0), recap = { wk, at: Date.now(), rows, defi, tot };
+    this.kset("recap/" + grp, recap);
+    if (this.env.DISCORD_TOKEN) {
+      const med = ["🥇", "🥈", "🥉"];
+      const desc = rows.map((r, i) => `${med[i] && r.n ? med[i] : "▫️"} **${r.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""} 🔥` : ""}`).join("\n");
+      const fields = [];
+      if (defi) fields.push({ name: `🏆 Défi : ${defi.t}`, value: defi.done.length ? `Réussi par ${defi.done.join(", ")} 🎉` : `Personne n'a atteint ${defi.goal} ${defi.unit}… ${defi.top[0] ? `Meilleur : ${defi.top[0].name} (${defi.top[0].n})` : ""}` });
+      try { const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "📊 Récap de la semaine", description: (desc || "Personne ne s'est entraîné cette semaine 😴") + `\n\n**${tot}** séance${tot > 1 ? "s" : ""} pour l'équipe cette semaine.`, fields, footer: { text: "Nouvelle semaine demain : tout repart à zéro 💪" } }], allowed_mentions: { parse: [] } }); } catch (e) {}
+    }
+    return recap;
+  }
   dTeam() {
     const grp = this.dGroup(), people = {}, logs = [];
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
       const me = (p.members || []).find(m => m && m.id === r.mid);
-      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null };
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null };
       for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
     }
     const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -542,7 +578,9 @@ export class DB extends DurableObject {
     if (cmd === "salle") {
       const here = list.filter(p => p.gym && p.gym.at > now - 3 * 36e5 && !(p.gym.out > p.gym.at)).sort((a, b) => a.gym.at - b.gym.at);
       const t = ts => new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
-      return { embeds: [{ color: C, title: "📍 À la salle en ce moment", description: here.length ? here.map(p => `• **${p.name}** depuis ${t(p.gym.at)}`).join("\n") : "Personne pour l'instant. Qui est chaud ? 💪" }] };
+      const today = new Date(now + 3600e3).toISOString().slice(0, 10), av = v => list.filter(p => p.avail && p.avail.day === today && p.avail.v === v).map(p => p.name);
+      const fields = [["yes", "🟢 Dispo ce soir"], ["maybe", "🟡 Peut-être"], ["no", "🔴 Pas ce soir"]].map(([v, n]) => ({ name: n, value: av(v).join(", ") || "—", inline: true })).filter(f => f.value !== "—");
+      return { embeds: [{ color: C, title: "📍 À la salle en ce moment", description: here.length ? here.map(p => `• **${p.name}** depuis ${t(p.gym.at)}`).join("\n") : "Personne pour l'instant. Qui est chaud ? 💪", fields }] };
     }
     if (cmd === "defi") {
       const d = this.kjson("defi/" + this.dGroup());

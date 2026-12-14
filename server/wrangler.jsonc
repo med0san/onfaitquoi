@@ -3,6 +3,7 @@
   "main": "src/index.js",
   "compatibility_date": "2025-03-01",
   "keep_vars": true,
+  "triggers": { "crons": ["0 19 * * 0"] },
   "vars": { "OFQ_GROUP": "VILLEPINTE", "DISCORD_CHANNEL": "on-fait-quoi", "DISCORD_APP_ID": "1581943351853195278", "DISCORD_PUBLIC_KEY": "193bf468016608c18d3d7f5a5b6985b521b3b9232bbf62ec2d9febc3059bd45c" },
   "durable_objects": { "bindings": [{ "name": "DB", "class_name": "DB" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DB"] }]

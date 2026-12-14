@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:38-->
+<!--ofq-build:39-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -828,6 +828,25 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .pc-cols button { width: 34px; height: 34px; border-radius: 50%; border: 2px solid transparent; }
 .pc-cols button[aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 2px var(--lime); }
 [data-act="prof"] { cursor: pointer; }
+
+/* ensemble : dispo, duo, récap */
+.av-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; }
+.chip-btn.on { background: var(--lime); color: #111; border-color: var(--lime); }
+.av-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.av-p { font-size: 13px; padding: 4px 10px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); }
+.duo { border-color: rgba(var(--acc-rgb), .45); }
+.duo-list { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; }
+.duo-it { display: flex; align-items: center; gap: 10px; font-size: 14px; }
+.duo-it span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); }
+.duo-it small { color: var(--muted); font-size: 12px; }
+.recap-rows { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.recap-r { display: flex; align-items: center; gap: 10px; font-size: 14.5px; }
+.recap-r .av { width: 28px; height: 28px; font-size: 12px; }
+.recap-r b { flex: 1; }
+.recap-r span:last-child { color: var(--muted); }
+.recap-rk { width: 22px; text-align: center; }
+.f-rx { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: rgba(88,101,242,.22); font-size: 12.5px; white-space: nowrap; }
+.pc-avail { margin-top: 8px; font-size: 14px; font-weight: 650; }
 </style>
 </head>
 <body>
@@ -859,7 +878,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 38;
+const BUILD = 39;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1262,8 +1281,9 @@ function chips() {
 function feedHTML(n) {
   const items = state.feed.filter(f => f.at > Date.now() - 3 * 864e5).slice(0, n || 4);
   if (!items.length) return "";
+  discRxFetch();
   const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "à l'instant" : m < 60 ? `${m} min` : m < 1440 ? `${Math.round(m / 60)} h` : `${Math.round(m / 1440)} j`; };
-  return `<div class="feed" aria-label="Fil de l'équipe">${items.map(f => { const m = member(f.from); return `<div class="feed-item${f.vio ? " vio" : ""}">${m ? avatar(m) : ""}<span>${esc(f.text)}</span><time>${ago(f.at)}</time></div>`; }).join("")}</div>`;
+  return `<div class="feed" aria-label="Fil de l'équipe">${items.map(f => { const m = member(f.from); return `<div class="feed-item${f.vio ? " vio" : ""}">${m ? avatar(m) : ""}<span>${esc(f.text)}${discRxHtml(f.text)}</span><time>${ago(f.at)}</time></div>`; }).join("")}</div>`;
 }
 function installBanner() {
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
@@ -1305,7 +1325,7 @@ function viewSeance() {
   }
   h += installBanner();
   h += notifBanner();
-  h += gymCard() + defiCard();
+  h += duoCard() + gymCard() + recapCard() + defiCard();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -1423,7 +1443,7 @@ function viewJours() {
   const days = new Set(yearLogs.map(l => l.date));
   const prDays = new Set(yearLogs.filter(l => Object.entries(l.prs || {}).some(([mid, a]) => (who === "all" || mid === who) && a.length)).map(l => l.date));
   const t = tonnage(yearLogs, who);
-  let h = defiCard() + `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
+  let h = recapCard() + defiCard() + `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
     <div class="yearbar"><button type="button" class="iconbtn" data-act="year" data-d="-1" aria-label="Année précédente">${ICON.left}</button>
       <div style="text-align:center"><h1>${y}</h1><p class="muted small" style="margin-top:2px"><span data-count="${days.size}">0</span> séances</p></div>
       <button type="button" class="iconbtn" data-act="year" data-d="1" aria-label="Année suivante">${ICON.right}</button></div>
@@ -2434,6 +2454,7 @@ const owner = () => state.me && state.me !== "all" ? state.me : "dev-" + state.d
 const touch = m => { if (m) m.upd = Date.now(); };
 
 /* ---------- ntfy ---------- */
+const duoSeen = new Set();
 async function publish(o) {
   o.from = owner(); o.at = Date.now(); publish.lastN = o.n || "";
   if (o.k === "prof" && o.m) o.m = Object.assign({}, o.m, { weights: (o.m.weights || []).slice(-45), meas: (o.m.meas || []).slice(-8) });
@@ -2514,6 +2535,7 @@ function ingest(msgs, isLive) {
     if (d.k === "pin") { pinGot(d); continue; }
     if (d.k === "gym") { gymGot(d); continue; }
     if (d.k === "defi") { defiFetch(true); continue; }
+    if (d.k === "duo" || d.k === "dset") { const did = d._id || d.at + d.from + d.k + (d.s || ""); if (Date.now() - (d.at || 0) > 300000 || duoSeen.has(did)) continue; duoSeen.add(did); d.k === "duo" ? duoGot(d) : duoSetGot(d); continue; }
     if (d.k === "prof") { if (inRoster(d.from)) setTimeout(() => syncNow(), 800); continue; }
     if (state.sync.seen.includes(d._id)) continue;
     if (isPending() && d.k !== "roster" && d.k !== "rej") continue;   // relu une fois accepté
@@ -4091,6 +4113,11 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 39, d: "14 déc.", t: "Ensemble", items: [
+    "🟢 Dispo ce soir ? Choisis 🟢 Dispo, 🟡 Peut-être ou 🔴 Pas ce soir dans la carte À la salle : ça s'affiche dans le tchat, sur ta carte de profil et dans /salle sur Discord.",
+    "🤝 Séance en duo : invite un pote (carte À la salle › Duo, ou depuis sa carte de profil). Vous voyez les séries de l'autre en direct.",
+    "📊 Récap du dimanche soir : classement de la semaine et résultat du défi, sur Discord et dans l'appli.",
+    "💬 Les réactions posées sur Discord sous les infos du bot s'affichent dans le fil de l'appli."] },
   { v: 38, d: "14 déc.", t: "Profils façon Discord", items: [
     "🪪 Touche la photo de quelqu'un (tchat, À la salle, défi, Vu par…) : sa carte de profil s'ouvre, comme sur Discord.",
     "🏅 Bannière, petite bulle, pseudo, « À propos de moi », badges (tes trophées + 👑 chef, 🔥 série, 🏆 défi), activité EN DIRECT quand il est à la salle, stats.",
@@ -4687,7 +4714,7 @@ function inboxRows(q) {
     const badge = x.ping ? `<i class="ib-badge">@</i>` : x.unread ? `<i class="ib-badge">${x.unread > 99 ? "99+" : x.unread}</i>` : "";
     return `<button type="button" class="ib-row${x.unread ? " unread" : ""}" data-act="conv" data-id="${esc(x.c)}" aria-label="${esc(x.name)}${x.unread ? ", " + x.unread + " non lus" : ""}">
       <span class="ib-av">${av}</span>
-      <span class="ib-mid"><b>${x.c === "team" ? "" : "🔒 "}${esc(x.name)}</b><span class="ib-prev">${prev}</span></span>
+      <span class="ib-mid"><b>${x.c === "team" ? "" : "🔒 "}${esc(x.name)}${x.m && availOf(x.m) ? ` <span class="ib-av-s" title="${esc(AVAIL[availOf(x.m)][1])}">${AVAIL[availOf(x.m)][0]}</span>` : ""}</b><span class="ib-prev">${prev}</span></span>
       <span class="ib-side">${x.ts ? `<time>${esc(relTime(x.ts))}</time>` : ""}${badge}</span></button>`;
   }).join("");
 }
@@ -5779,7 +5806,8 @@ function gymCard() {
   const list = here.length ? `<div class="gym-who">${here.map(x => `<span class="gym-p" data-act="prof" data-id="${esc(x.m.id)}" role="button">${avatar(x.m)}<b>${esc(x.m.id === state.me ? "Toi" : x.m.name)}</b><small>${esc(chatTime(x.at))}</small></span>`).join("")}</div>` : `<p class="small muted" style="margin-top:4px">Personne pour l'instant.</p>`;
   return `<div class="card gym-card"><div class="row between"><h3>📍 À la salle</h3>${here.length ? `<span class="tag main">${here.length}</span>` : ""}</div>${list}
     <div class="gym-acts">${me ? `<button type="button" class="btn ghost sm" data-act="gymout">Je pars 👋</button>` : `<button type="button" class="btn primary sm" data-act="gymin">Je suis à la salle</button>`}<button type="button" class="btn ghost sm fp-btn" data-act="fpqr">🎫 Mon QR</button></div>
-    <div class="tool-row"><button type="button" data-act="chrono" data-t="0">⏱️ Chrono</button><button type="button" data-act="plates">🏋️ Disques</button></div></div>`;
+    ${availRow()}
+    <div class="tool-row"><button type="button" data-act="chrono" data-t="0">⏱️ Chrono</button><button type="button" data-act="plates">🏋️ Disques</button>${duoOn() ? "" : `<button type="button" data-act="duo">🤝 Duo</button>`}</div></div>`;
 }
 function fpOpen() {
   // le QR change à chaque ouverture : on ouvre directement l'appli Fitness Park
@@ -5844,7 +5872,7 @@ function defiOther() {
 
 /* ---------- actions ---------- */
 function toolsAct(act, b) {
-  if (chronoAct(act, b) || photoAct(act) || profAct(act, b)) return true;
+  if (chronoAct(act, b) || photoAct(act) || profAct(act, b) || socialAct(act, b)) return true;
   if (act === "plates") { openSheet(platesSheet(+b.dataset.kg || 0)); setTimeout(() => { const i = document.getElementById("pl-kg"); if (i && !i.value) i.focus(); }, 60); return true; }
   if (act === "plbar") { plBar = +b.dataset.v; document.querySelectorAll('[data-act="plbar"]').forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === plBar))); platesUpd(); return true; }
   if (act === "gymin") { gymSet(true); toast("📍 L'équipe voit que tu es à la salle"); softRender(); return true; }
@@ -5977,12 +6005,13 @@ function profCard(mid) {
       ${m.note ? `<div class="pc-note">${esc(m.note)}</div>` : me ? `<button type="button" class="pc-note add" data-act="profedit">＋ Ta petite bulle ?</button>` : ""}</div>
     <h3 id="sheet-h" class="pc-name">${esc(m.name)}</h3>
     <p class="pc-sub">${esc(m.id)}${m.pron ? ` · ${esc(m.pron)}` : ""}${goal ? ` · ${esc(goal)}` : ""}</p>
+    ${availOf(m) ? `<p class="pc-avail">${AVAIL[availOf(m)][0]} ${AVAIL[availOf(m)][1] === "Dispo ce soir" ? "Dispo pour la salle ce soir" : AVAIL[availOf(m)][1]}</p>` : ""}
     ${bad.length ? `<button type="button" class="pc-badges" data-act="profbadges" data-id="${esc(mid)}" aria-label="Voir ses ${bad.length} badges">${bad.slice(0, 7).map(b => `<span title="${esc(b.n)}">${b.ic}</span>`).join("")}${bad.length > 7 ? `<em>+${bad.length - 7}</em>` : ""}</button>` : ""}
     ${m.bio ? `<div class="pc-box"><p class="pc-lbl">À propos de moi</p><p class="pc-bio">${esc(m.bio)}</p></div>` : ""}
     ${act ? `<div class="pc-box">${act.live ? `<p class="pc-lbl">En direct <span class="pc-live">EN DIRECT</span></p>` : `<p class="pc-lbl">Activité</p>`}<div class="pc-act"><span class="pc-act-ic">${act.ic}</span><div><b>${esc(act.t)}</b>${act.s ? `<small>${esc(act.s)}</small>` : ""}</div></div></div>` : ""}
     <div class="pc-box"><div class="pc-stats">${profStats(m).map(([k, v]) => `<div><b>${esc(String(v))}</b><small>${esc(k)}</small></div>`).join("")}</div>
       <button type="button" class="pc-link" data-act="profstats" data-id="${esc(mid)}">Afficher toutes les statistiques ›</button></div>
-    <div class="acts">${me ? `<button type="button" class="btn primary" data-act="profedit">✏️ Modifier le profil</button>` : `<button type="button" class="btn primary" data-act="profdm" data-id="${esc(mid)}">💬 Envoyer un message</button>`}<button type="button" class="btn ghost" data-close>Fermer</button></div></div>`;
+    <div class="acts">${me ? `<button type="button" class="btn primary" data-act="profedit">✏️ Modifier le profil</button>` : `<button type="button" class="btn primary" data-act="profdm" data-id="${esc(mid)}">💬 Envoyer un message</button><button type="button" class="btn ghost" data-act="duoask" data-id="${esc(mid)}">🤝 S'entraîner ensemble</button>`}<button type="button" class="btn ghost" data-close>Fermer</button></div></div>`;
 }
 function profOpen(mid) { if (!member(mid)) return; openSheet(profCard(mid)); }
 function badgesSheet(mid) {
@@ -6038,6 +6067,110 @@ function profAct(act, b) {
     profTouch({ note: v("pf-note").slice(0, 60), pron: v("pf-pron").slice(0, 24), bio: v("pf-bio").slice(0, 190) });
     toast("Profil enregistré ✨"); profOpen(state.me); softRender(); return true;
   }
+  return false;
+}
+
+/* =================================================================
+   ENSEMBLE : dispo ce soir, séance en duo, récap du dimanche,
+   réactions Discord sur le fil de l'équipe.
+   ================================================================= */
+
+/* ---------- 🟢 Dispo ce soir ---------- */
+const AVAIL = { yes: ["🟢", "Dispo ce soir"], maybe: ["🟡", "Peut-être"], no: ["🔴", "Pas ce soir"] };
+function availOf(m) { const a = m && m.avail; return a && a.day === todayKey() && AVAIL[a.v] ? a.v : null; }
+function availSet(v) {
+  const me = member(state.me); if (!me) return;
+  const cur = availOf(me); v = cur === v ? null : v;
+  me.avail = v ? { v, day: todayKey(), at: Date.now() } : null; me.upd = Date.now(); save(); schedulePush(500);
+  if (v === "yes" && !isInvisible(state.me)) publish({ k: "prof", n: `🟢 ${me.name} est dispo pour la salle ce soir` }).then(() => relayPush());
+  else publish({ k: "prof" });
+  toast(v ? `${AVAIL[v][0]} ${AVAIL[v][1]}` : "Statut retiré"); softRender();
+}
+function availRow() {
+  const me = member(state.me), mine = availOf(me);
+  const others = teamMembers().filter(m => m.id !== state.me && availOf(m));
+  return `<div class="av-row"><span class="small">Ce soir :</span>${Object.entries(AVAIL).map(([k, [ic, n]]) => `<button type="button" class="chip-btn${mine === k ? " on" : ""}" data-act="avail" data-v="${k}" aria-pressed="${mine === k}">${ic} ${k === "yes" ? "Dispo" : n}</button>`).join("")}</div>
+    ${others.length ? `<div class="av-list">${others.map(m => `<span class="av-p" data-act="prof" data-id="${esc(m.id)}" role="button">${AVAIL[availOf(m)][0]} ${esc(m.name)}</span>`).join("")}</div>` : ""}`;
+}
+
+/* ---------- 🤝 Séance en duo ---------- */
+const DUO_TTL = 4 * 36e5;
+function duoOn() { const d = state.duo; return d && d.with && member(d.with) && Date.now() - d.at < DUO_TTL ? d : null; }
+let duoLive = [];
+function duoInvite(mid) {
+  const m = member(mid); if (!m) return;
+  publish({ k: "duo", to: mid, a: "ask" }); toast(`🤝 Invitation envoyée à ${m.name}`);
+}
+function duoGot(d) {
+  if (!d.from || !inRoster(d.from) || d.to !== state.me) return;
+  const m = member(d.from); if (!m) return;
+  if (d.a === "ask") {
+    vib([60, 40, 60]);
+    openSheet(`<div style="text-align:center">${avatar(m, true)}<h3 id="sheet-h" style="margin-top:10px">🤝 ${esc(m.name)} veut s'entraîner avec toi</h3><p class="small muted" style="margin-top:6px">Vous verrez les séries de l'autre en direct pendant la séance.</p></div>
+      <div class="acts"><button type="button" class="btn primary" data-act="duoyes" data-id="${esc(m.id)}">C'est parti 💪</button><button type="button" class="btn ghost" data-act="duono" data-id="${esc(m.id)}">Pas cette fois</button></div>`);
+  } else if (d.a === "ok") { state.duo = { with: d.from, at: Date.now() }; duoLive = []; save(true); toast(`🤝 ${m.name} est en duo avec toi !`); softRender(); }
+  else if (d.a === "no") toast(`${m.name} ne peut pas cette fois`);
+  else if (d.a === "stop") { if (state.duo && state.duo.with === d.from) { state.duo = null; save(true); toast(`${m.name} a arrêté le duo`); softRender(); } }
+}
+function duoSet(mid, exId, si, st) {
+  const d = duoOn(); if (!d || mid !== state.me || !st || !st.done) return;
+  publish({ k: "dset", to: d.with, ex: exId, s: si, kg: num(st.kg) || 0, reps: String(st.reps || "") });
+}
+function duoSetGot(d) {
+  const du = duoOn(); if (!du || d.from !== du.with || d.to !== state.me || !EX[d.ex]) return;
+  duoLive.unshift({ ex: d.ex, s: +d.s || 0, kg: +d.kg || 0, reps: String(d.reps || "").slice(0, 8), at: d.at || Date.now() }); duoLive = duoLive.slice(0, 12);
+  const m = member(d.from), e = EX[d.ex];
+  toast(`🤝 ${m.name} · ${e.n} série ${(+d.s || 0) + 1} : ${e.k === "time" ? d.reps + " s" : (d.kg ? fmt(d.kg) + " kg × " : "") + d.reps}`);
+  if (tab === "seance") softRender();
+}
+function duoCard() {
+  const d = duoOn(); if (!d) return "";
+  const m = member(d.with), e = id => EX[id] || { n: id, k: "" };
+  return `<div class="card duo"><div class="row between"><h3>🤝 En duo avec ${esc(m.name)}</h3><button type="button" class="swap" data-act="duostop">Arrêter</button></div>
+    ${duoLive.length ? `<div class="duo-list">${duoLive.slice(0, 6).map(x => `<div class="duo-it"><span>${esc(e(x.ex).n)} · série ${x.s + 1}</span><b>${e(x.ex).k === "time" ? esc(x.reps) + " s" : (x.kg ? fmt(x.kg) + " kg × " : "") + esc(x.reps)}</b><small>${esc(chatTime(x.at))}</small></div>`).join("")}</div>`
+      : `<p class="small muted" style="margin-top:6px">Ses séries s'afficheront ici en direct, et les tiennes chez lui.</p>`}</div>`;
+}
+function duoPick() {
+  const others = teamMembers().filter(m => m.id !== state.me);
+  openSheet(`<h3 id="sheet-h">🤝 S'entraîner avec qui ?</h3><p class="small muted" style="margin-top:4px">Il reçoit une invitation. Ensuite, vous voyez vos séries en direct.</p>
+    <div class="att-opts" style="margin-top:10px">${others.map(m => `<button type="button" class="att-opt" data-act="duoask" data-id="${esc(m.id)}"><span>${avatar(m)}</span><b>${esc(m.name)}</b>${gymHere().some(x => x.m.id === m.id) ? `<small style="margin-left:auto" class="muted">📍 à la salle</small>` : availOf(m) ? `<small style="margin-left:auto">${AVAIL[availOf(m)][0]}</small>` : ""}</button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+}
+
+/* ---------- 📊 Récap du dimanche ---------- */
+let recap = null, recapAt = 0;
+async function recapFetch() {
+  if (!state.me || Date.now() - recapAt < 10 * 60000) return; recapAt = Date.now();
+  try { const r = await fetch(OFQ_API + "recap/" + grpKey()); if (r.ok) { const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(recap); recap = j; if (ch && (tab === "jours" || tab === "seance")) softRender(); } } catch (e) {}
+}
+function recapCard() {
+  recapFetch();
+  const r = recap; if (!r || !r.at || Date.now() - r.at > 40 * 36e5 || !r.rows) return "";
+  const med = ["🥇", "🥈", "🥉"];
+  return `<div class="card recap"><div class="row between"><h3>📊 Récap de la semaine</h3><span class="tag main">${r.tot} séance${r.tot > 1 ? "s" : ""}</span></div>
+    <div class="recap-rows">${r.rows.map((x, i) => { const m = member(x.id) || { name: x.name, color: "#888" }; return `<div class="recap-r"><span class="recap-rk">${med[i] && x.n ? med[i] : "·"}</span>${avatar(m)}<b>${esc(m.name)}</b><span>${x.n} séance${x.n > 1 ? "s" : ""}${x.pr ? ` · ${x.pr} 🔥` : ""}</span></div>`; }).join("")}</div>
+    ${r.defi ? `<p class="small" style="margin-top:10px">🏆 <b>${esc(r.defi.t)}</b> : ${r.defi.done.length ? `réussi par ${esc(r.defi.done.join(", "))} 🎉` : "personne n'a atteint l'objectif"}</p>` : ""}
+    <p class="xs muted" style="margin-top:6px">Nouvelle semaine : tout repart à zéro 💪</p></div>`;
+}
+
+/* ---------- 💬 Réactions Discord sur le fil ---------- */
+let discRx = {}, discRxAt = 0;
+async function discRxFetch() {
+  if (Date.now() - discRxAt < 120000) return; discRxAt = Date.now();
+  try { const r = await fetch(OFQ_API + "feedrx/" + grpKey()); if (!r.ok) return; const j = await r.json(); const map = {}; (j.items || []).forEach(x => { map[x.t] = x.r; }); const ch = JSON.stringify(map) !== JSON.stringify(discRx); discRx = map; if (ch && (tab === "seance" || tab === "jours")) softRender(); } catch (e) {}
+}
+function discRxHtml(text) {
+  const r = discRx[text]; if (!r || !r.length) return "";
+  return `<span class="f-rx" title="Réactions sur Discord">${r.slice(0, 4).map(x => `${/^:/.test(x.e) ? "⭐" : esc(x.e)}${x.n > 1 ? " " + x.n : ""}`).join(" ")}</span>`;
+}
+
+function socialAct(act, b) {
+  if (act === "avail") { availSet(b.dataset.v); return true; }
+  if (act === "duo") { duoPick(); return true; }
+  if (act === "duoask") { closeSheet(null); duoInvite(b.dataset.id); return true; }
+  if (act === "duoyes") { closeSheet(null); state.duo = { with: b.dataset.id, at: Date.now() }; duoLive = []; save(true); publish({ k: "duo", to: b.dataset.id, a: "ok" }); toast("🤝 Duo lancé !"); go("seance"); return true; }
+  if (act === "duono") { closeSheet(null); publish({ k: "duo", to: b.dataset.id, a: "no" }); return true; }
+  if (act === "duostop") { const d = state.duo; state.duo = null; save(true); if (d) publish({ k: "duo", to: d.with, a: "stop" }); softRender(); return true; }
   return false;
 }
 
@@ -6161,6 +6294,12 @@ const FAQ = [
     a: ["Dans le tchat du groupe, touche le message › <b>📌 Épingler en haut du tchat</b>.", "Il reste en haut pour tout le monde. Touche-le pour y aller.", "Pour l'enlever : touche le message › <b>Désépingler</b>."] },
   { q: "Dire que je suis à la salle", k: "salle arrive present check in qui est la ici gym localisation", go: "seance",
     a: ["Onglet <b>Séance</b>, carte <b>📍 À la salle</b> : touche <b>Je suis à la salle</b>.", "Tes potes voient que tu y es (et à quelle heure). Ça s'efface tout seul après 3 h, ou avec <b>Je pars</b>.", "En mode invisible, personne ne le voit."] },
+  { q: "Dire si je suis dispo ce soir", k: "dispo disponible ce soir statut peut etre pas ce soir vert rouge", go: "seance",
+    a: ["Onglet <b>Séance</b>, carte <b>📍 À la salle</b> › <b>Ce soir :</b> 🟢 Dispo, 🟡 Peut-être ou 🔴 Pas ce soir.", "Ça s'affiche à côté de ton prénom dans le tchat, sur ta carte de profil et dans <b>/salle</b> sur Discord. « Dispo » prévient aussi l'équipe.", "Ça s'efface tout seul le lendemain. Touche-le à nouveau pour le retirer."] },
+  { q: "S'entraîner en duo", k: "duo deux ensemble partenaire binome pote seance commune direct", go: "seance",
+    a: ["Carte <b>📍 À la salle</b> › <b>🤝 Duo</b>, ou la carte de profil d'un pote › <b>S'entraîner ensemble</b>.", "Il accepte, puis vous voyez les séries de l'autre en direct (carte « En duo » en haut de Séance).", "<b>Arrêter</b> pour finir le duo. Il s'arrête tout seul après 4 h."] },
+  { q: "Le récap de la semaine", k: "recap resume bilan dimanche semaine classement gagnant", go: "jours",
+    a: ["Chaque dimanche à 20 h, le récap (classement, records, défi) est posté sur Discord et s'affiche en haut de <b>Jours</b> et <b>Séance</b> jusqu'à lundi soir."] },
   { q: "Mon QR code Fitness Park", k: "qr code fitness park entree badge scanner carte acces porte", go: "seance",
     a: ["Onglet <b>Séance</b>, carte À la salle › <b>🎫 Mon QR</b>.", "Ça ouvre directement l'appli Fitness Park (sur iPhone : touche « Ouvrir » sur la page qui s'affiche), puis son bouton QR jaune en bas.", "Le QR Fitness Park change à chaque ouverture : on ne peut pas le garder dans notre appli, une copie serait refusée à l'entrée."] },
   { q: "Chrono pour le gainage", k: "chrono chronometre minuteur timer gainage planche secondes compte a rebours temps", go: "seance",
@@ -6511,6 +6650,7 @@ async function handleAct(b) {
       if (rIn && !rIn.value) { const top = topReps(rIn.placeholder); if (top) { rIn.value = top; st.reps = String(top); } }
       vib(30); startTimer(+b.dataset.rest, member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true);
       const exId = slotEx(state.draft, +b.dataset.i), e = EX[exId], g = history(b.dataset.m, exId, 1)[0], gs = g && g.sets[+b.dataset.s];
+      duoSet(b.dataset.m, exId, +b.dataset.s, st);
       if (gs && num(st.reps) != null && e.k !== "time") {
         const cur = { kg: num(st.kg) || 0, reps: num(st.reps) };
         if (e1rm(cur, e) > e1rm(gs, e) + 0.01) setTimeout(() => toast(`Fantôme battu : ${setTxt(cur, e)} contre ${setTxt(gs, e)}`, true), 350);
@@ -6678,6 +6818,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:38-->
+<!--ofq-end:39-->
 </body>
 </html>
