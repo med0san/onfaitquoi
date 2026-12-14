@@ -489,6 +489,22 @@ export class DB extends DurableObject {
       return json(await this.dApi(`/applications/${app}/commands`, "PUT", cmds));
     }
     if (step === "hello") { this.kset("discord/channel", ""); const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: "👋 Salut l'équipe ! Je poste ici les infos de l'appli en direct (qui est à la salle, séances finies, records, défis). Tapez **/** pour voir mes commandes : /salle, /defi, /semaine, /profil, /disques, /appli." }); return json({ ok: true, ch }); }
+    if (step === "setch") { const id = u.searchParams.get("id") || ""; if (!/^\d{15,25}$/.test(id)) return json({ error: "id" }, 400); this.kset("discord/channel", id); const c = await this.dApi(`/channels/${id}`); return json({ ok: true, name: c.name, guild: c.guild_id }); }
+    if (step === "role") {
+      const ch = await this.dChannel(), c = await this.dApi(`/channels/${ch}`), gid = c.guild_id, name = u.searchParams.get("name") || "On fait quoi";
+      const users = (u.searchParams.get("users") || "").split(",").filter(x => /^\d{15,25}$/.test(x));
+      let role = (await this.dApi(`/guilds/${gid}/roles`)).find(r => r.name === name);
+      if (!role) role = await this.dApi(`/guilds/${gid}/roles`, "POST", { name, color: 0xC7F29A, hoist: true, mentionable: true });
+      const res = {};
+      for (const id of users) { try { await this.dApi(`/guilds/${gid}/members/${id}/roles/${role.id}`, "PUT"); res[id] = "ok"; } catch (e) { res[id] = String(e.message).slice(0, 120); } }
+      return json({ role: role.id, res });
+    }
+    if (step === "pinpost") {
+      const t = (await req.text()).slice(0, 1900); if (!t) return json({ error: "t" }, 400);
+      const ch = await this.dChannel(), m = await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } });
+      let pin = "ok"; try { await this.dApi(`/channels/${ch}/messages/pins/${m.id}`, "PUT"); } catch (e) { try { await this.dApi(`/channels/${ch}/pins/${m.id}`, "PUT"); } catch (e2) { pin = String(e2.message).slice(0, 160); } }
+      return json({ ok: true, id: m.id, pin });
+    }
     if (step === "say") { const t = (u.searchParams.get("t") || "").slice(0, 1500); if (!t) return json({ error: "t" }, 400); const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } }); return json({ ok: true }); }
     return json({ error: "step" }, 400);
   }
