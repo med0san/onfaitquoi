@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:35-->
+<!--ofq-build:36-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -810,7 +810,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 35;
+const BUILD = 36;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4038,6 +4038,9 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode"]);
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 36, d: "14 déc.", t: "Corrections tchat", items: [
+    "⬆️ Les boutons pour remonter ou descendre n'apparaissent plus que quand tu fais défiler (↑ en remontant, ↓ en redescendant), puis disparaissent.",
+    "🎤 Le micro revient bien après avoir envoyé un message. Sur Android, installe la nouvelle appli pour pouvoir enregistrer."] },
   { v: 35, d: "14 déc.", t: "Outils de salle", items: [
     "📍 Qui est à la salle ? Touche « Je suis à la salle » dans Séance : tout le monde voit qui y est, avec l'heure.",
     "🎫 Bouton « Mon QR » : ouvre directement l'appli Fitness Park pour passer l'entrée.",
@@ -4451,7 +4454,7 @@ async function chatSend(text, extra = {}, tmpIn) {
   if (dm) payload.to = conv;
   const arr = dm ? ((state.dms = state.dms || {})[conv] = (state.dms[conv] || [])) : (state.chat = state.chat || []);
   const tmp = tmpIn || Object.assign({ id, mid: me.id, t: text, ts: Date.now(), ok: false, sending: true }, sanitize(Object.assign({ mid: me.id, ts: Date.now() }, payload)) || {}, { ok: false, sending: true });
-  if (!tmpIn && !silent) { arr.push(tmp); chatDraft = ""; chatReply = null; const inp = $("#chat-in"); if (inp) { inp.value = ""; chatGrow(inp); } chatRefresh(true, true); }
+  if (!tmpIn && !silent) { arr.push(tmp); chatDraft = ""; chatReply = null; const inp = $("#chat-in"); if (inp) { inp.value = ""; chatGrow(inp); } sendBtnMode(); chatRefresh(true, true); }
   if (!silent) chatBusy = true;
   try {
     const msg = await postChat(payload);
@@ -4831,7 +4834,11 @@ async function recStart() {
   if (!navigator.mediaDevices || !window.MediaRecorder) { toast("Ton téléphone ne permet pas d'enregistrer ici"); return; }
   let stream;
   try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
-  catch (e) { toast("Autorise le micro pour envoyer un vocal"); return; }
+  catch (e) {
+    const nv = (() => { try { return NATIVE && typeof NATIVE.nativeVersion === "function" ? +NATIVE.nativeVersion() : 0; } catch (x) { return 0; } })();
+    if (NATIVE && nv < 18) { openSheet(`<h3 id="sheet-h">🎤 Installe la nouvelle appli</h3><p class="small muted" style="margin-top:8px">Ton appli Android est trop ancienne pour utiliser le micro. Installe la version 18 une fois (elle remplace l'ancienne, tes données restent).</p><div class="acts"><a class="btn primary" href="${esc(APP_SITE)}OnFaitQuoi.apk">Télécharger l'appli</a><button type="button" class="btn ghost" data-close>Plus tard</button></div>`); return; }
+    toast("Autorise le micro pour envoyer un vocal (Réglages du téléphone)"); return;
+  }
   const mime = recMime(), mr = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined), chunks = [];
   rec = { mr, stream, chunks, t0: Date.now(), levels: [], cancel: false, conv: convOf() };
   try { const ac = new (window.AudioContext || window.webkitAudioContext)(), an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.fftSize); rec.ac = ac;
@@ -4885,6 +4892,7 @@ async function chatAudio(blob, type, dur, wave, conv) {
   }
 }
 function sendBtnMode() {
+  if (rec) return;
   const b = $(".chat-bar .chat-send"), i = $("#chat-in"); if (!b || !i) return;
   const mic = !i.value.trim() && !chatEdit && !!window.MediaRecorder;
   if (b.classList.contains("mic") === mic) return;
@@ -4978,7 +4986,7 @@ async function chatMedia(file, caption) {
   if (conv !== "team") tmp.to = conv;
   if (chatReply) tmp.re = { id: chatReply.id, mid: chatReply.mid, t: (chatReply.t || "média").slice(0, 120) };
   const loc = { file }; localMedia.set(tmp.id, loc);
-  const show = () => { arr.push(tmp); chatDraft = ""; chatReply = null; const inp = $("#chat-in"); if (inp) { inp.value = ""; chatGrow(inp); } chatRefresh(true, true); };
+  const show = () => { arr.push(tmp); chatDraft = ""; chatReply = null; const inp = $("#chat-in"); if (inp) { inp.value = ""; chatGrow(inp); } sendBtnMode(); chatRefresh(true, true); };
   try {
     let blob, type, media;
     if (isVid) {
@@ -5528,13 +5536,23 @@ function jumpBtns() {
     el.addEventListener("click", e => { const b = e.target.closest("[data-j]"); if (!b) return; vib(8); window.scrollTo({ top: b.dataset.j === "up" ? 0 : document.documentElement.scrollHeight, behavior: "smooth" }); });
     document.body.appendChild(el);
   }
-  const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight;
-  const up = y > 500, down = max - y > 500;
-  el.hidden = !up && !down;
-  el.querySelector('[data-j="up"]').hidden = !up; el.querySelector('[data-j="down"]').hidden = !down;
+  // n'apparaît que pendant qu'on fait défiler : ↑ quand on remonte, ↓ quand on redescend, puis disparaît
+  const y = window.scrollY, max = document.documentElement.scrollHeight - window.innerHeight, idle = Date.now() - jumpS.at > 1800;
+  const up = !idle && jumpS.dir < 0 && jumpS.run > 120 && y > 400, down = !idle && jumpS.dir > 0 && jumpS.run > 120 && max - y > 500;
+  const show = !!$("#chat-list") && (up || down);
+  el.hidden = !show;
+  if (show) { el.querySelector('[data-j="up"]').hidden = !up; el.querySelector('[data-j="down"]').hidden = !down; }
 }
-window.addEventListener("scroll", () => { requestAnimationFrame(jumpBtns); }, { passive: true });
-setInterval(jumpBtns, 1000);
+const jumpS = { y: 0, dir: 0, run: 0, at: 0 };
+window.addEventListener("scroll", () => {
+  const y = window.scrollY, dy = y - jumpS.y; jumpS.y = y;
+  if (Math.abs(dy) < 2) return;
+  const d = dy < 0 ? -1 : 1;
+  if (d !== jumpS.dir) { jumpS.dir = d; jumpS.run = 0; }
+  jumpS.run += Math.abs(dy); jumpS.at = Date.now();
+  requestAnimationFrame(jumpBtns);
+}, { passive: true });
+setInterval(jumpBtns, 600);
 
 /* =================================================================
    OUTILS DE SALLE : chrono / minuteur, calcul des disques,
@@ -6425,6 +6443,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:35-->
+<!--ofq-end:36-->
 </body>
 </html>
