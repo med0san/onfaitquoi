@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:47-->
+<!--ofq-build:48-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1025,7 +1025,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 47;
+const BUILD = 48;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4338,6 +4338,7 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 48, d: "15 déc.", t: "Fini les APK à télécharger", items: ["Plus aucune nouvelle APK à installer : toutes les nouveautés arrivent toutes seules dans l'appli que tu as déjà", "Si ta caméra n'est pas dispo, l'appel vidéo passe en vocal au lieu d'échouer"] },
   { v: 47, d: "15 déc.", t: "Appels vocaux et vidéo", items: ["📞 et 🎥 en haut de chaque conversation : appel à deux en privé, ou appel de groupe dans le tchat de l'équipe (jusqu'à 6)", "Aussi depuis la carte de profil d'un pote : 📞 Appeler / 🎥 Vidéo", "Si l'appli est fermée, ton téléphone reçoit une notif « Med t'appelle » : touche-la pour décrocher", "Pendant l'appel : couper le micro, couper ou retourner la caméra"] },
   { v: 46, d: "15 déc.", t: "Tutos animés, street et synchro plus sûre", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe", "Tutos animés : dans ❓ Aide, touche ▶ Me montrer, un doigt te montre où appuyer dans l'appli", "Deux téléphones sur le même profil : les séances, repas et pesées se fusionnent au lieu de s'écraser", "Nouveau profil : le groupe de la salle est choisi par défaut, et un rappel évite de créer un 2e profil par erreur"] },
   { v: 44, d: "15 déc.", t: "IA pour tout le groupe + fiches corrigées", items: ["Le chef peut partager sa clé Gemini : toute l'équipe a l'IA (photo des plats, coach), sans voir la clé", "Fiches d'exercices corrigées : rowing à la serviette, tirage élastique, goblet squat, kickback, gainage… ont maintenant leurs vraies consignes", "Les remplaçants proposés respectent le matériel (plus de tractions proposées pour un exercice maison)"] },
@@ -7172,7 +7173,8 @@ function upBanner(html) {
 function upClose() { const el = $("#upbar"); if (el) el.classList.remove("on"); }
 // une seule bannière, qui peut proposer les deux : la nouvelle page et la nouvelle appli Android
 function upRender() {
-  if (apkPending) upBanner(`<span>📲 <b>Nouvelle appli Android (v${apkPending})</b><small>${updPending > BUILD ? "L'appli se met aussi à jour toute seule. " : ""}Installe-la par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Télécharger</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
+  // plus jamais de bannière « nouvelle APK » : tout se met à jour par la page, l'APK installée suffit
+  if (false) upBanner(`<span>📲 <b>Nouvelle appli Android (v${apkPending})</b><small>${updPending > BUILD ? "L'appli se met aussi à jour toute seule. " : ""}Installe-la par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Télécharger</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
   else if (updPending > BUILD) upBanner(`<span>✨ <b>Version ${updPending} prête</b><small>Se fait toute seule quand tu quittes l'appli</small></span><button type="button" data-act="upapply">Mettre à jour</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
 }
 window.__ofqUpdate = b => {
@@ -7661,7 +7663,11 @@ async function callStart(video, conv) {
   if (!window.RTCPeerConnection) { toast("Ce téléphone ne gère pas les appels"); return; }
   call = { id: callRid(), video: !!video, group: targets.length > 1 || conv === "team", invited: targets, joined: new Set(), declined: new Set(), peers: {}, out: true, t0: Date.now(), conv: conv || convOf(), muted: false, camOff: false, facing: "user" };
   callUI();
-  try { call.local = await callMedia(video); } catch (e) { mediaErr(e); callEnd(true); return; }
+  try { call.local = await callMedia(video); } catch (e) {
+    // caméra refusée ou indisponible : on appelle quand même en vocal
+    if (video) { try { call.local = await callMedia(false); call.video = false; toast("Caméra indisponible : appel en vocal"); } catch (e2) { mediaErr(e2); callEnd(true); return; } }
+    else { mediaErr(e); callEnd(true); return; }
+  }
   callUI();
   if (!(await rtcWaitReady())) { toast("Pas de connexion au serveur, réessaie"); callEnd(true); return; }
   ringPlay("out"); callWake(true);
@@ -8337,6 +8343,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:47-->
+<!--ofq-end:48-->
 </body>
 </html>
