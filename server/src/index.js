@@ -110,6 +110,7 @@ export class DB extends DurableObject {
       if (what === "sortie") return await this.sortieApi(req, a, b);
       if (what === "ai") return await this.aiApi(req, a, b, c);
       if (what === "rtc") return await this.rtcApi(req, u, a, b, c);
+      if (what === "loc") return await this.locApi(req, a, b);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -553,6 +554,8 @@ export class DB extends DurableObject {
       return;
     }
     if (m.t === "ping") { ws.send('{"t":"pong"}'); return; }
+    if (m.t === "roomjoin" || m.t === "roomleave") { this.roomSet(grp, mid, m.t === "roomjoin"); return; }
+    if (m.t === "room") { ws.send(JSON.stringify({ t: "room", on: this.roomGet(grp) })); return; }
     if (m.t === "who") { ws.send(JSON.stringify({ t: "who", on: this.rtcOnline(grp) })); return; }
     const tos = [].concat(m.to || []).filter(x => typeof x === "string" && ID.test(x) && x !== mid).slice(0, 12);
     const out = JSON.stringify(Object.assign({}, m, { from: mid, to: undefined }));
@@ -577,8 +580,37 @@ export class DB extends DurableObject {
       this.ctx.waitUntil(this.pushGroup(grp, mid, tos.filter(x => !this.rtcSockets(grp, x).length), { text: `📞 Appel manqué de ${nm}` }).catch(() => null));
     }
   }
-  async webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {} }
+  roomGet(grp) { const on = this.rtcOnline(grp); return (this.kjson("room/" + grp) || []).filter(x => on.includes(x)); }
+  roomSet(grp, mid, inside) {
+    let r = this.roomGet(grp).filter(x => x !== mid);
+    if (inside) r.push(mid);
+    r = r.slice(0, 6); this.kset("room/" + grp, r);
+    const out = JSON.stringify({ t: "room", on: r, who: mid, join: !!inside });
+    for (const w of this.ctx.getWebSockets()) { if (!this.rtcOk(w)) continue; const t = (this.ctx.getTags(w) || [])[0] || ""; if (t.startsWith(grp + "|")) try { w.send(out); } catch (e) {} }
+  }
+  async webSocketClose(ws, code) {
+    try { const t = (this.ctx.getTags(ws) || [])[0] || "", [g, m] = t.split("|"); if (g && m && (this.kjson("room/" + g) || []).includes(m) && this.rtcSockets(g, m).filter(w => w !== ws).length === 0) this.roomSet(g, m, false); } catch (e) {}
+    try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {} }
   async webSocketError(ws) { try { ws.close(1011, "err"); } catch (e) {} }
+
+  // ---------- carte des potes : chacun choisit de partager sa position (et peut couper quand il veut) ----------
+  async locApi(req, grp, mid) {
+    if (!grp || !mid || !ID.test(grp) || !ID.test(mid)) return json({ error: "bad id" }, 400);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;   // lire comme écrire : seulement les membres
+    const k = "loc/" + grp, all = this.kjson(k) || {}, now = Date.now();
+    for (const [id, v] of Object.entries(all)) if (!v || v.until < now || now - v.at > 24 * 36e5) delete all[id];
+    if (req.method === "GET") return json({ items: all });
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (b && b.stop) { delete all[mid]; this.kset(k, all); return json({ ok: true }); }
+    const lat = +b.lat, lon = +b.lon;
+    if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return json({ error: "pos" }, 400);
+    const until = Math.min(now + 7 * 864e5, Math.max(now + 60000, +b.until || now + 36e5));
+    const first = !all[mid];
+    all[mid] = { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, acc: Math.min(5000, Math.round(+b.acc || 0)), at: now, until };
+    this.kset(k, all);
+    return json({ ok: true, first });
+  }
 
   // ---------- IA Gemini du groupe : la clé reste sur le serveur, l'appli passe par ici ----------
   async gemModels(key) {
@@ -594,7 +626,7 @@ export class DB extends DurableObject {
   async gemRun(grp, body) {
     const key = this.kget("gemkey/" + grp); if (!key) throw Object.assign(new Error("no key"), { status: 404 });
     const parts = [{ text: String(body.prompt || "").slice(0, 20000) }];
-    if (body.image && typeof body.image.data === "string" && body.image.data.length < 6_000_000) parts.push({ inline_data: { mime_type: /^image\/(jpeg|png|webp)$/.test(body.image.mime) ? body.image.mime : "image/jpeg", data: body.image.data } });
+    if (body.image && typeof body.image.data === "string" && body.image.data.length < 6_000_000) parts.push({ inline_data: { mime_type: /^(image\/(jpeg|png|webp)|audio\/(webm|ogg|mp4|mpeg|mp3|aac|wav|x-m4a))$/.test(body.image.mime) ? body.image.mime : "image/jpeg", data: body.image.data } });
     const gc = body.text ? { temperature: .4 } : { responseMimeType: "application/json", temperature: .3 };
     let models = []; const cached = this.kget("gemmodel/" + grp); if (cached) models.push(cached);
     let discovered = false, last = null;
@@ -705,8 +737,17 @@ export class DB extends DurableObject {
     }
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
-      if (!Array.isArray(p.rem) || !p.rem.length || !p.sub) continue;
       const local = new Date(now - (+p.tz || 0) * 60000), hm = local.getUTCHours() * 60 + local.getUTCMinutes(), dow = local.getUTCDay(), day = local.toISOString().slice(0, 10);
+      // rappel protéines du soir (20 h 30) si on est loin de son objectif
+      if (p.pg && p.pg.on && +p.pg.g > 0 && hm >= 20 * 60 + 30 && hm - (20 * 60 + 30) < 15) {
+        const k = `pgsent/${grp}/${r.mid}`;
+        if (this.kget(k) !== day) {
+          this.kset(k, day);
+          const got = (p.meals || []).filter(x => x && x.mid === r.mid && x.day === day).reduce((a, x) => a + (+x.p || 0), 0), g = Math.round(+p.pg.g);
+          if (got < g * .8) await this.pushGroup(grp, null, [r.mid], { text: `🥚 Protéines : ${Math.round(got)} g sur ${g} g aujourd'hui. Il t'en manque ${Math.round(g - got)} g (skyr, œufs, thon, shaker…)`, test: true }).catch(() => null);
+        }
+      }
+      if (!Array.isArray(p.rem) || !p.rem.length) continue;
       for (const x of p.rem.slice(0, 8)) {
         const [h, m] = String(x.h || "").split(":").map(Number); if (!(h >= 0)) continue;
         const t = h * 60 + (m || 0); if (!Array.isArray(x.days) || !x.days.includes(dow) || hm < t || hm - t >= 15) continue;
