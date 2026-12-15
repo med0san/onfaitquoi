@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:42-->
+<!--ofq-build:43-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -912,6 +912,25 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .pp-th { flex: none; width: 56px; height: 72px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: none; }
 .pp-th img { width: 100%; height: 100%; object-fit: cover; }
 .rem-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+
+/* encore plus */
+.coach-txt p { font-size: 14.5px; line-height: 1.5; margin-top: 8px; }
+.ss-tag { display: inline-block; font-size: 12.5px; color: var(--lime); margin-top: 4px; }
+.deload { border-color: rgba(125,211,252,.4); }
+.rv { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin-top: 12px; }
+.rv-p { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
+.rv-p .av { width: 56px !important; height: 56px !important; font-size: 22px !important; }
+.rv-p span { font-size: 12.5px; color: var(--muted); }
+.rv-vs { font-family: var(--display); font-weight: 900; font-size: 22px; color: var(--lime); }
+.sortie { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.sortie:last-child { border-bottom: 0; }
+.gal-strip { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; }
+.gal-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin-top: 6px; }
+.gal-th { position: relative; flex: none; width: 72px; height: 72px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: var(--surface-2); }
+.gal-grid .gal-th { width: 100%; height: auto; aspect-ratio: 1; }
+.gal-th img { width: 100%; height: 100%; object-fit: cover; }
+.gal-th i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; color: #fff; font-size: 20px; background: rgba(0,0,0,.25); }
+.pc-bi.secret > span { background: rgba(var(--acc-rgb), .15); }
 </style>
 </head>
 <body>
@@ -942,7 +961,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 42;
+const BUILD = 43;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1390,7 +1409,8 @@ function viewSeance() {
   }
   h += installBanner();
   h += notifBanner();
-  h += adaptCard() + duoCard() + seanceTools();
+  secretCheck();
+  h += aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -1440,7 +1460,7 @@ function viewSeance() {
       const rv = d.rir && d.rir[m.id] && d.rir[m.id][i], allDone = sets.slice(0, t.sets).every(x => x.done);
       const kgLab = e.k === "assist" ? "aide" : e.k === "bw" ? "lest" : "kg";
       h += `<div class="person"><div class="person-head"><span class="dot" style="background:${esc(m.color)}"></span><b>${esc(m.name)}</b><span class="target">${t.sets} × ${esc(t.reps)}</span><span class="small muted">repos ${fmtRest(t.rest)}</span></div>
-        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""} <button type="button" class="linkbtn" data-act="rest" data-id="${esc(exId)}" data-def="${t.rest}">⏱️ Repos ${fmtS(restFor(exId, t.rest))}</button></p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
+        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""} <button type="button" class="linkbtn" data-act="rest" data-id="${esc(exId)}" data-def="${t.rest}">⏱️ Repos ${fmtS(restFor(exId, t.rest))}</button> ${ssLink(i, s.items.length)}${deloadOn() ? `<br><span class="ss-tag">🧘 Décharge : ~${fmt(Math.round((sg.kg || 0) * .6 / 2.5) * 2.5)} kg, une série de moins</span>` : ""}</p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
       sets.slice(0, t.sets).forEach((st, si) => {
         const base = `data-m="${esc(m.id)}" data-i="${i}" data-s="${si}"`;
         h += `<div class="set${st.done ? " done" : ""}"><span class="n">${si + 1}</span>
@@ -2606,6 +2626,7 @@ function ingest(msgs, isLive) {
     if (d.k === "gym") { gymGot(d); continue; }
     if (d.k === "defi") { defiFetch(true); continue; }
     if (d.k === "car") { carGot(d); continue; }
+    if (d.k === "sortie") { sortiesFetch(true); continue; }
     if (d.k === "duo" || d.k === "dset") { const did = d._id || d.at + d.from + d.k + (d.s || ""); if (Date.now() - (d.at || 0) > 300000 || duoSeen.has(did)) continue; duoSeen.add(did); d.k === "duo" ? duoGot(d) : duoSetGot(d); continue; }
     if (d.k === "prof") { if (inRoster(d.from)) setTimeout(() => syncNow(), 800); continue; }
     if (state.sync.seen.includes(d._id)) continue;
@@ -4181,7 +4202,7 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno"]);
+const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego"]);
 
 /* =================================================================
    v17 : journal des mises à jour, réglages machine, chrono de séance,
@@ -4190,6 +4211,12 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 43, d: "15 déc.", t: "Encore plus", items: [
+    "🤖 Avis du coach IA à la fin de ta séance : ce qui était bien, où monter la charge, quoi surveiller.",
+    "🔗 Superséries : relie deux exercices, pas de repos entre les deux.",
+    "🧘 Semaine de décharge proposée quand tu stagnes, 🏟️ « Salle blindée » remplace les machines par des haltères, 🏠 séances maison sans matériel.",
+    "🏁 Saisons de 4 semaines avec un champion 👑, ⚔️ rival de la semaine, 🤫 10 succès secrets à découvrir.",
+    "📅 Sorties du groupe (match, resto…) avec qui vient et rappel la veille, 🖼️ galerie des photos et vidéos du tchat."] },
   { v: 42, d: "15 déc.", t: "Nouvelle appli, mieux rangée", items: [
     "🧭 5 onglets : Séance · Équipe · Tchat · Suivi (Jours, Labo, Repas, Poids) · Moi.",
     "👥 Équipe : qui est à la salle, dispo, covoiturage 🚗, défi, récap, niveaux ⭐, classement, fil, 🏅 records de la salle, 🎧 playlist du groupe.",
@@ -6071,6 +6098,8 @@ function roleBadges(m) {
   if (isLeader(m.id)) b.push({ ic: "👑", n: "Chef du groupe", d: "Il a créé le groupe et accepte les nouveaux." });
   const st = streakWeeks(m.id); if (st >= 2) b.push({ ic: "🔥", n: `${st} semaines d'affilée`, d: "Au moins une séance chaque semaine." });
   const d = defi && defi.defi; if (d && ((d.prog || {})[m.id] || 0) >= d.goal) b.push({ ic: "🏆", n: "Défi de la semaine réussi", d: d.t });
+  seasonChamps().filter(c => c.mid === m.id).forEach(c => b.push({ ic: "👑", n: `Champion de la saison ${c.n}`, d: "Le plus de séances en 4 semaines" }));
+  secretsOf(m.id).filter(x => x.got).forEach(x => b.push({ ic: x.ic, n: x.n, d: x.d + " (succès secret)", secret: 1 }));
   return b;
 }
 function badgesOf(m) {
@@ -6119,8 +6148,9 @@ function profOpen(mid) { if (!member(mid)) return; openSheet(profCard(mid)); }
 function badgesSheet(mid) {
   const m = member(mid), b = badgesOf(m), all = trophiesOf(mid);
   return `<p class="eyebrow">Badges de ${esc(m.name)}</p><h3 id="sheet-h" style="margin-top:6px">${b.length} badge${b.length > 1 ? "s" : ""}</h3>
-    <div class="pc-blist">${b.map(x => `<div class="pc-bi"><span>${x.ic}</span><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></div>`).join("")}</div>
+    <div class="pc-blist">${b.map(x => `<div class="pc-bi${x.secret ? " secret" : ""}"><span>${x.ic}</span><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></div>`).join("")}</div>
     ${all.some(x => !x.ok) ? `<p class="lbl" style="margin-top:14px">À débloquer</p><div class="pc-blist">${all.filter(x => !x.ok).map(x => `<div class="pc-bi off"><span>🔒</span><div><b>${esc(x.n)}</b><small>${esc(x.d)}</small></div></div>`).join("")}</div>` : ""}
+    ${(() => { const n = secretsOf(mid).filter(x => !x.got).length; return n ? `<p class="lbl" style="margin-top:14px">Succès secrets</p><div class="pc-blist"><div class="pc-bi off"><span>🤫</span><div><b>${n} succès secret${n > 1 ? "s" : ""} à découvrir</b><small>On ne dit pas lesquels…</small></div></div></div>` : ""; })()}
     <div class="acts"><button type="button" class="btn ghost" data-act="prof" data-id="${esc(mid)}">‹ Retour au profil</button></div>`;
 }
 function profEditSheet() {
@@ -6588,6 +6618,7 @@ function askText(title, ph, val) {
 /* ---------- actions ---------- */
 function hardRender() { const a = document.activeElement; if (a && a.blur && a.matches && a.matches("input, textarea, select")) a.blur(); animate = false; render(true); }
 function featAct(act, b) {
+  if (moreAct(act, b)) return true;
   const id = b.dataset.id, v = b.dataset.v;
   switch (act) {
     case "orm": openSheet(ormSheet(id)); return true;
@@ -6637,6 +6668,250 @@ function featAct(act, b) {
 try { registerCustom(state.customSess, state.me); } catch (e) {}
 
 /* =================================================================
+   ENCORE PLUS : coach IA, superséries, semaine de décharge, salle
+   blindée, saisons, succès secrets, rival de la semaine, sorties,
+   galerie du groupe, séances maison.
+   ================================================================= */
+
+/* ---------- 🤖 Coach IA de fin de séance ---------- */
+function todayLog() { return logsOn(todayKey()).find(l => l.entries && l.entries[state.me]); }
+function aiCoachCard() {
+  const l = todayLog(); if (!l || state.me === "all") return "";
+  const c = (state.coach || {})[l.id];
+  return `<div class="card coach"><div class="row between"><h3>🤖 Avis du coach</h3>${c ? `<button type="button" class="swap" data-act="aicoach">↻</button>` : ""}</div>
+    ${c ? `<div class="coach-txt">${c.split("\n").filter(Boolean).map(p => `<p>${esc(p)}</p>`).join("")}</div>` : `<p class="small muted" style="margin-top:4px">L'IA regarde ta séance du jour et te dit quoi changer la prochaine fois.</p><button type="button" class="btn primary sm" style="margin-top:10px" data-act="aicoach">Demander l'avis du coach</button>`}</div>`;
+}
+async function coachAsk() {
+  const l = todayLog(); if (!l) return;
+  if (!state.gkey) { toast("Ajoute la clé Gemini du groupe dans Moi › Réglages"); return; }
+  const me = member(state.me), lines = [];
+  for (const [id, sets] of Object.entries(l.entries[state.me] || {})) {
+    const e = EX[id]; if (!e || !Array.isArray(sets)) continue;
+    const now = sets.filter(s => s && (s.reps || s.kg)).map(s => e.k === "time" ? `${s.reps}s` : `${s.kg || 0}kg×${s.reps || 0}`).join(", ");
+    const prev = history(state.me, id, 2).find(h => h.date !== l.date);
+    lines.push(`- ${e.n} : ${now}${prev ? ` (la fois d'avant, ${prev.date} : ${prev.sets.map(s => e.k === "time" ? `${s.reps}s` : `${s.kg || 0}kg×${s.reps || 0}`).join(", ")})` : ""}`);
+  }
+  const goal = GOALS[me.goal] ? GOALS[me.goal].label : "";
+  const prompt = `Tu es un coach de musculation francophone, direct et bienveillant. Tu tutoies. Voici la séance « ${l.name || "séance"} » de ${me.name} (objectif : ${goal}, ${curWeight(me)} kg).\n${lines.join("\n")}\nRecords battus aujourd'hui : ${(((l.prs || {})[state.me]) || []).length}.\nRéponds en 4 phrases courtes maximum, sans titre ni liste à puces, sans markdown : 1) ce qui est bien, 2) l'exercice où monter la charge la prochaine fois et de combien, 3) un point à surveiller (technique, récupération ou volume).`;
+  const btn = document.querySelector('[data-act="aicoach"]'); if (btn) { btn.disabled = true; btn.textContent = "Le coach réfléchit…"; }
+  try {
+    const t = String(await gemini(prompt)).replace(/[*#_`]/g, "").trim().slice(0, 900);
+    state.coach = state.coach || {}; state.coach[l.id] = t; const ks = Object.keys(state.coach); if (ks.length > 20) delete state.coach[ks[0]];
+    save(true); hardRender();
+  } catch (e) { toast("Le coach ne répond pas : vérifie la clé Gemini"); if (btn) { btn.disabled = false; btn.textContent = "Demander l'avis du coach"; } }
+}
+
+/* ---------- 🔗 Superséries ---------- */
+function ssList() { const d = state.draft; return d ? ((state.ss || {})[d.sessionId] || []) : []; }
+function ssFirst(i) { return ssList().includes(i); }
+function ssSecond(i) { return ssList().includes(i - 1); }
+function ssLink(i, n) {
+  const d = state.draft; if (!d) return "";
+  if (ssSecond(i)) return `<span class="ss-tag">🔗 en supersérie avec l'exercice d'avant</span>`;
+  if (i >= n - 1) return "";
+  return `<button type="button" class="linkbtn" data-act="ssx" data-i="${i}">${ssFirst(i) ? "🔗 Supersérie ✓" : "🔗 Supersérie"}</button>`;
+}
+function ssSkipRest(i) {
+  if (!ssFirst(i)) return false;
+  const d = state.draft, nx = slotEx(d, i + 1);
+  toast(`🔗 Enchaîne : ${EX[nx] ? EX[nx].n : "exercice suivant"}`); vib([30, 40, 30]);
+  return true;
+}
+
+/* ---------- 🧘 Semaine de décharge ---------- */
+function deloadOn() { const d = state.deload, tk = todayKey(); return !!(d && tk >= d.from && tk <= d.to); }
+function deloadAdvice() {
+  if (state.me === "all" || deloadOn()) return null;
+  const wk = dKey(monday(new Date())); if (state.deloadSkip === wk) return null;
+  const mine = state.logs.filter(l => l.entries && l.entries[state.me]); if (mine.length < 12) return null;
+  const since = state.deload ? state.deload.to : mine[0].date, weeks = Math.floor((fromKey(todayKey()) - fromKey(since)) / (7 * 864e5));
+  if (weeks < 6) return null;
+  // stagnation : le max estimé des exercices principaux n'a pas progressé sur les 3 dernières semaines
+  const cut = dKey(addDays(new Date(), -21)), best = (ls, id) => { let b = 0; ls.forEach(l => (l.entries[state.me][id] || []).forEach(s => { const kg = num(s && s.kg), r = num(s && s.reps); if (kg > 0 && r > 0 && r <= 20) b = Math.max(b, kg * (1 + r / 30)); })); return b; };
+  const cnt = {}; mine.forEach(l => Object.keys(l.entries[state.me]).forEach(id => { if (EX[id] && EX[id].k !== "time" && EX[id].k !== "bw") cnt[id] = (cnt[id] || 0) + 1; }));
+  const top = Object.entries(cnt).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+  const stuck = top.filter(id => { const before = best(mine.filter(l => l.date < cut), id), after = best(mine.filter(l => l.date >= cut), id); return before && after && after <= before * 1.01; }).length;
+  return stuck >= 2 || weeks >= 8 ? { weeks, stuck } : null;
+}
+function deloadCard() {
+  if (deloadOn()) return `<div class="card deload"><h3>🧘 Semaine de décharge</h3><p class="small" style="margin-top:4px">Cette semaine : vise <b>~60 % de tes charges</b> et <b>une série de moins</b> par exercice. Tu récupères, et tu repars plus fort lundi.</p><button type="button" class="swap" style="margin-top:8px" data-act="deloadoff">Arrêter la décharge</button></div>`;
+  const a = deloadAdvice(); if (!a) return "";
+  return `<div class="card deload"><h3>🧘 Une semaine plus légère ?</h3><p class="small" style="margin-top:4px">${a.weeks} semaines sans pause${a.stuck >= 2 ? " et tes charges stagnent" : ""}. Une semaine de décharge (charges à ~60 %) aide les muscles et les articulations à récupérer : souvent, ça repart mieux après.</p>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="deloadon">Cette semaine</button><button type="button" class="btn ghost sm" data-act="deloadskip">Plus tard</button></div></div>`;
+}
+
+/* ---------- 🏟️ Salle blindée ---------- */
+function crowdSwap() {
+  const d = state.draft; if (!d || !SESSIONS[d.sessionId]) return;
+  const items = SESSIONS[d.sessionId].items, used = items.map((_, j) => slotEx(d, j)); let n = 0;
+  items.forEach((_, i) => {
+    const cur = slotEx(d, i), e = EX[cur]; if (!e || !["mach", "cable", "assist"].includes(e.k)) return;
+    const alt = (GROUPS[e.g] || []).find(x => x !== cur && !used.includes(x) && EX[x] && !EX[x].street && ["db", "bar", "ez", "bw", "time"].includes(EX[x].k));
+    if (!alt) return;
+    d.swaps[i] = alt; used[i] = alt; for (const mid of Object.keys(d.sets || {})) delete d.sets[mid][i]; n++;
+  });
+  save(); hardRender();
+  toast(n ? `🏟️ ${n} exercice${n > 1 ? "s" : ""} remplacé${n > 1 ? "s" : ""} par des haltères ou la barre` : "Rien à changer : pas de machine à remplacer");
+}
+
+/* ---------- 🏁 Saisons de 4 semaines ---------- */
+const SEASON0 = "2026-12-14";
+function seasonOf(k) { const n = Math.floor((fromKey(k) - fromKey(SEASON0)) / (28 * 864e5)); const from = dKey(addDays(fromKey(SEASON0), n * 28)); return { n: n + 1, from, to: dKey(addDays(fromKey(from), 27)) }; }
+function seasonRank(s) {
+  return teamMembers().map(m => { const ls = state.logs.filter(l => l.date >= s.from && l.date <= s.to && l.entries && l.entries[m.id]); return { m, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[m.id] || []).length), 0) }; })
+    .sort((a, b) => b.n - a.n || b.pr - a.pr);
+}
+function seasonChamps() {
+  const cur = seasonOf(todayKey()), out = [];
+  for (let n = 1; n < cur.n; n++) { const from = dKey(addDays(fromKey(SEASON0), (n - 1) * 28)), s = { n, from, to: dKey(addDays(fromKey(from), 27)) }, r = seasonRank(s); if (r[0] && r[0].n) out.push({ n, mid: r[0].m.id }); }
+  return out;
+}
+function seasonCard() {
+  const s = seasonOf(todayKey()), r = seasonRank(s), left = Math.round((fromKey(s.to) - fromKey(todayKey())) / 864e5) + 1, med = ["🥇", "🥈", "🥉"];
+  const champs = seasonChamps().slice(-3).reverse();
+  return `<div class="card"><div class="row between"><h3>🏁 Saison ${s.n}</h3><span class="tag main">J-${left}</span></div>
+    <p class="xs muted" style="margin-top:2px">${esc(shortDate(s.from))} → ${esc(shortDate(s.to))} · le plus de séances gagne (puis les records) · 👑 badge de champion</p>
+    <div class="recap-rows">${r.map((x, i) => `<div class="recap-r" data-act="prof" data-id="${esc(x.m.id)}" role="button"><span class="recap-rk">${med[i] && x.n ? med[i] : "·"}</span>${avatar(x.m)}<b>${esc(x.m.name)}</b><span>${x.n} séance${x.n > 1 ? "s" : ""}${x.pr ? ` · ${x.pr} 🔥` : ""}</span></div>`).join("")}</div>
+    ${champs.length ? `<p class="xs muted" style="margin-top:8px">Champions : ${champs.map(c => `S${c.n} ${esc((member(c.mid) || {}).name || "?")}`).join(" · ")}</p>` : ""}</div>`;
+}
+
+/* ---------- 🤫 Succès secrets ---------- */
+const SECRETS = [
+  { id: "dawn", ic: "🌄", n: "Avant l'aube", d: "Une séance finie avant 6 h 30", ok: (ls) => ls.some(l => l.ts && (new Date(l.ts).getHours() * 60 + new Date(l.ts).getMinutes()) < 390) },
+  { id: "night", ic: "🦉", n: "Oiseau de nuit", d: "Une séance finie après 22 h", ok: (ls) => ls.some(l => l.ts && new Date(l.ts).getHours() >= 22) },
+  { id: "seven", ic: "📆", n: "7 sur 7", d: "Une séance 7 jours d'affilée", ok: (ls) => { const ds = [...new Set(ls.map(l => l.date))].sort(); let run = 1; for (let i = 1; i < ds.length; i++) { run = (fromKey(ds[i]) - fromKey(ds[i - 1])) / 864e5 === 1 ? run + 1 : 1; if (run >= 7) return true; } return false; } },
+  { id: "hundred", ic: "💯", n: "Centurion", d: "100 séances", ok: (ls) => new Set(ls.map(l => l.date)).size >= 100 },
+  { id: "triple", ic: "🎯", n: "Triplé", d: "3 records dans la même séance", ok: (ls, mid) => ls.some(l => (((l.prs || {})[mid]) || []).length >= 3) },
+  { id: "xmas", ic: "🎄", n: "Pas de vacances", d: "Une séance un 25 décembre ou un 1er janvier", ok: (ls) => ls.some(l => /-12-25$|-01-01$/.test(l.date)) },
+  { id: "weekend", ic: "🏖️", n: "Week-end warrior", d: "Une séance le samedi ET le dimanche", ok: (ls) => { const ds = new Set(ls.map(l => l.date)); return [...ds].some(k => fromKey(k).getDay() === 6 && ds.has(dKey(addDays(fromKey(k), 1)))); } },
+  { id: "ton", ic: "⚡", n: "Tonnerre", d: "10 tonnes soulevées en une séance", ok: (ls, mid) => ls.some(l => tonnage([l], mid) >= 10000) },
+  { id: "cardio", ic: "🚴", n: "Cardio addict", d: "10 séances de cardio", ok: (ls, mid, m) => ((m && m.cardio) || []).length >= 10 },
+  { id: "comeback", ic: "🔙", n: "Le retour", d: "Revenir après 3 semaines sans séance", ok: (ls) => { const ds = [...new Set(ls.map(l => l.date))].sort(); for (let i = 1; i < ds.length; i++) if ((fromKey(ds[i]) - fromKey(ds[i - 1])) / 864e5 >= 21) return true; return false; } },
+];
+function secretsOf(mid) { const ls = state.logs.filter(l => l.entries && l.entries[mid]), m = member(mid); return SECRETS.map(s => ({ ...s, got: (() => { try { return !!s.ok(ls, mid, m); } catch (e) { return false; } })() })); }
+function secretCheck() {
+  if (!state.me || state.me === "all") return;
+  const got = secretsOf(state.me).filter(s => s.got).map(s => s.id), seen = state.secSeen;
+  if (!Array.isArray(seen)) { state.secSeen = got; save(true); return; }   // pas d'avalanche la première fois
+  const fresh = got.filter(id => !seen.includes(id));
+  if (!fresh.length) return;
+  state.secSeen = got; save(true);
+  const s = SECRETS.find(x => x.id === fresh[0]);
+  setTimeout(() => { vib([40, 60, 40]); openSheet(`<div style="text-align:center"><div style="font-size:64px">${s.ic}</div><p class="eyebrow" style="margin-top:6px">Succès secret débloqué</p><h3 id="sheet-h" style="margin-top:6px">${esc(s.n)}</h3><p class="small muted" style="margin-top:6px">${esc(s.d)}</p></div><div class="acts"><button type="button" class="btn primary" data-close>Trop bien 🔥</button></div>`); publish({ k: "evt", n: `🤫 ${member(state.me).name} a débloqué un succès secret : ${s.ic} ${s.n}` }); }, 600);
+}
+
+/* ---------- ⚔️ Rival de la semaine ---------- */
+function rivalOf(mid) {
+  const list = teamMembers().map(m => ({ id: m.id, xp: xpOf(m.id) })).sort((a, b) => b.xp - a.xp || a.id.localeCompare(b.id));
+  if (list.length < 2) return null;
+  const i = list.findIndex(x => x.id === mid); if (i < 0) return null;
+  const wk = Math.floor(fromKey(dKey(monday(new Date()))) / (7 * 864e5)), shift = wk % 2;   // les paires changent une semaine sur deux
+  const order = shift ? [list[0], ...list.slice(1).reverse()] : list;
+  const j = order.findIndex(x => x.id === mid), pair = j % 2 === 0 ? j + 1 : j - 1;
+  return order[pair] ? order[pair].id : order[j - 1] ? order[j - 1].id : null;
+}
+function rivalCard() {
+  if (!state.me || state.me === "all") return "";
+  const rid = rivalOf(state.me), r = rid && member(rid); if (!r) return "";
+  const wk = dKey(monday(new Date())), sc = mid => { const ls = state.logs.filter(l => l.date >= wk && l.entries && l.entries[mid]); return { n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[mid]) || []).length, 0) }; };
+  const a = sc(state.me), b = sc(rid), lead = a.n - b.n || a.pr - b.pr;
+  return `<div class="card rival"><h3>⚔️ Ton rival de la semaine</h3>
+    <div class="rv"><div class="rv-p">${avatar(member(state.me), true)}<b>Toi</b><span>${a.n} séance${a.n > 1 ? "s" : ""}${a.pr ? ` · ${a.pr} 🔥` : ""}</span></div><div class="rv-vs">VS</div><div class="rv-p" data-act="prof" data-id="${esc(rid)}" role="button">${avatar(r, true)}<b>${esc(r.name)}</b><span>${b.n} séance${b.n > 1 ? "s" : ""}${b.pr ? ` · ${b.pr} 🔥` : ""}</span></div></div>
+    <p class="small" style="margin-top:10px;text-align:center">${lead > 0 ? "Tu mènes 💪 garde le rythme" : lead < 0 ? `${esc(r.name)} mène : à toi de jouer 🔥` : "Égalité : la prochaine séance fait la différence"}</p></div>`;
+}
+
+/* ---------- 📅 Sorties du groupe ---------- */
+let sorties = null, sortiesAt = 0;
+async function sortiesFetch(force) {
+  if (!force && Date.now() - sortiesAt < 90000) return; sortiesAt = Date.now();
+  try { const r = await fetch(OFQ_API + "sortie/" + grpKey()); if (r.ok) { const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(sorties); sorties = j; if (ch && tab === "equipe") softRender(); } } catch (e) {}
+}
+async function sortiePost(body) {
+  try { const r = await fetch(OFQ_API + "sortie/" + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey }, body: JSON.stringify(body) });
+    if (r.status === 403) { toast("Seul celui qui l'a proposée (ou le chef) peut la supprimer"); return false; } if (!r.ok) throw new Error(); sorties = await r.json(); publish({ k: "sortie" }); return true; }
+  catch (e) { toast("Pas réussi : vérifie ta connexion"); return false; }
+}
+function sortieWhen(at) { const d = new Date(at), tk = todayKey(), k = dKey(d), h = d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" }); return `${k === tk ? "Aujourd'hui" : k === dKey(addDays(new Date(), 1)) ? "Demain" : d.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" })} à ${h}`; }
+function sortiesCard() {
+  sortiesFetch();
+  const list = ((sorties && sorties.items) || []).filter(x => x.at > Date.now() - 3 * 36e5).sort((a, b) => a.at - b.at);
+  return `<div class="card"><div class="row between"><h3>📅 Sorties</h3><button type="button" class="swap" data-act="sortienew">＋ Proposer</button></div>
+    ${list.length ? list.map(x => { const r = x.rsvp || {}, yes = Object.keys(r).filter(k => r[k] === "yes"), mine = r[state.me];
+      return `<div class="sortie"><div class="row between"><b>${esc(x.t)}</b>${x.by === state.me || isLeader() ? `<button type="button" class="swap" data-act="sortiedel" data-id="${esc(x.id)}" aria-label="Supprimer">✕</button>` : ""}</div>
+        <p class="xs muted">${esc(sortieWhen(x.at))}${x.place ? ` · 📍 ${esc(x.place)}` : ""} · par ${esc((member(x.by) || {}).name || "?")}</p>
+        <div class="row" style="gap:6px;margin-top:8px;flex-wrap:wrap">${[["yes", "✅ J'y vais"], ["maybe", "🤔 Peut-être"], ["no", "❌ Non"]].map(([v, l]) => `<button type="button" class="chip-btn${mine === v ? " on" : ""}" data-act="sortiersvp" data-id="${esc(x.id)}" data-v="${v}">${l}</button>`).join("")}</div>
+        ${yes.length ? `<p class="xs" style="margin-top:6px">✅ ${yes.map(k => esc(k === state.me ? "Toi" : (member(k) || {}).name || "?")).join(", ")}</p>` : ""}</div>`; }).join("")
+      : `<p class="small muted" style="margin-top:4px">Match, resto, footing… propose une sortie à l'équipe. Un rappel part la veille.</p>`}</div>`;
+}
+function sortieSheet() {
+  const d = new Date(Date.now() + 864e5); d.setHours(20, 0, 0, 0);
+  const loc = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  return `<p class="eyebrow">Sortie</p><h3 id="sheet-h" style="margin-top:6px">📅 Proposer une sortie</h3>
+    <div class="defi-ideas">${["⚽ Match au five", "🍔 Resto", "🏃 Footing", "🎮 Soirée jeux", "🏊 Piscine"].map(x => `<button type="button" class="chip-btn" data-act="sortieidea" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <input class="input" id="so-t" maxlength="60" placeholder="Ex. ⚽ Match au five" style="margin-top:10px">
+    <label class="lbl" for="so-at" style="margin-top:10px">Quand ?</label><input class="input" type="datetime-local" id="so-at" value="${loc}">
+    <label class="lbl" for="so-p" style="margin-top:10px">Où ? (facultatif)</label><input class="input" id="so-p" maxlength="60" placeholder="Ex. Urban Soccer Villepinte">
+    <div class="acts"><button type="button" class="btn primary" data-act="sortiego">Proposer</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+
+/* ---------- 🖼️ Galerie du groupe ---------- */
+function galleryItems() { return (state.chat || []).filter(m => m.ok && m.media && (m.media.kind === "image" || m.media.kind === "video") && !m.media.gif).sort((a, b) => b.ts - a.ts); }
+function galleryCard() {
+  const it = galleryItems(); if (!it.length) return "";
+  const th = m => mediaUrl(m.media.kind === "video" ? (m.media.poster || m.media.id) : m.media.id);
+  return `<div class="card"><div class="row between"><h3>🖼️ Galerie du groupe</h3><button type="button" class="swap" data-act="gallery">Tout voir (${it.length})</button></div>
+    <div class="gal-strip">${it.slice(0, 8).map(m => `<button type="button" class="gal-th" data-act="${m.media.kind === "video" ? "galvid" : "chatimg"}" data-src="${esc(mediaUrl(m.media.id))}"><img src="${esc(th(m))}" alt="" loading="lazy">${m.media.kind === "video" ? "<i>▶</i>" : ""}</button>`).join("")}</div></div>`;
+}
+function gallerySheet() {
+  const it = galleryItems(), by = {};
+  it.forEach(m => { const k = new Date(m.ts).toLocaleDateString("fr-FR", { month: "long", year: "numeric" }); (by[k] = by[k] || []).push(m); });
+  const th = m => mediaUrl(m.media.kind === "video" ? (m.media.poster || m.media.id) : m.media.id);
+  return `<p class="eyebrow">Tchat de l'équipe</p><h3 id="sheet-h" style="margin-top:6px">🖼️ Galerie (${it.length})</h3>
+    ${Object.entries(by).map(([k, l]) => `<p class="lbl" style="margin-top:14px;text-transform:capitalize">${esc(k)}</p><div class="gal-grid">${l.map(m => `<button type="button" class="gal-th" data-act="${m.media.kind === "video" ? "galvid" : "chatimg"}" data-src="${esc(mediaUrl(m.media.id))}" aria-label="${m.media.kind === "video" ? "Vidéo" : "Photo"} de ${esc((member(m.mid) || {}).name || "?")}"><img src="${esc(th(m))}" alt="" loading="lazy">${m.media.kind === "video" ? "<i>▶</i>" : ""}</button>`).join("")}</div>`).join("")}
+    <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+}
+
+/* ---------- 🏠 Séances maison (sans matériel) ---------- */
+const HOME = {
+  home_full: { name: "Maison · Full body", focus: "Sans matériel, 35 min", ex: ["pompes", "rowing_table", "squat_pdc", "bulg_pdc", "pont_fessier", "pike", "gainage"] },
+  home_up: { name: "Maison · Haut du corps", focus: "Pecs, dos, épaules, bras", ex: ["pompes", "rowing_serviette", "pike", "dips_banc", "pompes_diam", "hollow"] },
+  home_low: { name: "Maison · Bas du corps", focus: "Jambes et fessiers", ex: ["bulg_pdc", "squat_saute", "pont_1j", "sdt_1j", "fentes_pdc", "mollets_marche", "gainage_lat"] },
+  home_hiit: { name: "Maison · Cardio HIIT", focus: "20 min qui brûlent", ex: ["burpees", "squat_saute", "mountain", "pompes", "fentes_pdc", "hollow"] },
+};
+function registerHome() { Object.entries(HOME).forEach(([id, h]) => { const ex = h.ex.filter(x => EX[x]); if (!ex.length) return; SESSIONS[id] = { name: h.name, short: "🏠", focus: h.focus, items: ex.map((x, i) => [x, i < 2 ? "main" : "acc"]), home: 1 }; }); }
+try { registerHome(); } catch (e) {}
+function homeSheet() {
+  return `<p class="eyebrow">Salle fermée ?</p><h3 id="sheet-h" style="margin-top:6px">🏠 Séance à la maison</h3><p class="small muted" style="margin-top:4px">Sans matériel : juste une chaise et un peu de place.</p>
+    <div class="att-opts" style="margin-top:10px">${Object.entries(HOME).map(([id, h]) => `<button type="button" class="att-opt" data-act="homego" data-v="${id}"><span>🏠</span><b>${esc(h.name.replace("Maison · ", ""))}</b><small class="muted" style="margin-left:auto">${esc(h.focus)}</small></button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+
+/* ---------- actions ---------- */
+function moreAct(act, b) {
+  const id = b.dataset.id, v = b.dataset.v;
+  switch (act) {
+    case "aicoach": coachAsk(); return true;
+    case "ssx": { const d = state.draft; if (!d) return true; const i = +b.dataset.i; state.ss = state.ss || {}; const l = (state.ss[d.sessionId] || []).filter(x => x !== i && x !== i - 1 && x !== i + 1); if (!ssFirst(i)) l.push(i); state.ss[d.sessionId] = l; save(true); hardRender(); toast(ssFirst(i) ? "🔗 Supersérie : pas de repos entre les deux" : "Supersérie retirée"); return true; }
+    case "deloadon": { const mon = monday(new Date()); state.deload = { from: dKey(mon), to: dKey(addDays(mon, 6)) }; save(true); hardRender(); toast("🧘 Semaine de décharge activée"); return true; }
+    case "deloadoff": state.deload = { from: state.deload.from, to: dKey(addDays(new Date(), -1)) }; save(true); hardRender(); return true;
+    case "deloadskip": state.deloadSkip = dKey(monday(new Date())); save(true); hardRender(); return true;
+    case "crowd": crowdSwap(); return true;
+    case "gallery": openSheet(gallerySheet()); return true;
+    case "galvid": window.open(b.dataset.src, "_blank"); return true;
+    case "home": openSheet(homeSheet()); return true;
+    case "homego": (async () => { if (!SESSIONS[v]) return; if (!(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); hardRender(); window.scrollTo(0, 0); toast("🏠 Séance maison lancée"); })(); return true;
+    case "sortienew": openSheet(sortieSheet()); return true;
+    case "sortieidea": { const t = $("#so-t"); if (t) t.value = v; return true; }
+    case "sortiego": { const t = ($("#so-t").value || "").trim(), at = new Date($("#so-at").value).getTime(), place = ($("#so-p").value || "").trim();
+      if (t.length < 2) { toast("Écris ce que vous faites"); return true; } if (!(at > Date.now())) { toast("Choisis une date à venir"); return true; }
+      sortiePost({ add: { t, at, place } }).then(ok => { if (ok) { closeSheet(null); toast("📅 Sortie proposée à l'équipe"); hardRender(); } }); return true; }
+    case "sortiersvp": sortiePost({ rsvp: { id, v } }).then(ok => ok && hardRender()); return true;
+    case "sortiedel": sortiePost({ del: id }).then(ok => ok && hardRender()); return true;
+  }
+  return false;
+}
+
+/* =================================================================
    NAVIGATION EN 5 ONGLETS
    Séance · Équipe · Tchat · Suivi (Jours, Labo, Repas, Poids) · Moi
    ================================================================= */
@@ -6659,7 +6934,9 @@ function seanceTools() {
     <button type="button" data-act="chrono" data-t="0">⏱️ Chrono</button>
     <button type="button" data-act="plates">🏋️ Disques</button>
     ${duoOn() ? "" : `<button type="button" data-act="duo">🤝 Duo</button>`}
-    <button type="button" data-act="orm">📈 Max</button></div></div>`;
+    <button type="button" data-act="orm">📈 Max</button>
+    ${state.draft && state.draft.date === todayKey() && !doneToday() ? `<button type="button" data-act="crowd">🏟️ Salle blindée</button>` : ""}
+    <button type="button" data-act="home">🏠 Maison</button></div></div>`;
 }
 
 /* ---------- 👥 Équipe ---------- */
@@ -6670,12 +6947,12 @@ function viewEquipe() {
     <div class="tile"><div class="v" data-count="${prs}">0</div><div class="k">records</div></div>
     <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
   h += teamStrip();
-  h += gymCard() + carCard() + recapCard() + defiCard();
-  h += xpBoard();
+  h += gymCard() + carCard() + sortiesCard() + recapCard() + defiCard() + rivalCard();
+  h += seasonCard() + xpBoard();
   h += leaderboard();
   h += feedHTML(8);
   h += hallOfFame();
-  h += playlistCard();
+  h += galleryCard() + playlistCard();
   const others = teamMembers().filter(m => m.id !== state.me);
   if (others.length) h += `<details class="acc"><summary><b>Les membres en détail</b><span class="small muted">objectifs, poids, records</span></summary><div class="body">${others.map(m => memberAcc(m, 1)).join("")}</div></details>`;
   return h;
@@ -6893,6 +7170,26 @@ const FAQ = [
     a: ["<b>Moi</b> › <b>📸 Ma story de la semaine</b> : une image avec tes séances, records et ton niveau.", "Touche <b>Partager</b> (Insta, Snap…) ou <b>Enregistrer</b>."] },
   { q: "Le widget Android", k: "widget ecran accueil android raccourci", 
     a: ["Installe la nouvelle appli Android (version 20).", "Appui long sur l'écran d'accueil › <b>Widgets</b> › <b>On fait quoi ?</b> : il montre ta séance du jour et qui est à la salle."] },
+  { q: "L'avis du coach IA", k: "coach ia avis conseil gemini fin seance analyse", go: "seance",
+    a: ["Une fois ta séance finie, une carte <b>🤖 Avis du coach</b> apparaît en haut de Séance.", "Touche <b>Demander l'avis du coach</b> : il compare avec ta séance d'avant et te dit quoi changer.", "Il faut la clé Gemini du groupe (Moi › Réglages)."] },
+  { q: "Faire une supersérie", k: "superserie super serie enchainer deux exercices sans repos", go: "seance",
+    a: ["Sous un exercice, touche <b>🔗 Supersérie</b> : il est relié au suivant.", "Après une série du premier, pas de repos : l'appli te dit d'enchaîner. Le repos démarre après le second."] },
+  { q: "Semaine de décharge", k: "decharge deload leger repos stagne plateau fatigue", go: "seance",
+    a: ["Quand tu t'entraînes depuis 6 semaines sans pause et que tes charges stagnent, l'appli propose une semaine plus légère.", "Pendant cette semaine : ~60 % des charges et une série de moins (c'est écrit sous chaque exercice)."] },
+  { q: "La salle est blindée", k: "salle blindee monde machine prise occupee remplacer haltere", go: "seance",
+    a: ["Barre d'outils de Séance › <b>🏟️ Salle blindée</b> : les exercices aux machines sont remplacés par des versions aux haltères ou à la barre."] },
+  { q: "S'entraîner à la maison", k: "maison domicile sans materiel ferme vacances home", go: "seance",
+    a: ["Barre d'outils de Séance › <b>🏠 Maison</b> : Full body, Haut, Bas ou Cardio HIIT, sans matériel."] },
+  { q: "Les saisons", k: "saison classement mois champion 4 semaines", go: "equipe",
+    a: ["Tous les 4 semaines, une saison : celui qui fait le plus de séances (puis de records) est champion et gagne le badge 👑.", "Le classement est dans <b>Équipe</b>."] },
+  { q: "Mon rival de la semaine", k: "rival duel adversaire semaine contre", go: "equipe",
+    a: ["Chaque semaine, l'appli t'associe à quelqu'un de ton niveau (Équipe › ⚔️ Rival).", "Celui qui fait le plus de séances gagne. Les paires changent toutes les deux semaines."] },
+  { q: "Les succès secrets", k: "succes secret cache badge mystere decouvrir", go: "moi",
+    a: ["10 badges cachés se débloquent tout seuls quand tu fais quelque chose de spécial.", "On ne dit pas lesquels 🤫 Ils s'affichent sur ta carte de profil une fois débloqués."] },
+  { q: "Proposer une sortie", k: "sortie evenement agenda match resto soiree five foot", go: "equipe",
+    a: ["<b>Équipe</b> › <b>📅 Sorties</b> › <b>＋ Proposer</b> : quoi, quand, où.", "Chacun répond ✅ / 🤔 / ❌. Rappel la veille, et le bot l'annonce sur Discord."] },
+  { q: "La galerie du groupe", k: "galerie photos videos album souvenirs", go: "equipe",
+    a: ["<b>Équipe</b> › <b>🖼️ Galerie du groupe</b> : toutes les photos et vidéos du tchat, rangées par mois."] },
   { q: "Mon QR code Fitness Park", k: "qr code fitness park entree badge scanner carte acces porte", go: "seance",
     a: ["Onglet <b>Séance</b>, carte À la salle › <b>🎫 Mon QR</b>.", "Ça ouvre directement l'appli Fitness Park (sur iPhone : touche « Ouvrir » sur la page qui s'affiche), puis son bouton QR jaune en bas.", "Le QR Fitness Park change à chaque ouverture : on ne peut pas le garder dans notre appli, une copie serait refusée à l'entrée."] },
   { q: "Chrono pour le gainage", k: "chrono chronometre minuteur timer gainage planche secondes compte a rebours temps", go: "seance",
@@ -7251,8 +7548,8 @@ async function handleAct(b) {
       const kgIn = row.querySelector('[data-in="kg"]'), rIn = row.querySelector('[data-in="reps"]');
       if (kgIn && !kgIn.value && num(kgIn.placeholder) != null && num(kgIn.placeholder) > 0) { kgIn.value = kgIn.placeholder; st.kg = kgIn.value; }
       if (rIn && !rIn.value) { const top = topReps(rIn.placeholder); if (top) { rIn.value = top; st.reps = String(top); } }
-      vib(30); startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true);
       const exId = slotEx(state.draft, +b.dataset.i), e = EX[exId], g = history(b.dataset.m, exId, 1)[0], gs = g && g.sets[+b.dataset.s];
+      vib(30); if (!ssSkipRest(+b.dataset.i)) startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true);
       duoSet(b.dataset.m, exId, +b.dataset.s, st);
       if (gs && num(st.reps) != null && e.k !== "time") {
         const cur = { kg: num(st.kg) || 0, reps: num(st.reps) };
@@ -7421,6 +7718,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:42-->
+<!--ofq-end:43-->
 </body>
 </html>

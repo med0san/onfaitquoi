@@ -87,6 +87,7 @@ export class DB extends DurableObject {
       if (what === "sugg") return await this.suggApi(req, a, b);
       if (what === "defi") return await this.defiApi(req, a, b);
       if (what === "grp") return await this.grpApi(req, a, b);
+      if (what === "sortie") return await this.sortieApi(req, a, b);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -471,6 +472,36 @@ export class DB extends DurableObject {
     this.kset(kk, info);
     return json(info);
   }
+  // ---------- sorties du groupe ----------
+  async sortieApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    const kk = "sortie/" + grp, box = this.kjson(kk) || { items: [] };
+    box.items = box.items.filter(x => x.at > Date.now() - 2 * 864e5);
+    if (req.method === "GET") return json(box);
+    if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (body && body.add) {
+      const t = String(body.add.t || "").trim().slice(0, 60), at = +body.add.at, place = String(body.add.place || "").trim().slice(0, 60);
+      if (t.length < 2 || !(at > Date.now() - 36e5) || at > Date.now() + 120 * 864e5) return json({ error: "bad" }, 400);
+      if (box.items.length >= 30) return json({ error: "full" }, 409);
+      const it = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), t, at, place, by: mid, rsvp: { [mid]: "yes" } };
+      box.items.push(it);
+      const when = new Date(at).toLocaleString("fr-FR", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+      this.ctx.waitUntil(this.discordFeed(grp, `📅 ${this.nameOf(grp, mid)} propose : **${t}** ${when}${place ? ` · 📍 ${place}` : ""}. Répondez dans l'appli (Équipe › Sorties) !`).catch(() => null));
+      this.ctx.waitUntil(this.pushGroup(grp, mid, null, { text: `📅 ${this.nameOf(grp, mid)} propose : ${t} (${when})` }).catch(() => null));
+    } else if (body && body.rsvp) {
+      const it = box.items.find(x => x.id === body.rsvp.id); if (!it) return json({ error: "gone" }, 404);
+      if (!["yes", "no", "maybe"].includes(body.rsvp.v)) return json({ error: "bad" }, 400);
+      it.rsvp = it.rsvp || {}; it.rsvp[mid] = body.rsvp.v;
+    } else if (body && body.del) {
+      const it = box.items.find(x => x.id === body.del); if (!it) return json(box);
+      if (it.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
+      box.items = box.items.filter(x => x !== it);
+    } else return json({ error: "bad" }, 400);
+    this.kset(kk, box);
+    return json(box);
+  }
   // sondage « À quelle heure ? » : le bot annonce l'heure qui gagne
   async heureCheck(grp, pid) {
     const r = this.one("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND id = ?", grp, pid); if (!r) return;
@@ -495,6 +526,14 @@ export class DB extends DurableObject {
         await this.pushGroup(grp, null, [r.mid], { text: `🏆 Défi « ${d.t} » : il te reste ${left} ${d.unit} avant dimanche soir !`, test: true }).catch(() => null);
       }
       return;
+    }
+    const sb = this.kjson("sortie/" + grp);
+    if (sb && sb.items) for (const it of sb.items) {
+      const dt = it.at - now; if (dt <= 24 * 36e5 - 15 * 60000 || dt > 24 * 36e5 || this.kget("sortiesent/" + it.id)) continue;
+      this.kset("sortiesent/" + it.id, "1");
+      const yes = Object.keys(it.rsvp || {}).filter(k => it.rsvp[k] !== "no"), h = new Date(it.at).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
+      if (yes.length) await this.pushGroup(grp, null, yes, { text: `📅 Demain à ${h} : ${it.t}${it.place ? ` (${it.place})` : ""}`, test: true }).catch(() => null);
+      await this.discordFeed(grp, `📅 Rappel : demain à ${h}, **${it.t}**${it.place ? ` · 📍 ${it.place}` : ""}`).catch(() => null);
     }
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
