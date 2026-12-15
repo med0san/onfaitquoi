@@ -16,6 +16,25 @@ const PART = 3_000_000, SUB = 1_500_000, MAXPARTS = 70;   // jusqu'à ~200 Mo
 const TYPES = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|3gpp|x-m4v)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav))$/;
 const OLD_API = "https://onfaitquoi-app.netlify.app/api/";
 const GEM = "https://generativelanguage.googleapis.com/v1beta/";
+function mergeBackup(old, neu) {
+  if (!old || typeof old !== "object" || old.owner !== neu.owner) return neu;
+  const del = new Set([...(old.deleted || []), ...(neu.deleted || [])]);
+  const out = Object.assign({}, neu); out.deleted = [...del].slice(-500);
+  const byId = (a, b, key) => { const m = new Map(); for (const x of a || []) if (x && key(x)) m.set(key(x), x); for (const x of b || []) if (x && key(x)) m.set(key(x), x); return [...m.values()].filter(x => !(x.id && del.has(x.id))); };
+  out.logs = byId(old.logs, neu.logs, x => x.id);
+  out.runs = byId(old.runs, neu.runs, x => x.id);
+  const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+  out.meals = byId(old.meals, neu.meals, x => x.id).filter(x => !x.day || x.day >= since);
+  // poids : on garde toutes les pesées des deux téléphones
+  if (Array.isArray(neu.members) && neu.members[0] && Array.isArray(old.members) && old.members[0]) {
+    const a = old.members[0].weights, b = neu.members[0].weights;
+    if (Array.isArray(a) && Array.isArray(b)) {
+      const m = new Map(); for (const w of [...a, ...b]) if (w && (w.d || w.date)) m.set(w.d || w.date, w);
+      neu.members[0] = Object.assign({}, neu.members[0], { weights: [...m.values()].sort((x, y) => ((x.d || x.date) < (y.d || y.date) ? -1 : 1)) });
+    }
+  }
+  return out;
+}
 const SITE = "https://med0san.github.io/onfaitquoi/";
 
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store", ...extra } });
@@ -119,7 +138,12 @@ export class DB extends DurableObject {
         const old = req.headers.get("x-ofq-old") || "";
         if (!old || (await sha(old)) !== cur.kh) return json({ error: "locked" }, 403);
       }
-      this.sql.exec("INSERT OR REPLACE INTO backups (grp, mid, body, kh, at) VALUES (?, ?, ?, ?, ?)", grp, mid, body, kh, Date.now());
+      // deux téléphones sur le même profil : on fusionne au lieu d'écraser (rien ne se perd)
+      let out = body;
+      const prev = this.one("SELECT body FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+      if (prev) { try { out = JSON.stringify(mergeBackup(JSON.parse(prev.body), data)); } catch (e) { out = body; } }
+      if (new TextEncoder().encode(out).length > 1_900_000) out = body;
+      this.sql.exec("INSERT OR REPLACE INTO backups (grp, mid, body, kh, at) VALUES (?, ?, ?, ?, ?)", grp, mid, out, kh, Date.now());
       return json({ ok: true, at: Date.now() });
     }
     return json({ error: "method" }, 405);

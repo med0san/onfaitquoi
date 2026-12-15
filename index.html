@@ -931,6 +931,35 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .gal-th img { width: 100%; height: 100%; object-fit: cover; }
 .gal-th i { position: absolute; inset: 0; display: grid; place-items: center; font-style: normal; color: #fff; font-size: 20px; background: rgba(0,0,0,.25); }
 .pc-bi.secret > span { background: rgba(var(--acc-rgb), .15); }
+/* tutos animés */
+.faq-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+#demo { position: fixed; inset: 0; z-index: 90; pointer-events: none; display: none; }
+#demo.on { display: block; }
+#demo .dm-hand { position: fixed; left: 0; top: 0; width: 46px; height: 46px; opacity: 0; transition: transform .6s cubic-bezier(.3,.8,.3,1), opacity .3s; filter: drop-shadow(0 4px 8px rgba(0,0,0,.55)); }
+#demo .dm-hand.on { opacity: 1; }
+#demo .dm-hand svg { width: 100%; height: 100%; transition: transform .18s; transform-origin: 40% 15%; }
+#demo .dm-hand.press svg { transform: scale(.82) translateY(3px); }
+#demo .dm-ring { position: fixed; overflow: visible; opacity: 0; transition: opacity .2s; }
+#demo .dm-ring.on { opacity: 1; }
+#demo .dm-ring ellipse { fill: none; stroke: #ffd23f; stroke-width: 3.2; vector-effect: non-scaling-stroke; stroke-dasharray: 100; stroke-dashoffset: 100; stroke-linecap: round; filter: drop-shadow(0 0 6px rgba(255,210,63,.7)); }
+#demo .dm-ring.on ellipse { animation: dmDraw .7s ease-out forwards; }
+@keyframes dmDraw { to { stroke-dashoffset: 0; } }
+#demo .dm-tap { position: fixed; width: 18px; height: 18px; margin: -9px 0 0 -9px; border-radius: 50%; border: 3px solid #fff; opacity: 0; }
+#demo .dm-tap.on { animation: dmTap .55s ease-out; }
+@keyframes dmTap { from { opacity: .95; transform: scale(.6); } to { opacity: 0; transform: scale(3.4); } }
+#demo .dm-cap { position: fixed; left: 12px; right: 12px; bottom: calc(86px + env(safe-area-inset-bottom)); max-width: 480px; margin: 0 auto; background: rgba(18,20,16,.96); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; padding: 12px 14px; box-shadow: 0 12px 40px rgba(0,0,0,.6); pointer-events: auto; transform: translateY(20px); opacity: 0; transition: .3s; }
+#demo .dm-cap.on { transform: none; opacity: 1; }
+#demo .dm-cap.dm-up { bottom: auto; top: calc(12px + env(safe-area-inset-top)); }
+#demo .dm-top { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--lime, #c8ff00); font-weight: 700; letter-spacing: .02em; }
+#demo .dm-x { background: none; border: 0; color: rgba(255,255,255,.6); font: inherit; font-size: 12px; padding: 4px 0 4px 10px; }
+#demo .dm-txt { margin: 6px 0 8px; font-size: 15px; line-height: 1.4; color: #fff; }
+#demo .dm-txt b { color: #ffd23f; }
+#demo .dm-bar { height: 3px; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+#demo .dm-bar i { display: block; height: 100%; background: #ffd23f; transition: width .4s; }
+#demo .dm-btns { display: flex; justify-content: space-between; margin-top: 8px; }
+#demo .dm-btns button { background: rgba(255,255,255,.08); border: 0; color: #fff; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 600; }
+#demo .dm-btns [data-demo="next"] { background: #ffd23f; color: #111; }
+body.demo-on .sheet .sheet-box, body.demo-on .sheet > div { margin-bottom: 150px; }
 </style>
 </head>
 <body>
@@ -2611,8 +2640,8 @@ function mergeDeleted(ids) {
   const del = new Set(state.deleted); state.logs = state.logs.filter(l => !del.has(l.id));
 }
 function mergeMeals(meals) {
-  const ids = new Set(state.meals.map(x => x.id));
-  (meals || []).forEach(x => { if (x && x.id && !ids.has(x.id)) state.meals.push(x); });
+  const ids = new Set(state.meals.map(x => x.id)), del = new Set(state.deleted || []);
+  (meals || []).forEach(x => { if (x && x.id && !ids.has(x.id) && !del.has(x.id)) state.meals.push(x); });
 }
 function feedAdd(item) {
   if (state.feed.some(f => f.id === item.id)) return false;
@@ -3826,8 +3855,9 @@ function announceMe() { const m = member(state.me); if (m) publish({ k: "prof", 
 const DOW = [[1, "L"], [2, "M"], [3, "M"], [4, "J"], [5, "V"], [6, "S"], [0, "D"]];
 function wizardSheet(mode) {
   const g = curGroup(), add = mode === "add";
-  return `<div class="wz" id="wz" data-place="street" data-grp="${add ? "stay" : "new"}">
+  return `<div class="wz" id="wz" data-place="street" data-grp="${add ? "stay" : "vlp"}">
     <p class="eyebrow">${add ? "Ajouter quelqu'un" : "Nouveau profil"}</p><h3 id="sheet-h" style="font-size:24px;margin-top:4px">${add ? "Profil d'un pote" : "Crée ton profil"}</h3>
+    ${add ? "" : `<p class="small" style="margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(255,210,63,.12);border:1px solid rgba(255,210,63,.35)">⚠️ <b>Tu as déjà un profil</b> (nouveau téléphone) ? Ne crée pas de deuxième profil : reviens en arrière et touche ton prénom, puis ton code. Toute ta progression revient.</p>`}
     <div style="margin-top:14px"><label class="lbl" for="wz-name">Prénom</label><input class="input" id="wz-name" maxlength="20" autocomplete="given-name" placeholder="Ton prénom"></div>
     <p class="lbl" style="margin-top:16px">Tu t'entraînes où ?</p>
     <div class="wz-big"><button type="button" data-wz="place" data-v="salle"><span>🏋️</span><b>En salle</b><small>Machines, barres, haltères</small></button><button type="button" data-wz="place" data-v="street" class="on"><span>🌳</span><b>Sans salle</b><small>Street workout ou maison</small></button></div>
@@ -3850,8 +3880,8 @@ function wizardSheet(mode) {
     <p class="xs dim" style="margin-top:6px">Demandé à chaque connexion : personne d'autre ne pourra toucher à ton profil ni à tes séances.</p>
     <p class="lbl" style="margin-top:16px">Ton groupe</p>
     <div class="wz-grp">
-      <label><input type="radio" name="wz-g" value="vlp" data-wz="grp"><span><b>🏋️ ${esc(VLP.name)}</b><small>Le groupe de la salle · Med valide ta demande</small></span></label>
-      <label><input type="radio" name="wz-g" value="new" data-wz="grp" checked><span><b>Créer mon groupe</b><small>Tu en es le leader : tu acceptes les gens qui demandent à entrer</small></span></label>
+      <label><input type="radio" name="wz-g" value="vlp" data-wz="grp" checked><span><b>🏋️ ${esc(VLP.name)}</b><small>Le groupe de la salle · Med valide ta demande</small></span></label>
+      <label><input type="radio" name="wz-g" value="new" data-wz="grp"><span><b>Créer mon groupe</b><small>Tu en es le leader : tu acceptes les gens qui demandent à entrer</small></span></label>
       <div class="only-new"><input class="input" id="wz-gname" maxlength="30" placeholder="Nom du groupe (ex. Street Sevran)"></div>
       <label><input type="radio" name="wz-g" value="join" data-wz="grp"><span><b>Rejoindre un groupe avec son code</b><small>Le leader du groupe valide ta demande</small></span></label>
       <div class="only-join"><input class="input" id="wz-gcode" maxlength="12" placeholder="Code à 6 caractères" style="text-transform:uppercase"></div>
@@ -3871,7 +3901,7 @@ document.addEventListener("click", e => {
     wz.querySelectorAll('[data-wz="place"]').forEach(x => x.classList.toggle("on", x === b));
     const days = b.dataset.v === "street" ? [2, 4, 6] : [2, 3, 4, 5, 6, 0];
     wz.querySelectorAll('[data-wz="day"]').forEach(x => x.setAttribute("aria-pressed", days.includes(+x.dataset.v)));
-    const gv = b.dataset.v === "street" ? "new" : "vlp", gr = wz.querySelector(`[name="wz-g"][value="${gv}"]`); if (gr) { gr.checked = true; wz.dataset.grp = gv; }
+    const gv = "vlp", gr = wz.querySelector(`[name="wz-g"][value="${gv}"]`); if (gr) { gr.checked = true; wz.dataset.grp = gv; }
     wzDaysTxt();
   } else if (t === "goal") { e.stopPropagation(); wz.querySelectorAll('[data-wz="goal"]').forEach(x => x.setAttribute("aria-pressed", x === b)); }
   else if (t === "day") { e.stopPropagation(); b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); wzDaysTxt(); }
@@ -4273,7 +4303,7 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
-  { v: 45, d: "15 déc.", t: "Street pour tout le groupe", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe"] },
+  { v: 45, d: "15 déc.", t: "Tutos animés, street et synchro plus sûre", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe", "Tutos animés : dans ❓ Aide, touche ▶ Me montrer, un doigt te montre où appuyer dans l'appli", "Deux téléphones sur le même profil : les séances, repas et pesées se fusionnent au lieu de s'écraser", "Nouveau profil : le groupe de la salle est choisi par défaut, et un rappel évite de créer un 2e profil par erreur"] },
   { v: 44, d: "15 déc.", t: "IA pour tout le groupe + fiches corrigées", items: ["Le chef peut partager sa clé Gemini : toute l'équipe a l'IA (photo des plats, coach), sans voir la clé", "Fiches d'exercices corrigées : rowing à la serviette, tirage élastique, goblet squat, kickback, gainage… ont maintenant leurs vraies consignes", "Les remplaçants proposés respectent le matériel (plus de tractions proposées pour un exercice maison)"] },
   { v: 43, d: "15 déc.", t: "Encore plus", items: [
     "🤖 Avis du coach IA à la fin de ta séance : ce qui était bien, où monter la charge, quoi surveiller.",
@@ -5310,7 +5340,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7169,13 +7199,13 @@ function initUpdate() {
    ================================================================= */
 const FAQ = [
   { q: "Mettre une photo en fond d'écran", k: "fond ecran wallpaper photo image arriere plan perso personnaliser theme", go: "moi",
-    a: ["Va dans l'onglet <b>Profils</b>, descends jusqu'à <b>Thème</b>.", "Sous « Mon fond d'écran », touche <b>📷 Choisir une photo</b> et prends-en une dans ta galerie.", "Règle <b>Assombrir</b> (pour bien lire le texte) et <b>Flou</b> avec les curseurs.", "Pour l'enlever : <b>Retirer</b>. La photo reste sur ton téléphone, les autres ne la voient pas."] },
+    a: ["Va dans l'onglet <b>Moi</b>, descends jusqu'à <b>Thème</b>.", "Sous « Mon fond d'écran », touche <b>📷 Choisir une photo</b> et prends-en une dans ta galerie.", "Règle <b>Assombrir</b> (pour bien lire le texte) et <b>Flou</b> avec les curseurs.", "Pour l'enlever : <b>Retirer</b>. La photo reste sur ton téléphone, les autres ne la voient pas."] },
   { q: "Mettre une photo de profil", k: "photo profil avatar image tete visage pp", go: "moi",
-    a: ["Onglet <b>Profils</b>, ouvre ton profil (le premier).", "Touche <b>📷 Ajouter une photo</b> et choisis-en une.", "Fais glisser pour centrer ton visage, zoome avec le curseur (ou avec deux doigts), puis <b>Utiliser cette photo</b>.", "Elle s'affiche partout chez tout le groupe. <b>Retirer</b> remet ta lettre."] },
+    a: ["Onglet <b>Moi</b>, ouvre ton profil (le premier).", "Touche <b>📷 Ajouter une photo</b> et choisis-en une.", "Fais glisser pour centrer ton visage, zoome avec le curseur (ou avec deux doigts), puis <b>Utiliser cette photo</b>.", "Elle s'affiche partout chez tout le groupe. <b>Retirer</b> remet ta lettre."] },
   { q: "Ma carte de profil (bannière, bio, badges)", k: "profil carte banniere bio a propos badge badges trophee bulle statut pseudo discord", go: "moi",
-    a: ["Onglet <b>Profils</b> › <b>🪪 Voir ma carte de profil</b> › <b>✏️ Modifier le profil</b>.", "Choisis une <b>bannière</b> (couleur, image ou GIF), une <b>petite bulle</b>, un pseudo et ton <b>À propos de moi</b>.", "Les <b>badges</b> sont tes trophées débloqués (+ 👑 chef, 🔥 série, 🏆 défi réussi). Touche-les pour tous les voir.", "Touche la photo de n'importe qui pour voir sa carte."] },
+    a: ["Onglet <b>Moi</b> › <b>🪪 Voir ma carte de profil</b> › <b>✏️ Modifier le profil</b>.", "Choisis une <b>bannière</b> (couleur, image ou GIF), une <b>petite bulle</b>, un pseudo et ton <b>À propos de moi</b>.", "Les <b>badges</b> sont tes trophées débloqués (+ 👑 chef, 🔥 série, 🏆 défi réussi). Touche-les pour tous les voir.", "Touche la photo de n'importe qui pour voir sa carte."] },
   { q: "Changer la couleur de l'appli", k: "theme couleur fond noir nuit amoled prune violet bleu rose citron menthe", go: "moi",
-    a: ["Onglet <b>Profils</b> › <b>Thème</b>.", "Choisis une <b>Couleur</b> (8 au choix) et un <b>Fond</b> (Noir, Nuit, AMOLED, Prune).", "Ça change tout de suite, seulement sur ton téléphone."] },
+    a: ["Onglet <b>Moi</b> › <b>Thème</b>.", "Choisis une <b>Couleur</b> (8 au choix) et un <b>Fond</b> (Noir, Nuit, AMOLED, Prune).", "Ça change tout de suite, seulement sur ton téléphone."] },
   { q: "Je ne reçois pas les notifications", k: "notif notification sonne pas recois rien iphone android alerte push bug", go: "chat",
     a: ["Ouvre le <b>Tchat</b> et touche <b>🔔</b> en haut.", "Touche <b>« M'envoyer une notif test »</b> : tu dois la recevoir en quelques secondes.", "Rien ? Vérifie que tu n'es pas en <b>🌙 Ne pas déranger</b> (même écran).", "iPhone : l'appli doit être ouverte depuis l'icône de l'écran d'accueil (pas Safari), et autorisée dans Réglages › Notifications › On fait quoi ?.", "Android : autorise l'appli dans le réglage batterie quand le tchat te le propose."] },
   { q: "Installer l'appli sur iPhone", k: "installer iphone ios safari ecran accueil icone ajouter telecharger adresse",
@@ -7183,7 +7213,7 @@ const FAQ = [
   { q: "Installer l'appli sur Android", k: "installer android apk telecharger samsung appli",
     a: ["Ouvre <b>med0san.github.io/onfaitquoi/OnFaitQuoi.apk</b> dans Chrome.", "Accepte l'installation (autorise les sources inconnues si le téléphone le demande).", "Ensuite, elle se met à jour toute seule."] },
   { q: "Mettre l'appli à jour", k: "mise a jour maj update version nouvelle derniere", go: "moi",
-    a: ["L'appli vérifie toute seule toutes les quelques minutes.", "Pour forcer : ferme complètement l'appli puis rouvre-la. Si un bandeau apparaît, touche-le.", "Le numéro de version est affiché dans <b>Profils</b>."] },
+    a: ["L'appli vérifie toute seule toutes les quelques minutes.", "Pour forcer : ferme complètement l'appli puis rouvre-la. Si un bandeau apparaît, touche-le.", "Le numéro de version est affiché dans <b>Moi</b>."] },
   { q: "Voir qui a lu mon message (Vu par)", k: "vu lu lecture lire qui a vu accuse reception seen", go: "chat",
     a: ["Sous les messages, les petites pastilles montrent <b>jusqu'où chaque pote a lu</b>.", "Touche les pastilles, ou touche un message › <b>👁️ Vu par</b>, pour voir qui l'a vu et qui ne l'a pas encore vu.", "En privé, « Vu » s'affiche sous ton message quand ton pote l'a lu."] },
   { q: "Répondre à un message", k: "repondre reponse citer glisser swipe reply", go: "chat",
@@ -7213,13 +7243,13 @@ const FAQ = [
   { q: "Épingler un message", k: "epingler epingle pin important haut garder", go: "chat",
     a: ["Dans le tchat du groupe, touche le message › <b>📌 Épingler en haut du tchat</b>.", "Il reste en haut pour tout le monde. Touche-le pour y aller.", "Pour l'enlever : touche le message › <b>Désépingler</b>."] },
   { q: "Dire que je suis à la salle", k: "salle arrive present check in qui est la ici gym localisation", go: "seance",
-    a: ["Onglet <b>Séance</b>, carte <b>📍 À la salle</b> : touche <b>Je suis à la salle</b>.", "Tes potes voient que tu y es (et à quelle heure). Ça s'efface tout seul après 3 h, ou avec <b>Je pars</b>.", "En mode invisible, personne ne le voit."] },
-  { q: "Dire si je suis dispo ce soir", k: "dispo disponible ce soir statut peut etre pas ce soir vert rouge", go: "seance",
-    a: ["Onglet <b>Séance</b>, carte <b>📍 À la salle</b> › <b>Ce soir :</b> 🟢 Dispo, 🟡 Peut-être ou 🔴 Pas ce soir.", "Ça s'affiche à côté de ton prénom dans le tchat, sur ta carte de profil et dans <b>/salle</b> sur Discord. « Dispo » prévient aussi l'équipe.", "Ça s'efface tout seul le lendemain. Touche-le à nouveau pour le retirer."] },
+    a: ["Onglet <b>Séance</b> : touche <b>📍 J'y suis</b>. Ou onglet <b>Équipe</b>, carte « Qui est à la salle » › <b>Je suis à la salle</b>.", "Tes potes voient que tu y es (et à quelle heure). Ça s'efface tout seul après 3 h, ou avec <b>Je pars</b>.", "En mode invisible, personne ne le voit."] },
+  { q: "Dire si je suis dispo ce soir", k: "dispo disponible ce soir statut peut etre pas ce soir vert rouge", go: "equipe",
+    a: ["Onglet <b>Équipe</b>, carte « Qui est à la salle » › <b>Ce soir :</b> 🟢 Dispo, 🟡 Peut-être ou 🔴 Pas ce soir.", "Ça s'affiche à côté de ton prénom dans le tchat, sur ta carte de profil et dans <b>/salle</b> sur Discord. « Dispo » prévient aussi l'équipe.", "Ça s'efface tout seul le lendemain. Touche-le à nouveau pour le retirer."] },
   { q: "S'entraîner en duo", k: "duo deux ensemble partenaire binome pote seance commune direct", go: "seance",
-    a: ["Carte <b>📍 À la salle</b> › <b>🤝 Duo</b>, ou la carte de profil d'un pote › <b>S'entraîner ensemble</b>.", "Il accepte, puis vous voyez les séries de l'autre en direct (carte « En duo » en haut de Séance).", "<b>Arrêter</b> pour finir le duo. Il s'arrête tout seul après 4 h."] },
-  { q: "Le récap de la semaine", k: "recap resume bilan dimanche semaine classement gagnant", go: "jours",
-    a: ["Chaque dimanche à 20 h, le récap (classement, records, défi) est posté sur Discord et s'affiche en haut de <b>Jours</b> et <b>Séance</b> jusqu'à lundi soir."] },
+    a: ["Onglet <b>Séance</b> › <b>🤝 Duo</b>, ou la carte de profil d'un pote › <b>S'entraîner ensemble</b>.", "Il accepte, puis vous voyez les séries de l'autre en direct (carte « En duo » en haut de Séance).", "<b>Arrêter</b> pour finir le duo. Il s'arrête tout seul après 4 h."] },
+  { q: "Le récap de la semaine", k: "recap resume bilan dimanche semaine classement gagnant", go: "equipe",
+    a: ["Chaque dimanche à 20 h, le récap (classement, records, défi) est posté sur Discord et s'affiche dans l'onglet <b>Équipe</b> jusqu'à lundi soir."] },
   { q: "Où sont les onglets ? (nouvelle organisation)", k: "onglet menu jours labo repas profils ou est trouver range categories", 
     a: ["<b>Séance</b> : ta séance du jour et les outils (chrono, disques, max, duo).", "<b>Équipe</b> : qui est à la salle, défi, récap, niveaux, classement, records, playlist, membres.", "<b>Tchat</b> : les conversations.", "<b>Suivi</b> : petits onglets en haut : Jours (calendrier), Labo (stats, muscles), Repas, Poids.", "<b>Moi</b> : ta carte de profil, ton compte, thème, notifs, aide, rappels."] },
   { q: "Mon niveau et mes XP", k: "niveau xp level experience goat points", go: "moi",
@@ -7269,17 +7299,17 @@ const FAQ = [
   { q: "La galerie du groupe", k: "galerie photos videos album souvenirs", go: "equipe",
     a: ["<b>Équipe</b> › <b>🖼️ Galerie du groupe</b> : toutes les photos et vidéos du tchat, rangées par mois."] },
   { q: "Mon QR code Fitness Park", k: "qr code fitness park entree badge scanner carte acces porte", go: "seance",
-    a: ["Onglet <b>Séance</b>, carte À la salle › <b>🎫 Mon QR</b>.", "Ça ouvre directement l'appli Fitness Park (sur iPhone : touche « Ouvrir » sur la page qui s'affiche), puis son bouton QR jaune en bas.", "Le QR Fitness Park change à chaque ouverture : on ne peut pas le garder dans notre appli, une copie serait refusée à l'entrée."] },
+    a: ["Onglet <b>Séance</b> › <b>🎫 Mon QR</b>.", "Ça ouvre directement l'appli Fitness Park (sur iPhone : touche « Ouvrir » sur la page qui s'affiche), puis son bouton QR jaune en bas.", "Le QR Fitness Park change à chaque ouverture : on ne peut pas le garder dans notre appli, une copie serait refusée à l'entrée."] },
   { q: "Chrono pour le gainage", k: "chrono chronometre minuteur timer gainage planche secondes compte a rebours temps", go: "seance",
     a: ["Pour un exercice en secondes (gainage), touche <b>⏱️ Chrono</b> sur la série : décompte 3-2-1, puis ça bipe à l'objectif.", "Touche <b>Pause</b> quand tu lâches, puis <b>✓ Noter</b> : le temps s'inscrit dans la série.", "Chrono ou minuteur libre : carte <b>📍 À la salle</b> › <b>⏱️ Chrono</b>.", "Le repos entre les séries démarre tout seul quand tu coches une série."] },
   { q: "Quels disques mettre sur la barre", k: "disques poids barre calcul charger plaque kg cote", go: "seance",
-    a: ["Carte <b>📍 À la salle</b> › <b>🏋️ Disques</b>, ou le lien <b>🏋️ Disques</b> sous un exercice à la barre.", "Tape la charge totale : l'appli dit quoi mettre de chaque côté.", "Choisis la barre : olympique 20 kg, 15 kg, EZ 10 kg ou courte 7 kg."] },
-  { q: "Le défi de la semaine", k: "defi challenge semaine pompes tractions objectif competition", go: "seance",
-    a: ["Carte <b>🏆 Défi de la semaine</b> (Séance et Jours) : touche <b>Lancer un défi</b>, choisis-en un (ex. 300 pompes).", "Chacun ajoute ce qu'il fait avec <b>+10</b>, <b>+25</b>… ou <b>Autre</b> (un nombre négatif corrige une erreur).", "Classement en direct, tout repart à zéro lundi."] },
+    a: ["Onglet <b>Séance</b> › <b>🏋️ Disques</b>, ou le lien <b>🏋️ Disques</b> sous un exercice à la barre.", "Tape la charge totale : l'appli dit quoi mettre de chaque côté.", "Choisis la barre : olympique 20 kg, 15 kg, EZ 10 kg ou courte 7 kg."] },
+  { q: "Le défi de la semaine", k: "defi challenge semaine pompes tractions objectif competition", go: "equipe",
+    a: ["Onglet <b>Équipe</b>, carte <b>🏆 Défi de la semaine</b> : touche <b>Lancer un défi</b>, choisis-en un (ex. 300 pompes).", "Chacun ajoute ce qu'il fait avec <b>+10</b>, <b>+25</b>… ou <b>Autre</b> (un nombre négatif corrige une erreur).", "Classement en direct, tout repart à zéro lundi."] },
   { q: "Envoyer une longue vidéo", k: "video lourde longue taille limite mo", go: "chat",
     a: ["Les vidéos vont jusqu'à <b>200 Mo</b> : ＋ › Galerie ou Filmer.", "Plus lourd ? Filme en 1080p plutôt qu'en 4K, ou coupe la vidéo."] },
   { q: "Mon code à 4 chiffres", k: "code pin mot de passe oublie changer verrou cadenas 4 chiffres", go: "moi",
-    a: ["Le code protège ton profil : personne ne peut écrire à ta place.", "Pour le changer : <b>Profils</b> › Compte › <b>Changer mon code</b>.", "Oublié ? Demande à Med."] },
+    a: ["Le code protège ton profil : personne ne peut écrire à ta place.", "Pour le changer : <b>Moi</b> › Compte › <b>Changer mon code</b>.", "Oublié ? Demande à Med."] },
   { q: "Noter ma séance", k: "seance noter series poids reps exercice muscu entrainement", go: "seance",
     a: ["Onglet <b>Séance</b> : ta séance du jour est prête.", "Pour chaque exercice, entre le poids et les répétitions de chaque série.", "Le chrono démarre à ta première série. Tes records s'affichent tout seuls."] },
   { q: "Machine prise : changer d'exercice", k: "machine prise occupee remplacer changer exercice alternative", go: "seance",
@@ -7288,14 +7318,14 @@ const FAQ = [
     a: ["Dans <b>Séance</b>, sous l'exercice, ajoute une note de réglage (hauteur du siège, cran…).", "L'appli te la remontre à chaque séance."] },
   { q: "Noter un repas et les calories", k: "repas manger calories kcal proteines nourriture plat photo gemini ia", go: "repas",
     a: ["Onglet <b>Repas</b> : ajoute ce que tu as mangé.", "<b>Ajout rapide</b> : tape juste les kcal et les protéines.", "Tes plats habituels sont dans <b>Repas fréquents</b>, en un toucher.", "Avec une clé Gemini (Profils), prends ton plat en photo et l'IA calcule tout."] },
-  { q: "Me peser", k: "poids pesee peser balance kilos imc", go: "moi",
-    a: ["Si tu ne t'es pas pesé depuis 7 jours, une carte te le propose en haut de <b>Séance</b>.", "Sinon, va dans <b>Profils</b> pour ajouter ton poids."] },
-  { q: "Voir le classement et le bilan de la semaine", k: "classement bilan semaine score podium tonnage regularite records", go: "jours",
-    a: ["Onglet <b>Jours</b>, vue <b>Équipe</b> : classement de la semaine (régularité, puis records, puis tonnage).", "Le bilan compare ta semaine à la précédente. Remis à zéro chaque lundi."] },
+  { q: "Me peser", k: "poids pesee peser balance kilos imc", go: "poids",
+    a: ["Si tu ne t'es pas pesé depuis 7 jours, une carte te le propose en haut de <b>Séance</b>.", "Sinon, va dans <b>Suivi › Poids</b> pour ajouter ton poids."] },
+  { q: "Voir le classement et le bilan de la semaine", k: "classement bilan semaine score podium tonnage regularite records", go: "equipe",
+    a: ["Onglet <b>Équipe</b> : classement de la semaine (régularité, puis records, puis tonnage).", "Le bilan compare ta semaine à la précédente. Remis à zéro chaque lundi."] },
   { q: "La carte des muscles (Labo)", k: "labo muscles corps carte anatomie silhouette duel", go: "labo",
     a: ["Onglet <b>Labo</b> : touche un muscle de la silhouette pour voir les exercices qui le travaillent.", "« Duel à poids égal » compare tout le groupe."] },
   { q: "Voir les nouveautés de l'appli", k: "nouveautes journal changelog quoi de neuf mises a jour", go: "moi",
-    a: ["Le journal s'ouvre tout seul après chaque nouvelle version.", "Tu peux le revoir dans <b>Profils</b> › Compte."] },
+    a: ["Le journal s'ouvre tout seul après chaque nouvelle version.", "Tu peux le revoir dans <b>Moi</b> › Compte."] },
 ];
 const faqNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/<[^>]+>/g, " ").replace(/[^a-z0-9@: ]+/g, " ");
 function faqFind(q) {
@@ -7314,7 +7344,7 @@ function faqFind(q) {
 function faqItems(q) {
   const res = faqFind(q);
   if (!res.length) return `<p class="small muted" style="margin-top:10px">Rien trouvé pour « ${esc(q)} ». Essaie un autre mot, ou propose l'idée avec 💡 dans le tchat.</p>`;
-  return res.map((x, n) => `<details class="faq-it"${q && n === 0 ? " open" : ""}><summary>${esc(x.f.q)}</summary><ol>${x.f.a.map(l => `<li>${l}</li>`).join("")}</ol>${x.f.go ? `<button type="button" class="btn ghost faq-go" data-act="faqgo" data-v="${esc(x.f.go)}">Y aller →</button>` : ""}</details>`).join("");
+  return res.map((x, n) => `<details class="faq-it"${q && n === 0 ? " open" : ""}><summary>${esc(x.f.q)}</summary><ol>${x.f.a.map(l => `<li>${l}</li>`).join("")}</ol><div class="faq-btns"><button type="button" class="btn primary faq-go" data-act="faqdemo" data-i="${x.i}">▶ Me montrer</button>${x.f.go ? `<button type="button" class="btn ghost faq-go" data-act="faqgo" data-v="${esc(x.f.go)}">Y aller →</button>` : ""}</div></details>`).join("");
 }
 function faqSheet(q = "") {
   return `<p class="eyebrow">Aide</p><h3 id="sheet-h" style="margin-top:6px">❓ Comment on fait ?</h3>
@@ -7339,6 +7369,164 @@ document.addEventListener("input", e => {
   if (!e.target || e.target.id !== "faq-q") return;
   const l = document.getElementById("faq-list"); if (l) l.innerHTML = faqItems(e.target.value);
 });
+
+/* =================================================================
+   TUTOS ANIMÉS : « ▶ Me montrer » rejoue le tuto en vrai dans l'appli.
+   Un doigt virtuel va sur le bon onglet / bouton, l'entoure, « appuie »,
+   et une bulle explique l'étape. Rien n'est envoyé ni modifié :
+   on n'appuie que sur ce qui ouvre une page ou une fenêtre.
+   ================================================================= */
+const DEMO_TABS = { "seance": "seance", "séance": "seance", "equipe": "equipe", "équipe": "equipe", "tchat": "chat", "chat": "chat", "suivi": "suivi", "moi": "moi", "profils": "moi", "profil": "moi", "jours": "suivi", "labo": "suivi", "repas": "suivi", "poids": "suivi" };
+// boutons qu'on peut vraiment toucher pendant la démo (ils ouvrent juste quelque chose)
+const DEMO_SAFE = new Set(["prof", "profedit", "reminders", "csnew", "wuguide", "conv", "chatattach", "emopick", "notifset", "sugg", "faq", "chrono", "plates", "orm", "home", "streetopen", "duo", "rest", "gallery", "tuto", "pollopen", "gifopen", "heure", "sortienew", "inbox"]);
+// symboles des tutos → bouton exact
+const DEMO_SYM = { "＋": '[data-act="chatattach"]', "+": '[data-act="chatattach"]', "😀": '[data-act="emopick"]', "🔔": '[data-act="notifset"]', "💡": '[data-act="sugg"]', "🎤 micro": '.chat-send', "➤": '.chat-send', "🤖 Avis du coach": '[data-act="aicoach"]', "🏆 Défi de la semaine": '.defi-card, [data-act="defigo"], [data-act="defiopen"]', "🖼️ Galerie du groupe": '[data-act="gallery"]', "Thème": '[data-act="wpick"], #theme, .theme-card', "📍 À la salle": '[data-act="gymin"], [data-act="gymout"]', "📍 J'y suis": '[data-act="gymin"], [data-act="gymout"]' };
+const DEMO_SUBS = { "jours": "jours", "labo": "labo", "repas": "repas", "poids": "poids", "suivi poids": "poids" };
+// jamais entourer un bouton qui retire, supprime ou déconnecte
+const DEMO_NEVER = /kick|del|logout|reset|leave|quit|drop|clear|remove|grpcopy|gkeysave|gymout|addweight|carneed|ssx|crowd/;
+let demo = null;
+const demoNorm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^\p{L}\p{N}]+/gu, " ").trim().toLowerCase();
+const demoSleep = ms => new Promise(r => setTimeout(r, demo && demo.fast ? ms / 4 : ms));
+const demoVisible = el => { const r = el.getBoundingClientRect(); return r.width > 4 && r.height > 4 && getComputedStyle(el).visibility !== "hidden" && !el.closest("#demo"); };
+
+function demoUI() {
+  let d = document.getElementById("demo");
+  if (d) return d;
+  d = document.createElement("div"); d.id = "demo";
+  d.innerHTML = `<div class="dm-dim"></div><svg class="dm-ring" viewBox="0 0 100 100" preserveAspectRatio="none"><ellipse cx="50" cy="50" rx="47" ry="44" pathLength="100"/></svg>
+    <div class="dm-hand" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M19 6c2 0 3.5 1.6 3.5 3.6V22l1-.2V18c0-1.9 1.5-3.4 3.3-3.4s3.3 1.5 3.3 3.4v4.4l1-.1v-2.5c0-1.8 1.5-3.2 3.2-3.2s3.2 1.4 3.2 3.2v3.6l.8-.1c1.7 0 3.2 1.4 3.2 3.2V34c0 6-4.8 10-10.8 10h-4.3c-3.3 0-6.3-1.6-8.2-4.4L8.3 29.7c-1-1.6-.6-3.7.9-4.7 1.4-.9 3.3-.6 4.3.7l2 2.5V9.6C15.5 7.6 17 6 19 6z" fill="#fff" stroke="#111" stroke-width="2" stroke-linejoin="round"/></svg></div>
+    <div class="dm-tap"></div>
+    <div class="dm-cap" role="status" aria-live="polite"><div class="dm-top"><span class="dm-step"></span><button type="button" class="dm-x" data-demo="stop">Arrêter</button></div><p class="dm-txt"></p>
+      <div class="dm-bar"><i></i></div><div class="dm-btns"><button type="button" data-demo="replay">↺ Revoir</button><button type="button" data-demo="next">Suivant ›</button></div></div>`;
+  document.body.appendChild(d);
+  d.addEventListener("click", e => {
+    const b = e.target.closest("[data-demo]"); if (!b || !demo) return;
+    const a = b.dataset.demo;
+    if (a === "stop") demoStop(true);
+    else if (a === "next") { demo.skip = true; }
+    else if (a === "replay") { const f = demo.f; demoStop(false); setTimeout(() => demoRun(f), 200); }
+  });
+  return d;
+}
+function demoHandTo(x, y) { const h = document.querySelector("#demo .dm-hand"); if (h) { h.style.transform = `translate(${x - 14}px, ${y - 4}px)`; h.classList.add("on"); } }
+function demoRing(r) {
+  const g = document.querySelector("#demo .dm-ring"); if (!g) return;
+  if (!r) { g.classList.remove("on"); return; }
+  const pad = 10; Object.assign(g.style, { left: r.left - pad + "px", top: r.top - pad + "px", width: r.width + pad * 2 + "px", height: r.height + pad * 2 + "px" });
+  g.classList.remove("on"); void g.getBoundingClientRect(); g.classList.add("on");
+}
+function demoTap(x, y) {
+  const t = document.querySelector("#demo .dm-tap"), h = document.querySelector("#demo .dm-hand"); if (!t) return;
+  t.style.left = x + "px"; t.style.top = y + "px"; t.classList.remove("on"); void t.offsetWidth; t.classList.add("on");
+  if (h) { h.classList.add("press"); setTimeout(() => h.classList.remove("press"), 220); }
+}
+function demoCap(txt, i, n) {
+  const c = document.querySelector("#demo .dm-cap"); if (!c) return;
+  c.querySelector(".dm-step").textContent = `Tuto · étape ${i + 1}/${n}`;
+  c.querySelector(".dm-txt").innerHTML = txt;
+  c.querySelector(".dm-bar i").style.width = Math.round((i + 1) / n * 100) + "%";
+  c.querySelector('[data-demo="next"]').textContent = i + 1 < n ? "Suivant ›" : "Terminer ✓";
+  c.classList.add("on");
+}
+// trouve l'élément qui correspond au mot en gras du tuto (« 🏠 Maison », « Thème »…)
+function demoFind(label) {
+  const raw = String(label || "").trim();
+  if (DEMO_SYM[raw]) { const el = [...document.querySelectorAll(DEMO_SYM[raw])].find(demoVisible); if (el) return el; }
+  const want = demoNorm(label); if (!want || want.length < 2 || /^\d/.test(want) || /^[\/+]/.test(raw)) return null;
+  const tab = DEMO_TABS[want] || (raw.includes("›") ? DEMO_TABS[want.split(" ")[0]] : null);
+  if (tab) { const t = document.querySelector(`.tabs [data-tab="${tab}"]`); if (t) return t; }
+  const sheetOn = document.querySelector("#sheet.on");
+  const roots = sheetOn ? [sheetOn] : [document];
+  const sel = "button, summary, a, label, [data-act], h2, h3, .lbl, .seg button, .pill, input[placeholder]";
+  for (const root of roots) {
+    let best = null, bestScore = 0;
+    for (const el of root.querySelectorAll(sel)) {
+      if (!demoVisible(el) && !(el.closest("main, #app") && el.getClientRects().length)) continue;
+      if (el.dataset && el.dataset.act && DEMO_NEVER.test(el.dataset.act)) continue;
+      const t = demoNorm(el.tagName === "INPUT" ? el.placeholder : (el.getAttribute("aria-label") || "") + " " + el.textContent);
+      if (!t) continue;
+      let s = 0;
+      if (t === want) s = 100; else if (t.startsWith(want)) s = 80; else if (t.includes(want)) s = 60 - Math.min(40, (t.length - want.length) / 4);
+      else if (want.length > 6 && want.includes(t) && t.length > 5) s = 30;
+      if (s && /^(BUTTON|SUMMARY|A)$/.test(el.tagName)) s += 5;
+      if (s > bestScore) { bestScore = s; best = el; }
+    }
+    if (best) return best;
+  }
+  return null;
+}
+function demoSafe(el) {
+  if (!el) return false;
+  if (el.matches(".tabs [data-tab]") || el.tagName === "SUMMARY") return true;
+  if (el.matches(".seg button, [data-sub], [data-seg]")) return true;
+  const a = el.dataset && el.dataset.act; return !!(a && DEMO_SAFE.has(a));
+}
+// attend que l'élément ne bouge plus (fin du défilement)
+async function demoStable(el) {
+  let last = -1e9;
+  for (let k = 0; k < 25; k++) { await new Promise(r => setTimeout(r, 70)); const t = el.getBoundingClientRect().top; if (Math.abs(t - last) < 1) return; last = t; }
+}
+async function demoWait(ms) { const t0 = Date.now(); while (demo && !demo.skip && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 80)); }
+async function demoRun(f) {
+  if (!f) return;
+  demo = { f, skip: false, stop: false };
+  document.body.classList.add("demo-on");
+  closeSheet(null);
+  if (f.go) { go(f.go); }
+  if (f.go === "chat" && !/onglet|tchat/i.test(f.a[0].replace(/<[^>]+>/g, "").slice(0, 0))) {
+    await demoSleep(350);
+    const team = document.querySelector('[data-act="conv"][data-id="team"]');
+    if (team && f.k && !/notif|ne pas deranger|idee|sugg/.test(f.k)) { try { team.click(); } catch (e) {} }
+  }
+  const ui = demoUI(); ui.classList.add("on");
+  demoHandTo(innerWidth / 2, innerHeight * .62);
+  await demoSleep(500);
+  const steps = f.a;
+  for (let i = 0; i < steps.length; i++) {
+    if (!demo || demo.stop) return;
+    demo.skip = false;
+    demoCap(steps[i], i, steps.length);
+    const labels = [...steps[i].matchAll(/<b>(.*?)<\/b>/g)].map(m => m[1].replace(/<[^>]+>/g, ""));
+    for (let j = 0; j < labels.length; j++) {
+      if (!demo || demo.stop || demo.skip) break;
+      const el = demoFind(labels[j]);
+      if (!el) { demoRing(null); continue; }
+      const r0 = el.getBoundingClientRect();
+      if (!el.closest(".tabs") && (r0.top < 70 || r0.bottom > innerHeight - 230)) el.scrollIntoView({ block: "center", behavior: "smooth" });
+      await demoStable(el);
+      if (!demo || demo.stop) return;
+      let r = el.getBoundingClientRect(); const x = r.left + Math.min(r.width / 2, 60), y = r.top + r.height / 2;
+      { const c = document.querySelector("#demo .dm-cap"); if (c) c.classList.toggle("dm-up", y > innerHeight - 260 && !el.closest(".tabs")); }
+      demoHandTo(x, y); await demoSleep(650);
+      await demoStable(el); r = el.getBoundingClientRect();
+      demoRing(r); await demoSleep(900);
+      const last = j === labels.length - 1 && i === steps.length - 1;
+      if (demoSafe(el) && !last) {
+        demoTap(x, y); await demoSleep(250);
+        try { const sub = DEMO_SUBS[demoNorm(labels[j])]; if (sub) go(sub); else if (el.tagName === "SUMMARY") el.parentElement.open = true; else el.click(); } catch (e) {}
+        demoRing(null); demoHandTo(innerWidth - 60, innerHeight * .45); await demoSleep(700);
+      } else if (j < labels.length - 1) await demoSleep(400);
+    }
+    await demoWait(steps[i].length * 28 + 1800);
+  }
+  if (!demo) return;
+  demoCap("✅ <b>À toi de jouer !</b> Touche « ↺ Revoir » pour relancer le tuto.", steps.length - 1, steps.length);
+  const nx = document.querySelector('#demo [data-demo="next"]'); if (nx) nx.textContent = "Fermer";
+  demo.skip = false; demo.done = true;
+  await demoWait(60000);
+  if (demo && demo.f === f) demoStop(false);
+}
+function demoStop(reopen) {
+  const f = demo && demo.f; if (demo) demo.stop = true; demo = null;
+  document.body.classList.remove("demo-on");
+  const d = document.getElementById("demo"); if (d) { d.classList.remove("on"); d.querySelector(".dm-hand").classList.remove("on"); d.querySelector(".dm-cap").classList.remove("on"); demoRing(null); }
+  if (reopen && f) { /* rien : on reste là où le tuto nous a menés */ }
+}
+function demoAct(act, b) {
+  if (act !== "faqdemo") return false;
+  const f = FAQ[+b.dataset.i]; if (f) demoRun(f);
+  return true;
+}
 
 /* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
@@ -7687,7 +7875,7 @@ async function handleAct(b) {
     state.meals.push({ id: uid(), mid: m.id, day: todayKey(), ts: Date.now(), title: "Shake de masse", kcal: 995, p: 52, c: 109, f: 39, src: "shake", verdict: "+1 000 kcal. Bien joué." });
     save(true); schedulePush(); render(true); confetti(["#ffcf5c", "#ffe27a", "#ffffff"]); toast("+1 000 kcal, bien joué");
   }
-  else if (act === "delmeal") { state.meals = state.meals.filter(x => x.id !== b.dataset.id); save(true); schedulePush(); render(true); }
+  else if (act === "delmeal") { state.meals = state.meals.filter(x => x.id !== b.dataset.id); state.deleted = (state.deleted || []).concat(b.dataset.id).slice(-500); save(true); schedulePush(); render(true); }
   else if (act === "addweight") {
     const m = member(b.dataset.id), v = num($("#w-" + b.dataset.id).value);
     if (!v || v < 30 || v > 250) { toast("Entre ton poids en kg, par exemple 75,4"); return; }
