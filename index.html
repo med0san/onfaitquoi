@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:43-->
+<!--ofq-build:44-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -961,7 +961,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 43;
+const BUILD = 44;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1726,7 +1726,7 @@ function viewRepas() {
     <div id="calc-out">${md && md.out ? md.out : ""}</div>
     <div class="grid4" style="margin-top:12px">${[["kcal","kcal"],["p","prot."],["c","gluc."],["f","lip."]].map(([k, l]) => `<div><label class="lbl" for="mm-${k}">${l}</label><input class="input" id="mm-${k}" inputmode="decimal" data-in="mm" data-k="${k}" value="${md && md[k] != null ? Math.round(md[k]) : ""}"></div>`).join("")}</div>
     <button type="button" class="btn primary block" style="margin-top:14px" data-act="savemeal">Ajouter à ma journée</button>
-    <p class="xs dim" style="margin-top:10px">${aiSample ? "L'IA regarde ta photo et ta recette." : "L'IA lit le nom du plat et la recette : décris bien les quantités (la photo reste dans ton journal)."} <button type="button" class="linkbtn" data-act="copyclaude">Copier pour Claude</button></p></div>`;
+    <p class="xs dim" style="margin-top:10px">${aiSample || hasAI() ? "L'IA regarde ta photo et ta recette." : "L'IA lit le nom du plat et la recette : décris bien les quantités (la photo reste dans ton journal)."} <button type="button" class="linkbtn" data-act="copyclaude">Copier pour Claude</button></p></div>`;
   h += waterCard(m);
   h += coachCard(m);
 
@@ -2482,8 +2482,9 @@ document.addEventListener("click", e => {
 function stopVideo() { const box = document.getElementById("vid-box"); if (box && box.querySelector("iframe")) box.innerHTML = ""; cancelAnimationFrame(tutoRaf); }
 
 function tutoSheet(id) {
-  const e = EX[id], g = GUIDE[e.g] || { s: [], err: "" }, mu = exMus(id), side = !(ANIM[id] && ANIM[id].front);
-  const alts = (GROUPS[e.g] || []).filter(x => x !== id);
+  const e = EX[id], g = GUIDE[id] || GUIDE[e.g] || { s: [], err: "" }, mu = exMus(id), side = !(ANIM[id] && ANIM[id].front);
+  // remplaçants : sans matériel si l'exercice n'en demande pas, sinon on garde ceux qu'on peut faire
+  const alts = (GROUPS[e.g] || []).filter(x => x !== id && (e.req || !EX[x].req)).slice(0, 6);
   return `<p class="eyebrow">Tuto · ${esc(e.m)}</p><h3 id="sheet-h" style="font-size:22px;margin-top:4px">${esc(e.n)}</h3>
     <div id="vid-wrap">${vidBlock(id, 0)}</div>
     <p class="ex-tip" style="margin-top:12px"><b style="color:var(--lime)">Le point clé :</b> ${esc(e.tip)}</p>
@@ -2497,7 +2498,7 @@ function tutoSheet(id) {
         <button type="button" class="tp-b" data-tp="speed" aria-label="Vitesse">${TP.speed === 1 ? "1×" : TP.speed === .5 ? "½×" : "¼×"}</button></div>
       <div class="tp-tog"><button type="button" data-tp="trail" aria-pressed="${TP.trail}">Trajectoire</button>${side ? `<button type="button" data-tp="angles" aria-pressed="${TP.angles}">Angles</button>` : ""}<button type="button" data-tp="sound" aria-pressed="${TP.sound}">Bip tempo</button></div>
       <p class="xs dim" style="margin-top:6px">Tempo conseillé : 1 s pour l'effort, 2 s pour revenir. En vert : les muscles qui travaillent.</p></div></details>
-    ${alts.length ? `<p class="lbl" style="margin-top:14px">Si la machine est prise</p><div class="tuto-alts">${alts.map(x => `<button type="button" class="tuto-alt" data-act="tuto" data-id="${x}">${exThumb(x)}<span>${esc(EX[x].n)}</span></button>`).join("")}</div>` : ""}
+    ${alts.length ? `<p class="lbl" style="margin-top:14px">${e.street || e.k === "bw" || e.k === "time" ? "À la place, tu peux faire" : "Si la machine est prise"}</p><div class="tuto-alts">${alts.map(x => `<button type="button" class="tuto-alt" data-act="tuto" data-id="${x}">${exThumb(x)}<span>${esc(EX[x].n)}</span></button>`).join("")}</div>` : ""}
     <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
 }
 function openTuto(id) {
@@ -2893,7 +2894,7 @@ function timerNotifCancel() { if (NATIVE) try { NATIVE.cancel(1); } catch (e) {}
 const AI_URL = "https://text.pollinations.ai/openai";
 async function askAI(prompt, image) {
   const sys = "Tu es un coach nutrition du sport, francophone, précis et concret. Tu tutoies. Tu réponds UNIQUEMENT avec un objet JSON valide, sans texte autour.";
-  if (state.gkey && typeof gemini === "function") {
+  if (hasAI() && typeof gemini === "function") {
     try { return { text: await gemini(sys + "\n\n" + prompt, image), photo: !!image }; }
     catch (e) { if (e && (e.status === 400 || e.status === 403)) toast("Clé Gemini refusée : vérifie-la dans Profils"); }
   }
@@ -3938,8 +3939,40 @@ async function geminiModels(key) {
   const score = n => (n === "gemini-flash-latest" ? 1000 : 0) + ver(n) * 10 - (/lite/.test(n) ? 5 : 0) - (/preview|exp/.test(n) ? 2 : 0);
   return names.filter(good).sort((a, b) => score(b) - score(a)).slice(0, 5);
 }
+/* Clé Gemini du groupe : le chef la partage, elle reste sur le serveur (jamais envoyée aux téléphones).
+   Ceux qui n'ont pas leur propre clé passent par le serveur. */
+let grpAI = { on: false, by: null, at: 0 };
+async function grpAIFetch(force) {
+  if (!force && Date.now() - grpAI.at < 300000) return; grpAI.at = Date.now();
+  try { const r = await fetch(OFQ_API + "ai/status/" + grpKey()); if (r.ok) { const j = await r.json(); const ch = !!j.on !== grpAI.on; grpAI.on = !!j.on; grpAI.by = j.by || null; if (ch && typeof softRender === "function") softRender(); } } catch (e) {}
+}
+const hasAI = () => !!(state.gkey || grpAI.on);
+async function geminiGroup(prompt, image) {
+  const body = { prompt };
+  if (image) body.image = { mime: image.type || "image/jpeg", data: await blobB64(image) };
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 60000);
+  try {
+    const r = await fetch(OFQ_API + "ai/run/" + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", signal: ctl.signal, headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 404) { grpAI.on = false; throw new Error("no key"); }
+    if (!r.ok || !j.text) { const er = new Error(j.error || "Gemini " + r.status); er.status = j.status || r.status; throw er; }
+    return j.text;
+  } finally { clearTimeout(to); }
+}
+async function grpAIShare(del) {
+  try {
+    const r = await fetch(OFQ_API + "ai/key/" + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify(del ? { del: 1 } : { key: state.gkey }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) { toast(j.error === "leader only" ? "Seul le chef du groupe peut partager sa clé" : j.error === "invalid" ? "Google refuse cette clé" : "Échec, réessaie"); return; }
+    grpAI.on = !!j.on; grpAI.by = j.by || null;
+    if (!del) toast("✓ Toute l'équipe utilise ta clé");
+    else toast("Clé retirée pour le groupe");
+    hardRender();
+  } catch (e) { toast("Pas de connexion"); }
+}
 async function gemini(prompt, image, key) {
-  key = key || state.gkey; if (!key) throw new Error("no key");
+  key = key || state.gkey;
+  if (!key) { if (grpAI.on) return geminiGroup(prompt, image); throw new Error("no key"); }
   const parts = [{ text: prompt }];
   if (image) parts.push({ inline_data: { mime_type: image.type || "image/jpeg", data: await blobB64(image) } });
   let models = state.gmodel ? [state.gmodel] : [], discovered = false, last = null;
@@ -3970,8 +4003,13 @@ async function gemini(prompt, image, key) {
   throw last || new Error("Gemini indisponible");
 }
 function geminiCard() {
-  const on = !!state.gkey;
-  return `<h2>IA photo (Gemini)</h2><div class="card">
+  const on = !!state.gkey; grpAIFetch();
+  const lead = typeof isLeader === "function" && isLeader();
+  const byM = grpAI.by && typeof member === "function" ? member(grpAI.by) : null, byName = byM ? byM.name : "le chef";
+  const grpBox = grpAI.on
+    ? `<div class="row between" style="margin-top:10px;padding:10px;border-radius:12px;background:rgba(200,255,0,.08)"><span class="small">👥 <b>Clé du groupe active</b><br><span class="xs dim">partagée par ${esc(byName)} · tout le monde a l'IA, même sans clé</span></span>${lead ? `<button type="button" class="btn ghost sm" data-act="gkeyungrp">Arrêter</button>` : ""}</div>`
+    : lead && on ? `<button type="button" class="btn primary sm" style="margin-top:10px;width:100%" data-act="gkeygrp">👥 Partager ma clé avec tout le groupe</button><p class="xs dim" style="margin-top:6px">La clé reste cachée sur le serveur : les autres peuvent utiliser l'IA mais ne la voient jamais.</p>` : "";
+  return `<h2>IA photo (Gemini)</h2><div class="card">${grpBox}
     <p class="small muted">Avec une clé Gemini gratuite, tu prends ton plat en photo et l'IA donne directement les calories et les macros. La clé reste sur ce téléphone.</p>
     ${on ? `<div class="row between" style="margin-top:12px"><span class="small"><b style="color:var(--lime)">✓ Clé enregistrée</b> · ${esc(state.gkey.slice(0, 6))}…${state.gmodel ? `<br><span class="xs dim">modèle : ${esc(state.gmodel)}</span>` : ""}</span><button type="button" class="btn ghost sm" data-act="gkeydel">Retirer</button></div>
       <button type="button" class="btn ghost sm" style="margin-top:10px" data-act="gkeytest">Tester la clé</button>`
@@ -3979,7 +4017,31 @@ function geminiCard() {
       <div class="row" style="margin-top:10px"><input class="input" id="gkey" placeholder="AQ.… ou AIza…" autocomplete="off" autocapitalize="off" spellcheck="false" style="flex:1"><button type="button" class="btn primary sm" data-act="gkeysave">Enregistrer</button></div>`}
     <p class="xs dim" style="margin-top:8px">Sans clé, l'IA marche quand même mais lit seulement le texte (nom du plat + recette).</p></div>`;
 }
-const canSeePhoto = () => !!(aiSample || state.gkey);
+const canSeePhoto = () => !!(aiSample || hasAI());
+
+/* Consignes propres à certains exercices (quand celles du groupe ne collent pas) */
+Object.assign(GUIDE, {
+  rowing_serviette: { s: ["Passe une serviette autour d'une poignée de porte bien fermée, une extrémité dans chaque main.", "Pieds proches de la porte, penche-toi en arrière bras tendus, corps gainé.", "Tire la poitrine vers la porte en serrant les omoplates, puis redescends lentement."], err: "Tirer avec les bras seulement ou casser le gainage au niveau des hanches." },
+  tirage_elas: { s: ["Accroche l'élastique en hauteur (porte, barre), à genoux ou debout.", "Bras tendus vers le haut, épaules basses.", "Tire les coudes vers les côtes, puis remonte lentement."], err: "Hausser les épaules ou tirer avec le dos cambré." },
+  tractions_neg: { s: ["Monte menton au-dessus de la barre en sautant ou avec une chaise.", "Descends le plus lentement possible (3 à 5 s) jusqu'aux bras tendus.", "Repose les pieds et recommence."], err: "Se laisser tomber au lieu de freiner la descente." },
+  rowing_halt_m: { s: ["Une main et un genou sur une chaise ou un banc, dos plat.", "Haltère bras tendu sous l'épaule.", "Tire le coude vers la hanche, puis redescends en contrôlant."], err: "Tourner le buste pour tricher ou arrondir le dos." },
+  sdt_1j: { s: ["Debout sur une jambe, genou légèrement fléchi.", "Penche le buste en avant, l'autre jambe part en arrière, dos plat.", "Remonte en poussant le bassin vers l'avant."], err: "Arrondir le dos ou ouvrir la hanche sur le côté." },
+  goblet: { s: ["Tiens l'haltère contre la poitrine, pieds largeur d'épaules.", "Descends en poussant les fesses en arrière, coudes entre les genoux.", "Remonte en poussant dans les talons, buste droit."], err: "Laisser le dos s'arrondir ou les genoux rentrer." },
+  hyperext: { s: ["Hanches calées sur le coussin, pieds bloqués.", "Descends le buste en gardant le dos plat.", "Remonte en serrant les fessiers jusqu'à l'alignement, pas plus haut."], err: "Monter trop haut en cambrant le bas du dos." },
+  kickback: { s: ["Cheville attachée à la poulie basse, mains sur le support.", "Jambe légèrement fléchie, buste un peu penché en avant.", "Pousse la jambe vers l'arrière en serrant le fessier, puis reviens lentement."], err: "Cambrer le bas du dos pour aller plus haut." },
+  hip_machine: { s: ["Dos calé contre le dossier, la ceinture sur les hanches.", "Pieds à plat, largeur de bassin.", "Pousse le bassin vers le haut en serrant les fessiers, pause, redescends."], err: "Pousser avec le bas du dos au lieu des fessiers." },
+  elev_lat_mach: { s: ["Assis, coudes contre les coussins.", "Monte les coudes sur les côtés jusqu'à hauteur d'épaules.", "Redescends lentement."], err: "Hausser les épaules ou donner des à-coups." },
+  tirage_serre: { s: ["Poignée triangle, buste légèrement penché en arrière.", "Tire la poignée vers le haut de la poitrine, coudes près du corps.", "Remonte bras tendus en contrôlant."], err: "Tirer avec les bras en arrondissant le dos." },
+  face_pull: { s: ["Corde à hauteur des yeux, bras tendus devant toi.", "Tire la corde vers ton front en écartant les mains.", "Coudes hauts, pause, puis reviens lentement."], err: "Tirer trop lourd en se penchant en arrière." },
+  releves_jambes: { s: ["Avant-bras sur les appuis, dos collé au dossier.", "Monte les genoux vers la poitrine en enroulant le bassin.", "Redescends lentement sans te balancer."], err: "Se balancer ou monter juste les jambes sans enrouler." },
+  ab_wheel: { s: ["À genoux, mains sur la roue sous les épaules.", "Roule vers l'avant en gardant le dos légèrement rond.", "Reviens en contractant les abdos."], err: "Laisser le bas du dos se creuser en fin de mouvement." },
+  gainage: { s: ["Avant-bras au sol, coudes sous les épaules.", "Corps aligné de la tête aux talons, fessiers serrés.", "Respire calmement et tiens la position."], err: "Fesses trop hautes ou bassin qui s'affaisse." },
+  gainage_lat: { s: ["Sur le côté, coude sous l'épaule.", "Monte le bassin : corps aligné.", "Tiens, puis change de côté."], err: "Laisser tomber la hanche." },
+  hollow: { s: ["Allongé sur le dos, bas du dos plaqué au sol.", "Décolle les épaules et les jambes tendues.", "Tiens la position en respirant."], err: "Bas du dos qui se décolle du sol." },
+  releves_barre: { s: ["Suspendu à la barre, bras tendus.", "Monte les genoux vers la poitrine en enroulant le bassin.", "Redescends lentement sans balancer."], err: "Se balancer pour remonter." },
+  releves_sol: { s: ["Allongé, mains sous les fesses, bas du dos au sol.", "Monte les jambes tendues à la verticale.", "Redescends lentement sans toucher le sol."], err: "Bas du dos qui se creuse." },
+});
+setTimeout(() => { try { if (typeof grpKey === "function" && grpKey()) grpAIFetch(true); } catch (e) {} }, 1500);
 
 /* =================================================================
    ÉQUIPE : codes à 4 chiffres, leader du groupe, demandes d'entrée,
@@ -4211,6 +4273,7 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 44, d: "15 déc.", t: "IA pour tout le groupe + fiches corrigées", items: ["Le chef peut partager sa clé Gemini : toute l'équipe a l'IA (photo des plats, coach), sans voir la clé", "Fiches d'exercices corrigées : rowing à la serviette, tirage élastique, goblet squat, kickback, gainage… ont maintenant leurs vraies consignes", "Les remplaçants proposés respectent le matériel (plus de tractions proposées pour un exercice maison)"] },
   { v: 43, d: "15 déc.", t: "Encore plus", items: [
     "🤖 Avis du coach IA à la fin de ta séance : ce qui était bien, où monter la charge, quoi surveiller.",
     "🔗 Superséries : relie deux exercices, pas de repos entre les deux.",
@@ -6683,7 +6746,7 @@ function aiCoachCard() {
 }
 async function coachAsk() {
   const l = todayLog(); if (!l) return;
-  if (!state.gkey) { toast("Ajoute la clé Gemini du groupe dans Moi › Réglages"); return; }
+  if (!hasAI()) { toast("Ajoute une clé Gemini dans Moi › Réglages (ou demande au chef de la partager)"); return; }
   const me = member(state.me), lines = [];
   for (const [id, sets] of Object.entries(l.entries[state.me] || {})) {
     const e = EX[id]; if (!e || !Array.isArray(sets)) continue;
@@ -7480,6 +7543,8 @@ async function handleAct(b) {
   }
   else if (act === "gkeysave") { const k = (($("#gkey") || {}).value || "").trim(); if (!/^[A-Za-z0-9_.\-]{20,}$/.test(k)) { toast("Clé invalide : copie-la en entier (elle commence par AQ. ou AIza)"); return; } state.gkey = k; state.gmodel = null; save(true); render(true); toast("Clé enregistrée : on la teste…"); try { await gemini('Réponds {"ok":true}'); toast("✓ Gemini marche : prends ton plat en photo"); } catch (e) { toast("La clé ne marche pas : " + String(e.message || e).slice(0, 80)); } }
   else if (act === "gkeytest") { b.disabled = true; b.innerHTML = '<span class="spin"></span>Test…'; try { await gemini('Réponds {"ok":true}'); toast("✓ Gemini marche"); } catch (e) { toast("Erreur : " + String(e.message || e).slice(0, 90)); } b.disabled = false; b.textContent = "Tester la clé"; }
+  else if (act === "gkeygrp") { b.disabled = true; await grpAIShare(false); }
+  else if (act === "gkeyungrp") { if (confirm("Retirer la clé pour tout le groupe ?")) await grpAIShare(true); }
   else if (act === "gkeydel") { state.gkey = null; state.gmodel = null; save(true); render(true); toast("Clé retirée"); }
   else if (act === "bf") openSheet(backfillSheet(state.me, b.dataset.k ? [b.dataset.k] : null));
   else if (act === "bfgo") {
@@ -7718,6 +7783,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:43-->
+<!--ofq-end:44-->
 </body>
 </html>

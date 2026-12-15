@@ -15,6 +15,7 @@ const KEEP = 45 * 864e5;
 const PART = 3_000_000, SUB = 1_500_000, MAXPARTS = 70;   // jusqu'à ~200 Mo
 const TYPES = /^(image\/(jpeg|png|webp|gif)|video\/(mp4|quicktime|webm|3gpp|x-m4v)|audio\/(webm|ogg|mp4|mpeg|aac|x-m4a|wav))$/;
 const OLD_API = "https://onfaitquoi-app.netlify.app/api/";
+const GEM = "https://generativelanguage.googleapis.com/v1beta/";
 const SITE = "https://med0san.github.io/onfaitquoi/";
 
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store", ...extra } });
@@ -88,6 +89,7 @@ export class DB extends DurableObject {
       if (what === "defi") return await this.defiApi(req, a, b);
       if (what === "grp") return await this.grpApi(req, a, b);
       if (what === "sortie") return await this.sortieApi(req, a, b);
+      if (what === "ai") return await this.aiApi(req, a, b, c);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -472,6 +474,66 @@ export class DB extends DurableObject {
     this.kset(kk, info);
     return json(info);
   }
+  // ---------- IA Gemini du groupe : la clé reste sur le serveur, l'appli passe par ici ----------
+  async gemModels(key) {
+    const r = await fetch(GEM + "models?pageSize=200", { headers: { "x-goog-api-key": key } });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || "gemini " + r.status), { status: r.status });
+    const ver = n => { const m = n.match(/gemini-(\d+(?:\.\d+)?)/); return m ? parseFloat(m[1]) : 0; };
+    const names = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent")).map(m => String(m.name || "").replace(/^models\//, ""));
+    const good = n => /flash/.test(n) && !/(image|tts|audio|live|embed|thinking|robotics|computer)/.test(n);
+    const score = n => (n === "gemini-flash-latest" ? 1000 : 0) + ver(n) * 10 - (/lite/.test(n) ? 5 : 0) - (/preview|exp/.test(n) ? 2 : 0);
+    return names.filter(good).sort((x, y) => score(y) - score(x)).slice(0, 5);
+  }
+  async gemRun(grp, body) {
+    const key = this.kget("gemkey/" + grp); if (!key) throw Object.assign(new Error("no key"), { status: 404 });
+    const parts = [{ text: String(body.prompt || "").slice(0, 20000) }];
+    if (body.image && typeof body.image.data === "string" && body.image.data.length < 6_000_000) parts.push({ inline_data: { mime_type: /^image\/(jpeg|png|webp)$/.test(body.image.mime) ? body.image.mime : "image/jpeg", data: body.image.data } });
+    const gc = body.text ? { temperature: .4 } : { responseMimeType: "application/json", temperature: .3 };
+    let models = []; const cached = this.kget("gemmodel/" + grp); if (cached) models.push(cached);
+    let discovered = false, last = null;
+    for (let i = 0; i < 6; i++) {
+      if (!models.length) { if (discovered) break; discovered = true; models = (await this.gemModels(key)).filter(m => m !== cached); if (!models.length) break; }
+      const model = models.shift();
+      const r = await fetch(`${GEM}models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": key }, body: JSON.stringify({ contents: [{ parts }], generationConfig: gc }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const msg = (j.error && j.error.message) || "";
+        if (r.status === 404 || (r.status === 429 && /limit: ?0/.test(msg)) || (r.status === 403 && /model|permission/i.test(msg)) || (r.status === 400 && /model/i.test(msg) && !/API key/i.test(msg))) { last = Object.assign(new Error(msg), { status: r.status }); continue; }
+        throw Object.assign(new Error(msg || "gemini " + r.status), { status: r.status });
+      }
+      const txt = ((((j.candidates || [])[0] || {}).content || {}).parts || []).map(x => x.text || "").join("");
+      if (!txt) throw new Error("réponse vide");
+      if (cached !== model) this.kset("gemmodel/" + grp, model);
+      return txt;
+    }
+    throw last || new Error("Gemini indisponible");
+  }
+  async aiApi(req, sub, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    if (sub === "status" && req.method === "GET") { const k = this.kget("gemkey/" + grp); return json({ on: !!k, by: this.kget("gemkeyby/" + grp) || null }); }
+    if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (sub === "key") {
+      if (!this.isLeader(grp, mid)) return json({ error: "leader only" }, 403);
+      if (body && body.del) { this.kset("gemkey/" + grp, ""); return json({ on: false }); }
+      const key = String(body && body.key || "").trim();
+      if (!/^[A-Za-z0-9_.\-]{20,200}$/.test(key)) return json({ error: "format" }, 400);
+      try { if (!(await this.gemModels(key)).length) return json({ error: "nomodel" }, 400); } catch (e) { return json({ error: "invalid", status: e.status || 0 }, 400); }
+      this.kset("gemkey/" + grp, key); this.kset("gemkeyby/" + grp, mid); this.kset("gemmodel/" + grp, "");
+      return json({ on: true, by: mid });
+    }
+    if (sub === "run") {
+      const k = `airl/${grp}/${mid}`, now = Date.now(), rl = (this.kjson(k) || []).filter(t => now - t < 36e5);
+      if (rl.length >= 60) return json({ error: "trop de demandes, réessaie dans un moment" }, 429);
+      rl.push(now); this.kset(k, rl);
+      try { return json({ text: await this.gemRun(grp, body || {}) }); }
+      catch (e) { return json({ error: String(e.message || e).slice(0, 200), status: e.status || 0 }, e.status === 404 ? 404 : 502); }
+    }
+    return json({ error: "bad" }, 400);
+  }
+
   // ---------- sorties du groupe ----------
   async sortieApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
