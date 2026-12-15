@@ -109,6 +109,7 @@ export class DB extends DurableObject {
       if (what === "grp") return await this.grpApi(req, a, b);
       if (what === "sortie") return await this.sortieApi(req, a, b);
       if (what === "ai") return await this.aiApi(req, a, b, c);
+      if (what === "rtc") return await this.rtcApi(req, u, a, b, c);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -369,7 +370,8 @@ export class DB extends DurableObject {
       if (!t.important && now - (+this.kget(k) || 0) < 15000) { diag[t.mid] = "regroupé"; return -1; }
       this.kset(k, String(now));
       let pl = null;
-      if (opts.test && opts.text) pl = { web_push: 8030, notification: { title: "On fait quoi ?", body: opts.text, navigate: SITE, tag: "rappel" }, ofq: { test: 1 } };
+      if (opts.call) pl = { web_push: 8030, notification: { title: `${opts.call.video ? "🎥" : "📞"} ${opts.call.nm} t'appelle`, body: opts.call.grp ? "Appel de groupe · touche pour répondre" : "Touche pour répondre", navigate: SITE + "#call", tag: "call", require_interaction: true }, ofq: { call: 1 } };
+      else if (opts.test && opts.text) pl = { web_push: 8030, notification: { title: "On fait quoi ?", body: opts.text, navigate: SITE, tag: "rappel" }, ofq: { test: 1 } };
       else if (opts.test) pl = { web_push: 8030, notification: { title: "🔔 Test réussi", body: "Les notifications marchent sur ce téléphone 👍", navigate: SITE, tag: "test" }, ofq: { test: 1 } };
       else if (opts.msg) {
         const n = opts.note || this.note(grp, opts.msg), title = t.ping ? `📣 ${n.nm} t'a mentionné` : n.title;
@@ -498,6 +500,86 @@ export class DB extends DurableObject {
     this.kset(kk, info);
     return json(info);
   }
+  // ---------- appels vocaux / vidéo : le serveur ne fait que passer les messages (WebRTC en direct entre téléphones) ----------
+  async rtcIce() {
+    const ice = [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+    const id = this.env.TURN_KEY_ID, tok = this.env.TURN_KEY_TOKEN;
+    if (!id || !tok) return { iceServers: ice, turn: false };
+    const c = this.kjson("turncache");
+    if (c && c.exp > Date.now()) return { iceServers: c.ice, turn: true };
+    try {
+      const r = await fetch(`https://rtc.live.cloudflare.com/v1/turn/keys/${id}/credentials/generate-ice-servers`, { method: "POST", headers: { Authorization: "Bearer " + tok, "Content-Type": "application/json" }, body: JSON.stringify({ ttl: 86400 }) });
+      const j = await r.json();
+      if (!r.ok || !j.iceServers) return { iceServers: ice, turn: false };
+      const out = j.iceServers.map(x => Object.assign({}, x, { urls: [].concat(x.urls).filter(u => !/:53\b/.test(u)) }));
+      this.kset("turncache", { exp: Date.now() + 12 * 36e5, ice: out });
+      return { iceServers: out, turn: true };
+    } catch (e) { return { iceServers: ice, turn: false }; }
+  }
+  rtcOk(ws) { try { const a = ws.deserializeAttachment(); return !!(a && a.ok); } catch (e) { return false; } }
+  rtcSockets(grp, mid) { return this.ctx.getWebSockets(grp + "|" + mid).filter(w => this.rtcOk(w)); }
+  rtcOnline(grp) {
+    const on = new Set();
+    for (const ws of this.ctx.getWebSockets()) { if (!this.rtcOk(ws)) continue; const t = (this.ctx.getTags(ws) || [])[0] || ""; const [g, m] = t.split("|"); if (g === grp && m) on.add(m); }
+    return [...on];
+  }
+  async rtcApi(req, u, sub, grp, mid) {
+    if (sub === "ice" && req.method === "GET") return json(await this.rtcIce());
+    if (sub === "ws") {
+      if (!grp || !mid || !ID.test(grp) || !ID.test(mid)) return json({ error: "bad id" }, 400);
+      if (req.headers.get("Upgrade") !== "websocket") return json({ error: "ws" }, 426);
+      // la clé n'est pas dans l'adresse : le téléphone l'envoie dans le 1er message ({t:"auth"})
+      const all = this.ctx.getWebSockets(grp + "|" + mid);
+      for (let i = 0; i < all.length - 3; i++) { try { all[i].close(4000, "trop"); } catch (e) {} }
+      const pair = new WebSocketPair();
+      this.ctx.acceptWebSocket(pair[1], [grp + "|" + mid]);
+      pair[1].serializeAttachment({ ok: false, at: Date.now() });
+      return new Response(null, { status: 101, webSocket: pair[0] });
+    }
+    return json({ error: "bad" }, 400);
+  }
+  async webSocketMessage(ws, raw) {
+    const tag = (this.ctx.getTags(ws) || [])[0] || "", [grp, mid] = tag.split("|");
+    if (!grp || !mid || typeof raw !== "string" || raw.length > 60000) return;
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m.t !== "string") return;
+    if (!this.rtcOk(ws)) {
+      if (m.t !== "auth") { try { ws.close(4001, "auth"); } catch (e) {} return; }
+      const h = new Headers(); h.set("x-ofq-key", String(m.k || ""));
+      const bad = await this.authed(grp, mid, { headers: h });
+      if (bad) { try { ws.send(JSON.stringify({ t: "authko", e: bad })); ws.close(4003, "locked"); } catch (e) {} return; }
+      ws.serializeAttachment({ ok: true, at: Date.now() });
+      ws.send(JSON.stringify({ t: "authok", on: this.rtcOnline(grp) }));
+      return;
+    }
+    if (m.t === "ping") { ws.send('{"t":"pong"}'); return; }
+    if (m.t === "who") { ws.send(JSON.stringify({ t: "who", on: this.rtcOnline(grp) })); return; }
+    const tos = [].concat(m.to || []).filter(x => typeof x === "string" && ID.test(x) && x !== mid).slice(0, 12);
+    const out = JSON.stringify(Object.assign({}, m, { from: mid, to: undefined }));
+    const off = [];
+    for (const to of tos) {
+      const socks = this.rtcSockets(grp, to);
+      if (!socks.length) off.push(to);
+      for (const s of socks) { try { s.send(out); } catch (e) {} }
+    }
+    // personne en ligne pour cet appel : on fait sonner son téléphone (une seule notif par appel)
+    if (m.t === "ring" && off.length && typeof m.id === "string" && /^[a-z0-9]{4,30}$/.test(m.id)) {
+      const k = "ringpush/" + m.id, done = this.kjson(k) || [];
+      const fresh = off.filter(x => !done.includes(x));
+      if (fresh.length) {
+        this.kset(k, done.concat(fresh));
+        const nm = this.nameOf(grp, mid);
+        this.ctx.waitUntil(this.pushGroup(grp, mid, fresh, { call: { nm, video: !!m.video, grp: !!m.group } }).catch(() => null));
+      }
+    }
+    if (m.t === "missed" && tos.length) {
+      const nm = this.nameOf(grp, mid);
+      this.ctx.waitUntil(this.pushGroup(grp, mid, tos.filter(x => !this.rtcSockets(grp, x).length), { text: `📞 Appel manqué de ${nm}` }).catch(() => null));
+    }
+  }
+  async webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {} }
+  async webSocketError(ws) { try { ws.close(1011, "err"); } catch (e) {} }
+
   // ---------- IA Gemini du groupe : la clé reste sur le serveur, l'appli passe par ici ----------
   async gemModels(key) {
     const r = await fetch(GEM + "models?pageSize=200", { headers: { "x-goog-api-key": key } });

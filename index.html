@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:46-->
+<!--ofq-build:47-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -960,6 +960,41 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 #demo .dm-btns button { background: rgba(255,255,255,.08); border: 0; color: #fff; border-radius: 10px; padding: 8px 12px; font: inherit; font-size: 13px; font-weight: 600; }
 #demo .dm-btns [data-demo="next"] { background: #ffd23f; color: #111; }
 body.demo-on .sheet .sheet-box, body.demo-on .sheet > div { margin-bottom: 150px; }
+/* appels */
+#call { position: fixed; inset: 0; z-index: 120; background: radial-gradient(120% 80% at 50% 0%, #1f2a14 0%, #0b0d09 60%); color: #fff; display: flex; flex-direction: column; }
+#call .cl-top { position: absolute; top: calc(18px + env(safe-area-inset-top)); left: 0; right: 0; text-align: center; z-index: 3; text-shadow: 0 2px 8px rgba(0,0,0,.6); pointer-events: none; }
+#call .cl-title { display: block; font-size: 22px; font-weight: 800; }
+#call .cl-sub { display: block; font-size: 14px; opacity: .75; margin-top: 2px; font-variant-numeric: tabular-nums; }
+#call .cl-grid { flex: 1; display: grid; gap: 6px; padding: 6px; padding-top: calc(6px + env(safe-area-inset-top)); grid-template-columns: 1fr; grid-auto-rows: 1fr; }
+#call .cl-grid[data-n="2"] { grid-template-rows: 1fr 1fr; }
+#call .cl-grid[data-n="3"], #call .cl-grid[data-n="4"], #call .cl-grid[data-n="5"] { grid-template-columns: 1fr 1fr; }
+#call .cl-tile { position: relative; border-radius: 18px; overflow: hidden; background: #151a10; min-height: 0; }
+#call .cl-tile video { width: 100%; height: 100%; object-fit: cover; display: block; }
+#call .cl-tile .cl-av { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; }
+#call .cl-tile.novid video { opacity: 0; position: absolute; }
+#call .cl-tile.novid .cl-av { display: flex; }
+#call .cl-tile.weak::after { content: "Connexion faible…"; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,.6); padding: 4px 10px; border-radius: 99px; font-size: 12px; }
+#call .cl-nm { position: absolute; left: 10px; bottom: 10px; background: rgba(0,0,0,.5); padding: 4px 10px; border-radius: 99px; font-size: 13px; font-weight: 700; }
+#call .av.lg, #call .cl-ring .av, #call .cl-wait .av { width: 110px; height: 110px; font-size: 46px; }
+#call .cl-wait, #call .cl-ring { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; }
+#call .cl-ring .av { animation: clPulse 1.6s ease-out infinite; }
+@keyframes clPulse { 0% { box-shadow: 0 0 0 0 rgba(200,255,0,.45); } 100% { box-shadow: 0 0 0 34px rgba(200,255,0,0); } }
+#call .cl-me { position: absolute; right: 12px; top: calc(80px + env(safe-area-inset-top)); width: 104px; height: 148px; border-radius: 16px; overflow: hidden; border: 2px solid rgba(255,255,255,.25); background: #000; z-index: 4; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+#call .cl-me video { width: 100%; height: 100%; object-fit: cover; }
+#call .cl-me.mirror video { transform: scaleX(-1); }
+#call .cl-me.off video { opacity: 0; }
+#call .cl-btns { display: flex; justify-content: center; gap: 16px; padding: 16px 12px calc(22px + env(safe-area-inset-bottom)); z-index: 3; }
+#call .cl-b { width: 64px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: 0; color: #fff; font: inherit; padding: 0; }
+#call .cl-b svg { width: 58px; height: 58px; padding: 16px; border-radius: 50%; background: rgba(255,255,255,.14); backdrop-filter: blur(8px); }
+#call .cl-b small { font-size: 11px; opacity: .85; }
+#call .cl-b.on svg { background: #fff; color: #111; }
+#call .cl-b.red svg { background: #ef4444; }
+#call .cl-b.green svg { background: #22c55e; animation: clShake 1.2s infinite; }
+@keyframes clShake { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-12deg); } 80% { transform: rotate(12deg); } 90% { transform: rotate(-8deg); } }
+#call.cl-in .cl-btns { gap: 80px; padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
+#call.cl-in .cl-grid { align-items: center; }
+#call.cl-audio .cl-tile { background: none; }
+body.in-call { overflow: hidden; }
 </style>
 </head>
 <body>
@@ -990,7 +1025,7 @@ body.demo-on .sheet .sheet-box, body.demo-on .sheet > div { margin-bottom: 150px
 
 <script>
 "use strict";
-const BUILD = 46;
+const BUILD = 47;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4303,6 +4338,7 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 47, d: "15 déc.", t: "Appels vocaux et vidéo", items: ["📞 et 🎥 en haut de chaque conversation : appel à deux en privé, ou appel de groupe dans le tchat de l'équipe (jusqu'à 6)", "Aussi depuis la carte de profil d'un pote : 📞 Appeler / 🎥 Vidéo", "Si l'appli est fermée, ton téléphone reçoit une notif « Med t'appelle » : touche-la pour décrocher", "Pendant l'appel : couper le micro, couper ou retourner la caméra"] },
   { v: 46, d: "15 déc.", t: "Tutos animés, street et synchro plus sûre", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe", "Tutos animés : dans ❓ Aide, touche ▶ Me montrer, un doigt te montre où appuyer dans l'appli", "Deux téléphones sur le même profil : les séances, repas et pesées se fusionnent au lieu de s'écraser", "Nouveau profil : le groupe de la salle est choisi par défaut, et un rappel évite de créer un 2e profil par erreur"] },
   { v: 44, d: "15 déc.", t: "IA pour tout le groupe + fiches corrigées", items: ["Le chef peut partager sa clé Gemini : toute l'équipe a l'IA (photo des plats, coach), sans voir la clé", "Fiches d'exercices corrigées : rowing à la serviette, tirage élastique, goblet squat, kickback, gainage… ont maintenant leurs vraies consignes", "Les remplaçants proposés respectent le matériel (plus de tractions proposées pour un exercice maison)"] },
   { v: 43, d: "15 déc.", t: "Encore plus", items: [
@@ -4950,7 +4986,7 @@ function viewChat() {
   setTimeout(() => { fitDock(); sendBtnMode(); updateChatBadge(); if (!inbox) chatScrollEnd(false); chatFetch(); emojiFetch(); suggFetch(); try { if (NATIVE && NATIVE.clearNotifs) NATIVE.clearNotifs(); } catch (e) {} }, 30);
   const title = inbox ? `<div><p class="eyebrow" style="margin-top:12px">Tchat · ${esc(g.name)}</p><h1 style="margin-top:6px">Messages</h1></div>`
     : `<button type="button" class="ch-back" data-act="inbox" aria-label="Retour aux conversations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div class="ch-who">${conv === "team" ? `<span class="ib-team sm">${esc((g.name || "?").charAt(0).toUpperCase())}</span>` : `<span data-act="prof" data-id="${esc(conv)}" role="button" aria-label="Voir son profil">${avatar(member(conv))}</span>`}<div><h1 class="ch-title">${conv === "team" ? esc(g.name) : esc(member(conv).name)}</h1><p class="xs muted">${conv === "team" ? `👥 ${teamMembers().length} membres` : "🔒 Privé · seuls vous deux"}</p></div></div>`;
-  let h = `<div class="chat-head${inbox ? "" : " in-conv"}">${title}<button type="button" class="chat-bell${dndActive() ? " on" : ""}" data-act="notifset" aria-label="Réglages des notifications">${dndActive() ? "🌙" : nconf().only ? "📣" : "🔔"}</button><button type="button" class="chat-bell" data-act="sugg" aria-label="Boîte à idées">💡${suggNew() ? `<i class="sg-dot">${suggNew()}</i>` : ""}</button></div>${dndActive() ? `<p class="xs" style="color:var(--violet,#a78bfa);margin-top:4px">🌙 Ne pas déranger ${esc(dndLabel())}</p>` : ""}`;
+  let h = `<div class="chat-head${inbox ? "" : " in-conv"}">${title}<button type="button" class="chat-bell${dndActive() ? " on" : ""}" data-act="notifset" aria-label="Réglages des notifications">${dndActive() ? "🌙" : nconf().only ? "📣" : "🔔"}</button>${inbox ? `<button type="button" class="chat-bell" data-act="sugg" aria-label="Boîte à idées">💡${suggNew() ? `<i class="sg-dot">${suggNew()}</i>` : ""}</button>` : `<button type="button" class="chat-bell call-b" data-act="callstart" data-v="audio" aria-label="Appel vocal">📞</button><button type="button" class="chat-bell call-b" data-act="callstart" data-v="video" aria-label="Appel vidéo">🎥</button>`}</div>${dndActive() ? `<p class="xs" style="color:var(--violet,#a78bfa);margin-top:4px">🌙 Ne pas déranger ${esc(dndLabel())}</p>` : ""}`;
   if (isPending()) return h + `<div class="card"><p class="small muted">Tu pourras lire et écrire dès que ${esc(leaderName())} t'aura accepté dans le groupe.</p></div>`;
   if (inbox) return inboxView(h);
   h += pinBar() + `<div class="chat-list" id="chat-list" aria-live="polite">${chatMsgsHtml(conv)}</div>
@@ -5340,7 +5376,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -6236,7 +6272,7 @@ function profCard(mid) {
     ${progChart(mid)}
     <div class="pc-box"><div class="pc-stats">${profStats(m).map(([k, v]) => `<div><b>${esc(String(v))}</b><small>${esc(k)}</small></div>`).join("")}</div>
       <button type="button" class="pc-link" data-act="profstats" data-id="${esc(mid)}">Afficher toutes les statistiques ›</button></div>
-    <div class="acts">${me ? `<button type="button" class="btn primary" data-act="profedit">✏️ Modifier le profil</button>` : `<button type="button" class="btn primary" data-act="profdm" data-id="${esc(mid)}">💬 Envoyer un message</button><button type="button" class="btn ghost" data-act="duoask" data-id="${esc(mid)}">🤝 S'entraîner ensemble</button>`}<button type="button" class="btn ghost" data-close>Fermer</button></div></div>`;
+    <div class="acts">${me ? `<button type="button" class="btn primary" data-act="profedit">✏️ Modifier le profil</button>` : `<button type="button" class="btn primary" data-act="profdm" data-id="${esc(mid)}">💬 Envoyer un message</button><div class="row" style="gap:8px"><button type="button" class="btn ghost" style="flex:1" data-act="callstart" data-v="audio" data-id="${esc(mid)}">📞 Appeler</button><button type="button" class="btn ghost" style="flex:1" data-act="callstart" data-v="video" data-id="${esc(mid)}">🎥 Vidéo</button></div><button type="button" class="btn ghost" data-act="duoask" data-id="${esc(mid)}">🤝 S'entraîner ensemble</button>`}<button type="button" class="btn ghost" data-close>Fermer</button></div></div>`;
 }
 function profOpen(mid) { if (!member(mid)) return; openSheet(profCard(mid)); }
 function badgesSheet(mid) {
@@ -7286,6 +7322,8 @@ const FAQ = [
     a: ["Barre d'outils de Séance › <b>🏟️ Salle blindée</b> : les exercices aux machines sont remplacés par des versions aux haltères ou à la barre."] },
   { q: "S'entraîner à la maison", k: "maison domicile sans materiel ferme vacances home", go: "seance",
     a: ["Barre d'outils de Séance › <b>🏠 Maison</b> : Full body, Haut, Bas ou Cardio HIIT, sans matériel."] },
+  { q: "Appeler un pote (vocal ou vidéo)", k: "appel appeler call vocal video visio facetime telephone camera groupe sonner", go: "chat",
+    a: ["Ouvre une conversation dans le <b>Tchat</b> (privée ou l'équipe).", "En haut, touche <b>📞</b> pour un appel vocal ou <b>🎥</b> pour la vidéo. Dans le tchat de l'équipe, ça appelle tout le groupe.", "Si ton pote a l'appli fermée, il reçoit une notif « t'appelle » : il la touche et décroche.", "Pendant l'appel : micro, caméra, retourner la caméra et raccrocher en bas."] },
   { q: "Faire une séance street (parc)", k: "street parc dehors barre traction calisthenics street workout", go: "seance",
     a: ["Barre d'outils de Séance › <b>🏙️ Street</b> : choisis Full body, Haut, Bas ou Cardio HIIT au poids du corps. Elle compte dans les stats et le défi comme une séance en salle."] },
   { q: "Les saisons", k: "saison classement mois champion 4 semaines", go: "equipe",
@@ -7527,6 +7565,319 @@ function demoAct(act, b) {
   const f = FAQ[+b.dataset.i]; if (f) demoRun(f);
   return true;
 }
+
+/* =================================================================
+   APPELS VOCAUX ET VIDÉO (WebRTC)
+   Le son et l'image passent en direct d'un téléphone à l'autre.
+   Le serveur ne sert qu'à se trouver (« ça sonne », « je décroche »)
+   et à faire sonner le téléphone par une notif si l'appli est fermée.
+   Appel de groupe : chacun est relié à chacun (jusqu'à 6 personnes).
+   ================================================================= */
+let RTC_WS = OFQ_API.replace(/^http/, "ws") + "rtc/ws/";
+let rtcWs = null, rtcReady = false, rtcBack = 1000, rtcPingT = null, rtcTry = null, rtcIceCfg = null, rtcIceAt = 0;
+let call = null, incoming = null;
+const callRid = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(0, 16);
+
+/* ---------- liaison avec le serveur ---------- */
+function rtcConnect() {
+  if (!state.me || state.me === "all" || !state.wkey || (typeof isPending === "function" && isPending())) return;
+  if (rtcWs && rtcWs.readyState < 2) return;
+  clearTimeout(rtcTry); rtcReady = false;
+  try { rtcWs = new WebSocket(RTC_WS + grpKey() + "/" + encodeURIComponent(state.me)); } catch (e) { return; }
+  const ws = rtcWs;
+  ws.onopen = () => { ws.send(JSON.stringify({ t: "auth", k: state.wkey })); };
+  ws.onmessage = e => {
+    let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+    if (m.t === "authok") { rtcReady = true; rtcBack = 1000; clearInterval(rtcPingT); rtcPingT = setInterval(() => rtcSend({ t: "ping" }), 25000); if (call && call.out) ringTick(); return; }
+    if (m.t === "authko") { rtcBack = 60000; return; }
+    rtcMsg(m);
+  };
+  ws.onclose = () => {
+    if (rtcWs === ws) { rtcWs = null; rtcReady = false; }
+    clearInterval(rtcPingT);
+    if (document.hidden && !call) return;
+    rtcTry = setTimeout(rtcConnect, rtcBack); rtcBack = Math.min(rtcBack * 2, 30000);
+  };
+}
+function rtcSend(m) { if (rtcWs && rtcReady && rtcWs.readyState === 1) { rtcWs.send(JSON.stringify(m)); return true; } return false; }
+async function rtcWaitReady(ms = 5000) { rtcConnect(); const t0 = Date.now(); while (!rtcReady && Date.now() - t0 < ms) await new Promise(r => setTimeout(r, 120)); return rtcReady; }
+async function rtcIce() {
+  if (rtcIceCfg && Date.now() - rtcIceAt < 6 * 36e5) return rtcIceCfg;
+  try { const r = await fetch(OFQ_API + "rtc/ice"); if (r.ok) { const j = await r.json(); if (j.iceServers) { rtcIceCfg = j.iceServers; rtcIceAt = Date.now(); return rtcIceCfg; } } } catch (e) {}
+  return [{ urls: ["stun:stun.cloudflare.com:3478", "stun:stun.l.google.com:19302"] }];
+}
+document.addEventListener("visibilitychange", () => { if (!document.hidden) rtcConnect(); });
+setTimeout(rtcConnect, 2500);
+setInterval(() => { if (!document.hidden) rtcConnect(); }, 20000);
+
+/* ---------- son de sonnerie (fait maison, pas de fichier) ---------- */
+let ringCtx = null, ringT = null;
+function ringPlay(kind) {
+  ringStop();
+  try { ringCtx = ringCtx || new (window.AudioContext || window.webkitAudioContext)(); ringCtx.resume && ringCtx.resume(); } catch (e) { ringCtx = null; }
+  const beep = () => {
+    if (kind === "in" && navigator.vibrate) try { navigator.vibrate([400, 200, 400]); } catch (e) {}
+    if (!ringCtx) return;
+    const t = ringCtx.currentTime, notes = kind === "in" ? [[660, 0], [880, .18], [660, .36], [880, .54]] : [[425, 0]];
+    for (const [f, d] of notes) {
+      const o = ringCtx.createOscillator(), g = ringCtx.createGain(), len = kind === "in" ? .16 : 1;
+      o.frequency.value = f; o.type = "sine"; g.gain.setValueAtTime(0, t + d); g.gain.linearRampToValueAtTime(kind === "in" ? .25 : .12, t + d + .02); g.gain.linearRampToValueAtTime(0, t + d + len);
+      o.connect(g); g.connect(ringCtx.destination); o.start(t + d); o.stop(t + d + len + .05);
+    }
+  };
+  beep(); ringT = setInterval(beep, kind === "in" ? 2200 : 3000);
+}
+function ringStop() { clearInterval(ringT); ringT = null; try { navigator.vibrate && navigator.vibrate(0); } catch (e) {} }
+
+/* ---------- qui appeler ---------- */
+function callTargets(conv) {
+  if (conv && conv !== "team") return member(conv) ? [conv] : [];
+  return state.members.filter(m => m.id !== state.me && inRoster(m.id)).map(m => m.id).slice(0, 5);
+}
+const callName = id => (member(id) || {}).name || "Un pote";
+
+/* ---------- caméra / micro ---------- */
+async function callMedia(video) {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("nomedia");
+  return navigator.mediaDevices.getUserMedia({
+    audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    video: video ? { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 24 } } : false
+  });
+}
+function mediaErr(e) {
+  const n = e && (e.name || e.message) || "";
+  if (/NotAllowed|Permission|Security/i.test(n)) toast("Autorise le micro" + (call && call.video ? " et la caméra" : "") + " pour appeler (réglages du téléphone)");
+  else if (/NotFound|nomedia/i.test(n)) toast("Pas de micro ou de caméra trouvé sur ce téléphone");
+  else toast("Impossible d'ouvrir le micro : " + n);
+}
+let callLock = null;
+async function callWake(on) { try { if (on && navigator.callLock && !callLock) callLock = await navigator.callLock.request("screen"); else if (!on && callLock) { await callLock.release(); callLock = null; } } catch (e) {} }
+
+/* ---------- lancer un appel ---------- */
+async function callStart(video, conv) {
+  if (call || incoming) { toast("Un appel est déjà en cours"); return; }
+  const targets = callTargets(conv || convOf());
+  if (!targets.length) { toast("Personne à appeler ici"); return; }
+  if (!window.RTCPeerConnection) { toast("Ce téléphone ne gère pas les appels"); return; }
+  call = { id: callRid(), video: !!video, group: targets.length > 1 || conv === "team", invited: targets, joined: new Set(), declined: new Set(), peers: {}, out: true, t0: Date.now(), conv: conv || convOf(), muted: false, camOff: false, facing: "user" };
+  callUI();
+  try { call.local = await callMedia(video); } catch (e) { mediaErr(e); callEnd(true); return; }
+  callUI();
+  if (!(await rtcWaitReady())) { toast("Pas de connexion au serveur, réessaie"); callEnd(true); return; }
+  ringPlay("out"); callWake(true);
+  ringTick();
+  call.ringT = setInterval(ringTick, 3000);
+}
+function ringTick() {
+  if (!call || !call.out) return;
+  const wait = call.invited.filter(x => !call.joined.has(x) && !call.declined.has(x) && !call.peers[x]);
+  if (!wait.length || Date.now() - call.t0 > 45000) {
+    clearInterval(call.ringT); call.ringT = null; ringStop();
+    if (Date.now() - call.t0 > 45000 && wait.length) rtcSend({ t: "missed", to: wait, id: call.id });
+    if (!Object.keys(call.peers).length) { toast(call.group ? "Personne n'a répondu" : `${callName(call.invited[0])} n'a pas répondu`); callEnd(true); }
+    else callUI();
+    return;
+  }
+  rtcSend({ t: "ring", to: wait, id: call.id, video: call.video, group: call.group, members: [state.me].concat(call.invited) });
+}
+
+/* ---------- messages reçus ---------- */
+function rtcMsg(m) {
+  const from = m.from; if (!from || !member(from)) return;
+  if (m.t === "ring") {
+    if (call && call.id === m.id) return;
+    if (call || (incoming && incoming.id !== m.id)) { rtcSend({ t: "busy", to: [from], id: m.id }); return; }
+    if (incoming) { incoming.last = Date.now(); return; }
+    incoming = { id: m.id, from, video: !!m.video, group: !!m.group, members: (m.members || []).filter(x => typeof x === "string").slice(0, 6), last: Date.now() };
+    ringPlay("in"); callUI();
+    incoming.watch = setInterval(() => { if (incoming && Date.now() - incoming.last > 9000) { const f = incoming.from; callDismiss(); toast(`📞 Appel manqué de ${callName(f)}`); } }, 1500);
+    try { if (document.hidden && "Notification" in window && Notification.permission === "granted") new Notification(`${m.video ? "🎥" : "📞"} ${callName(from)} t'appelle`, { tag: "call" }); } catch (e) {}
+    return;
+  }
+  if (m.t === "cancel") { if (incoming && incoming.id === m.id) { const f = incoming.from; callDismiss(); toast(`📞 Appel manqué de ${callName(f)}`); } return; }
+  if (!call || m.id !== call.id) return;
+  if (m.t === "join") { call.joined.add(from); if (!call.peers[from]) peerOpen(from, true); stopRingIfDone(); callUI(); return; }
+  if (m.t === "decline" || m.t === "busy") {
+    call.declined.add(from);
+    toast(m.t === "busy" ? `${callName(from)} est déjà en appel` : `${callName(from)} a refusé`);
+    if (!call.group || call.invited.every(x => call.declined.has(x))) { if (!Object.keys(call.peers).length) callEnd(false); }
+    stopRingIfDone(); return;
+  }
+  if (m.t === "offer") { peerAnswer(from, m.sdp); return; }
+  if (m.t === "answer") { const p = call.peers[from]; if (p) p.pc.setRemoteDescription(m.sdp).then(() => peerFlush(p)).catch(() => {}); return; }
+  if (m.t === "ice") { const p = call.peers[from]; if (!p) return; if (p.pc.remoteDescription) p.pc.addIceCandidate(m.c).catch(() => {}); else p.q.push(m.c); return; }
+  if (m.t === "leave") { peerClose(from); toast(`${callName(from)} a raccroché`); if (!Object.keys(call.peers).length && !call.ringT) callEnd(false); else callUI(); return; }
+}
+function stopRingIfDone() {
+  if (!call) return;
+  const wait = call.invited.filter(x => !call.joined.has(x) && !call.declined.has(x) && !call.peers[x]);
+  if (Object.keys(call.peers).length || !wait.length) ringStop();
+  if (!wait.length && call.ringT) { clearInterval(call.ringT); call.ringT = null; }
+}
+
+/* ---------- liaison directe avec un pote ---------- */
+async function peerNew(mid) {
+  const pc = new RTCPeerConnection({ iceServers: await rtcIce() });
+  const p = { pc, q: [], stream: null, mid };
+  call.peers[mid] = p;
+  if (call.local) call.local.getTracks().forEach(t => pc.addTrack(t, call.local));
+  pc.onicecandidate = e => { if (e.candidate) rtcSend({ t: "ice", to: [mid], id: call && call.id, c: e.candidate }); };
+  pc.ontrack = e => { p.stream = e.streams[0] || new MediaStream([e.track]); if (!call.t1) call.t1 = Date.now(); callUI(); };
+  pc.onconnectionstatechange = () => {
+    const s = pc.connectionState; p.st = s; callUI();
+    if (s === "failed") {
+      clearTimeout(p.failT);
+      p.failT = setTimeout(() => { if (call && call.peers[mid] && pc.connectionState === "failed") { toast(`Connexion impossible avec ${callName(mid)} (réseau trop fermé, essaie en Wi-Fi)`); peerClose(mid); if (!Object.keys(call.peers).length) callEnd(false); } }, 8000);
+      if (p.offerer) pc.createOffer({ iceRestart: true }).then(o => pc.setLocalDescription(o)).then(() => rtcSend({ t: "offer", to: [mid], id: call.id, sdp: pc.localDescription })).catch(() => {});
+    }
+  };
+  return p;
+}
+function peerFlush(p) { const q = p.q; p.q = []; q.forEach(c => p.pc.addIceCandidate(c).catch(() => {})); }
+async function peerOpen(mid, offerer) {
+  const p = await peerNew(mid); p.offerer = offerer;
+  if (!offerer) return p;
+  const o = await p.pc.createOffer(); await p.pc.setLocalDescription(o);
+  rtcSend({ t: "offer", to: [mid], id: call.id, sdp: p.pc.localDescription });
+  return p;
+}
+async function peerAnswer(mid, sdp) {
+  if (!call) return;
+  const p = call.peers[mid] || await peerNew(mid);
+  try {
+    await p.pc.setRemoteDescription(sdp); peerFlush(p);
+    const a = await p.pc.createAnswer(); await p.pc.setLocalDescription(a);
+    rtcSend({ t: "answer", to: [mid], id: call.id, sdp: p.pc.localDescription });
+  } catch (e) {}
+  callUI();
+}
+function peerClose(mid) { const p = call && call.peers[mid]; if (!p) return; try { p.pc.close(); } catch (e) {} delete call.peers[mid]; const el = document.getElementById("cv-" + mid); if (el) el.remove(); }
+
+/* ---------- décrocher / refuser / raccrocher ---------- */
+async function callAccept() {
+  if (!incoming) return;
+  const inc = incoming; clearInterval(inc.watch); incoming = null; ringStop();
+  call = { id: inc.id, video: inc.video, group: inc.group, invited: inc.members.filter(x => x !== state.me), joined: new Set(), declined: new Set(), peers: {}, out: false, t0: Date.now(), from: inc.from, muted: false, camOff: false, facing: "user" };
+  callUI();
+  try { call.local = await callMedia(inc.video); } catch (e) {
+    if (inc.video) { try { call.local = await callMedia(false); call.video = false; toast("Caméra indisponible : appel en vocal"); } catch (e2) { mediaErr(e2); rtcSend({ t: "decline", to: [inc.from], id: inc.id }); callEnd(true); return; } }
+    else { mediaErr(e); rtcSend({ t: "decline", to: [inc.from], id: inc.id }); callEnd(true); return; }
+  }
+  callWake(true);
+  rtcSend({ t: "join", to: call.invited, id: call.id });
+  callUI();
+}
+function callDecline() {
+  if (!incoming) return;
+  rtcSend({ t: "decline", to: [incoming.from], id: incoming.id });
+  callDismiss();
+}
+function callDismiss() { if (incoming) clearInterval(incoming.watch); incoming = null; ringStop(); callUI(); }
+function callHang() {
+  if (!call) return;
+  const peers = Object.keys(call.peers);
+  if (peers.length) rtcSend({ t: "leave", to: peers, id: call.id });
+  if (call.out) {
+    const wait = call.invited.filter(x => !call.peers[x] && !call.declined.has(x));
+    if (wait.length) { rtcSend({ t: "cancel", to: wait, id: call.id }); if (!peers.length) rtcSend({ t: "missed", to: wait, id: call.id }); }
+  }
+  callEnd(false);
+}
+function callEnd(quiet) {
+  if (!call) { callUI(); return; }
+  const dur = call.t1 ? Math.round((Date.now() - call.t1) / 1000) : 0;
+  clearInterval(call.ringT); clearInterval(call.clock); ringStop();
+  Object.keys(call.peers).forEach(peerClose);
+  if (call.local) call.local.getTracks().forEach(t => t.stop());
+  call = null; callWake(false);
+  if (!quiet && dur) toast(`Appel terminé · ${callDur(dur)}`);
+  callUI();
+}
+const callDur = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+function callMute() { if (!call || !call.local) return; call.muted = !call.muted; call.local.getAudioTracks().forEach(t => t.enabled = !call.muted); callUI(); }
+function callCam() { if (!call || !call.local) return; call.camOff = !call.camOff; call.local.getVideoTracks().forEach(t => t.enabled = !call.camOff); callUI(); }
+async function callFlip() {
+  if (!call || !call.local || !call.video) return;
+  call.facing = call.facing === "user" ? "environment" : "user";
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: call.facing, width: { ideal: 640 }, height: { ideal: 480 } } });
+    const nt = s.getVideoTracks()[0], old = call.local.getVideoTracks()[0];
+    for (const p of Object.values(call.peers)) { const snd = p.pc.getSenders().find(x => x.track && x.track.kind === "video"); if (snd) await snd.replaceTrack(nt); }
+    if (old) { call.local.removeTrack(old); old.stop(); }
+    call.local.addTrack(nt); nt.enabled = !call.camOff;
+    const me = document.getElementById("cv-me"); if (me) { const v = me.querySelector("video"); if (v) v.srcObject = call.local; }
+    callUI();
+  } catch (e) { toast("Impossible de changer de caméra"); }
+}
+
+/* ---------- écran d'appel ---------- */
+function callUI() {
+  let o = document.getElementById("call");
+  if (!call && !incoming) { if (o) o.remove(); document.body.classList.remove("in-call"); return; }
+  if (!o) {
+    o = document.createElement("div"); o.id = "call"; o.setAttribute("role", "dialog"); o.setAttribute("aria-label", "Appel");
+    o.innerHTML = `<div class="cl-grid"></div><div class="cl-top"><b class="cl-title"></b><span class="cl-sub"></span></div><div class="cl-me" id="cv-me"><video autoplay playsinline muted></video></div><div class="cl-btns"></div>`;
+    document.body.appendChild(o);
+    o.addEventListener("click", e => {
+      const b = e.target.closest("[data-call]"); if (!b) return;
+      const a = b.dataset.call;
+      if (a === "accept") callAccept(); else if (a === "decline") callDecline(); else if (a === "hang") callHang();
+      else if (a === "mute") callMute(); else if (a === "cam") callCam(); else if (a === "flip") callFlip();
+    });
+  }
+  document.body.classList.add("in-call");
+  const top = o.querySelector(".cl-title"), sub = o.querySelector(".cl-sub"), grid = o.querySelector(".cl-grid"), btns = o.querySelector(".cl-btns"), me = o.querySelector(".cl-me");
+  if (incoming && !call) {
+    const m = member(incoming.from);
+    o.className = "cl-in";
+    top.textContent = `${callName(incoming.from)}`;
+    sub.textContent = `${incoming.video ? "🎥 Appel vidéo" : "📞 Appel vocal"}${incoming.group ? " de groupe" : ""}…`;
+    grid.innerHTML = `<div class="cl-ring">${m ? avatar(m, true) : ""}</div>`;
+    me.style.display = "none";
+    btns.innerHTML = `<button type="button" class="cl-b red" data-call="decline" aria-label="Refuser">${CALL_IC.hang}<small>Refuser</small></button><button type="button" class="cl-b green" data-call="accept" aria-label="Répondre">${incoming.video ? CALL_IC.cam : CALL_IC.phone}<small>Répondre</small></button>`;
+    return;
+  }
+  o.className = call.video ? "cl-video" : "cl-audio";
+  const peers = Object.values(call.peers), live = peers.filter(p => p.stream);
+  top.textContent = call.group ? (curGroup().name || "Groupe") : callName(call.out ? call.invited[0] : call.from);
+  const clock = () => { const s = o.querySelector(".cl-sub"); if (!s || !call) return; s.textContent = call.t1 ? callDur(Math.round((Date.now() - call.t1) / 1000)) + (call.group ? ` · ${live.length + 1} personnes` : "") : call.out && !peers.length ? "Ça sonne…" : "Connexion…"; };
+  clock(); clearInterval(call.clock); call.clock = setInterval(clock, 1000);
+  // tuiles des potes : créées une seule fois, pour ne pas couper l'image
+  grid.dataset.n = Math.max(1, peers.length);
+  if (!peers.length) { if (!grid.querySelector(".cl-wait")) grid.innerHTML = `<div class="cl-wait">${call.invited.slice(0, 5).map(id => member(id) ? avatar(member(id), true) : "").join("")}</div>`; }
+  else { const w = grid.querySelector(".cl-wait"); if (w) w.remove(); }
+  for (const p of peers) {
+    let t = document.getElementById("cv-" + p.mid);
+    if (!t) { t = document.createElement("div"); t.className = "cl-tile"; t.id = "cv-" + p.mid; t.innerHTML = `<video autoplay playsinline></video><div class="cl-av">${member(p.mid) ? avatar(member(p.mid), true) : ""}</div><span class="cl-nm">${esc(callName(p.mid))}</span>`; grid.appendChild(t); }
+    const v = t.querySelector("video");
+    if (p.stream && v.srcObject !== p.stream) { v.srcObject = p.stream; v.play && v.play().catch(() => {}); }
+    const hasVid = !!(p.stream && p.stream.getVideoTracks().some(x => x.readyState === "live" && !x.muted));
+    t.classList.toggle("novid", !call.video || !hasVid);
+    t.classList.toggle("weak", p.st === "disconnected" || p.st === "failed");
+    if (p.stream && !t.dataset.w) { t.dataset.w = 1; p.stream.getVideoTracks().forEach(tr => { tr.onmute = tr.onunmute = () => callUI(); }); }
+  }
+  me.style.display = call.video ? "" : "none";
+  const mv = me.querySelector("video"); if (call.local && mv.srcObject !== call.local) mv.srcObject = call.local;
+  me.classList.toggle("off", !!call.camOff); me.classList.toggle("mirror", call.facing === "user");
+  btns.innerHTML = `<button type="button" class="cl-b${call.muted ? " on" : ""}" data-call="mute" aria-label="${call.muted ? "Remettre le micro" : "Couper le micro"}">${call.muted ? CALL_IC.micOff : CALL_IC.mic}<small>${call.muted ? "Muet" : "Micro"}</small></button>
+    ${call.video ? `<button type="button" class="cl-b${call.camOff ? " on" : ""}" data-call="cam" aria-label="Caméra">${CALL_IC.cam}<small>${call.camOff ? "Caméra off" : "Caméra"}</small></button><button type="button" class="cl-b" data-call="flip" aria-label="Changer de caméra">${CALL_IC.flip}<small>Retourner</small></button>` : ""}
+    <button type="button" class="cl-b red" data-call="hang" aria-label="Raccrocher">${CALL_IC.hang}<small>Raccrocher</small></button>`;
+}
+const CALL_IC = {
+  phone: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M6.6 10.8a15.1 15.1 0 006.6 6.6l2.2-2.2a1 1 0 011-.25 11.4 11.4 0 003.6.57 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.45.57 3.57a1 1 0 01-.25 1z"/></svg>',
+  hang: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85a1 1 0 01-1.41-.02L.29 13.08a1 1 0 010-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67a1 1 0 010 1.41l-2.48 2.48a1 1 0 01-1.41.02 11.3 11.3 0 00-2.66-1.85 1 1 0 01-.56-.9v-3.1A15 15 0 0012 9z"/></svg>',
+  mic: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>',
+  micOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 9v2a3 3 0 005.1 2.1M15 9.3V6a3 3 0 00-5.9-.7M5.5 11a6.5 6.5 0 0010.6 5M18.5 11c0 .7-.1 1.3-.3 1.9M12 17.5V21M3 3l18 18"/></svg>',
+  cam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="M15.5 10.5l6-3.5v10l-6-3.5z"/></svg>',
+  flip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0114-5.3L20 9M20 4v5h-5M20 12a8 8 0 01-14 5.3L4 15M4 20v-5h5"/></svg>'
+};
+
+/* ---------- boutons de l'appli ---------- */
+function callAct(act, b) {
+  if (act === "callstart") { if (b.dataset.id) closeSheet(null); callStart(b.dataset.v === "video", b.dataset.id || convOf()); return true; }
+  return false;
+}
+window.addEventListener("pagehide", () => { if (call) callHang(); });
 
 /* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
@@ -7986,6 +8337,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:46-->
+<!--ofq-end:47-->
 </body>
 </html>
