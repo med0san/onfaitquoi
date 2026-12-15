@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:45-->
+<!--ofq-build:46-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -990,7 +990,7 @@ body.demo-on .sheet .sheet-box, body.demo-on .sheet > div { margin-bottom: 150px
 
 <script>
 "use strict";
-const BUILD = 45;
+const BUILD = 46;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4303,7 +4303,7 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
-  { v: 45, d: "15 déc.", t: "Tutos animés, street et synchro plus sûre", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe", "Tutos animés : dans ❓ Aide, touche ▶ Me montrer, un doigt te montre où appuyer dans l'appli", "Deux téléphones sur le même profil : les séances, repas et pesées se fusionnent au lieu de s'écraser", "Nouveau profil : le groupe de la salle est choisi par défaut, et un rappel évite de créer un 2e profil par erreur"] },
+  { v: 46, d: "15 déc.", t: "Tutos animés, street et synchro plus sûre", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe", "Tutos animés : dans ❓ Aide, touche ▶ Me montrer, un doigt te montre où appuyer dans l'appli", "Deux téléphones sur le même profil : les séances, repas et pesées se fusionnent au lieu de s'écraser", "Nouveau profil : le groupe de la salle est choisi par défaut, et un rappel évite de créer un 2e profil par erreur"] },
   { v: 44, d: "15 déc.", t: "IA pour tout le groupe + fiches corrigées", items: ["Le chef peut partager sa clé Gemini : toute l'équipe a l'IA (photo des plats, coach), sans voir la clé", "Fiches d'exercices corrigées : rowing à la serviette, tirage élastique, goblet squat, kickback, gainage… ont maintenant leurs vraies consignes", "Les remplaçants proposés respectent le matériel (plus de tractions proposées pour un exercice maison)"] },
   { v: 43, d: "15 déc.", t: "Encore plus", items: [
     "🤖 Avis du coach IA à la fin de ta séance : ce qui était bien, où monter la charge, quoi surveiller.",
@@ -7986,6 +7986,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:45-->
+<!--ofq-end:46-->
 </body>
 </html>
