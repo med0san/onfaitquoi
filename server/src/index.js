@@ -654,6 +654,7 @@ export class DB extends DurableObject {
         { name: "profil", description: "Les stats d'un membre", options: [{ type: 3, name: "membre", description: "Son prénom", required: true }] },
         { name: "disques", description: "Quels disques mettre de chaque côté de la barre", options: [{ type: 10, name: "charge", description: "Charge totale en kg (barre comprise)", required: true }, { type: 10, name: "barre", description: "Poids de la barre (20 par défaut)", required: false, choices: [{ name: "Olympique 20 kg", value: 20 }, { name: "15 kg", value: 15 }, { name: "EZ 10 kg", value: 10 }, { name: "Courte 7 kg", value: 7 }] }] },
         { name: "appli", description: "Le lien de l'appli On fait quoi ?" },
+        { name: "code", description: "Le code pour rejoindre le groupe dans l'appli" },
       ];
       return json(await this.dApi(`/applications/${app}/commands`, "PUT", cmds));
     }
@@ -737,6 +738,7 @@ export class DB extends DurableObject {
   dAnswer(cmd, opt) {
     const C = 0xC7F29A, now = Date.now(), { people, logs } = this.dTeam(), list = Object.values(people);
     const wk = weekKey(), inWeek = l => l.date >= wk;
+    if (cmd === "code") return { embeds: [{ color: C, title: "🔑 Code du groupe", description: `**${this.dGroup()}**\n\nNouveau ? Dans l'appli : « Je suis nouveau » › « Rejoindre un groupe avec son code ». Med valide ta demande.\n[Ouvrir l'appli](${SITE}) · [APK Android](${SITE}OnFaitQuoi.apk)` }] };
     if (cmd === "appli") return { embeds: [{ color: C, title: "📲 On fait quoi ? · Passione", description: `[Ouvrir l'appli](${SITE})\n\niPhone : ouvre le lien dans Safari › Partager › Sur l'écran d'accueil.\nAndroid : [installer l'appli](${SITE}OnFaitQuoi.apk).`, url: SITE }] };
     if (cmd === "salle") {
       const here = list.filter(p => p.gym && p.gym.at > now - 3 * 36e5 && !(p.gym.out > p.gym.at)).sort((a, b) => a.gym.at - b.gym.at);

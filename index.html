@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:44-->
+<!--ofq-build:45-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -961,7 +961,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 44;
+const BUILD = 45;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4273,6 +4273,7 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 45, d: "15 déc.", t: "Street pour tout le groupe", items: ["Nouveau bouton 🏙️ Street dans Séance : 8 séances au poids du corps (full body, haut, bas, HIIT) pour aller au parc ensemble", "Sur Discord, /code donne le code du groupe"] },
   { v: 44, d: "15 déc.", t: "IA pour tout le groupe + fiches corrigées", items: ["Le chef peut partager sa clé Gemini : toute l'équipe a l'IA (photo des plats, coach), sans voir la clé", "Fiches d'exercices corrigées : rowing à la serviette, tirage élastique, goblet squat, kickback, gainage… ont maintenant leurs vraies consignes", "Les remplaçants proposés respectent le matériel (plus de tractions proposées pour un exercice maison)"] },
   { v: 43, d: "15 déc.", t: "Encore plus", items: [
     "🤖 Avis du coach IA à la fin de ta séance : ce qui était bien, où monter la charge, quoi surveiller.",
@@ -6949,6 +6950,15 @@ function homeSheet() {
     <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
 
+/* ---------- séances street (parc, barres) pour tout le groupe ---------- */
+const STREET_LIST = ["fbA", "fbB", "fbC", "upA", "upB", "lowA", "lowB", "hiit"];
+function streetSheet() {
+  const list = STREET_LIST.filter(id => SESSIONS[id]);
+  return `<p class="eyebrow">Au parc ou dehors</p><h3 id="sheet-h" style="margin-top:6px">🏙️ Séance street</h3><p class="small muted" style="margin-top:4px">Poids du corps : barre de traction, barres parallèles, un banc. Ta séance compte comme les autres (stats, défi, XP).</p>
+    <div class="att-opts" style="margin-top:10px">${list.map(id => `<button type="button" class="att-opt" data-act="streetgo" data-v="${id}"><span>🏙️</span><b>${esc(SESSIONS[id].name)}</b><small class="muted" style="margin-left:auto">${esc(SESSIONS[id].focus || "")}</small></button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+
 /* ---------- actions ---------- */
 function moreAct(act, b) {
   const id = b.dataset.id, v = b.dataset.v;
@@ -6962,6 +6972,8 @@ function moreAct(act, b) {
     case "gallery": openSheet(gallerySheet()); return true;
     case "galvid": window.open(b.dataset.src, "_blank"); return true;
     case "home": openSheet(homeSheet()); return true;
+    case "streetopen": openSheet(streetSheet()); return true;
+    case "streetgo": (async () => { if (!SESSIONS[v]) return; if (!(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); hardRender(); window.scrollTo(0, 0); toast("🏙️ Séance street lancée"); })(); return true;
     case "homego": (async () => { if (!SESSIONS[v]) return; if (!(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); hardRender(); window.scrollTo(0, 0); toast("🏠 Séance maison lancée"); })(); return true;
     case "sortienew": openSheet(sortieSheet()); return true;
     case "sortieidea": { const t = $("#so-t"); if (t) t.value = v; return true; }
@@ -6999,6 +7011,7 @@ function seanceTools() {
     ${duoOn() ? "" : `<button type="button" data-act="duo">🤝 Duo</button>`}
     <button type="button" data-act="orm">📈 Max</button>
     ${state.draft && state.draft.date === todayKey() && !doneToday() ? `<button type="button" data-act="crowd">🏟️ Salle blindée</button>` : ""}
+    <button type="button" data-act="streetopen">🏙️ Street</button>
     <button type="button" data-act="home">🏠 Maison</button></div></div>`;
 }
 
@@ -7243,6 +7256,8 @@ const FAQ = [
     a: ["Barre d'outils de Séance › <b>🏟️ Salle blindée</b> : les exercices aux machines sont remplacés par des versions aux haltères ou à la barre."] },
   { q: "S'entraîner à la maison", k: "maison domicile sans materiel ferme vacances home", go: "seance",
     a: ["Barre d'outils de Séance › <b>🏠 Maison</b> : Full body, Haut, Bas ou Cardio HIIT, sans matériel."] },
+  { q: "Faire une séance street (parc)", k: "street parc dehors barre traction calisthenics street workout", go: "seance",
+    a: ["Barre d'outils de Séance › <b>🏙️ Street</b> : choisis Full body, Haut, Bas ou Cardio HIIT au poids du corps. Elle compte dans les stats et le défi comme une séance en salle."] },
   { q: "Les saisons", k: "saison classement mois champion 4 semaines", go: "equipe",
     a: ["Tous les 4 semaines, une saison : celui qui fait le plus de séances (puis de records) est champion et gagne le badge 👑.", "Le classement est dans <b>Équipe</b>."] },
   { q: "Mon rival de la semaine", k: "rival duel adversaire semaine contre", go: "equipe",
@@ -7783,6 +7798,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:44-->
+<!--ofq-end:45-->
 </body>
 </html>
