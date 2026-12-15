@@ -27,7 +27,10 @@ const tsOfId = id => parseInt(id.slice(0, 8), 36) || 0;
 
 export default {
   // dimanche soir : récap de la semaine sur Discord et dans l'appli
-  async scheduled(ev, env, ctx) { ctx.waitUntil(env.DB.get(env.DB.idFromName("ofq")).recapRun().catch(() => null)); },
+  async scheduled(ev, env, ctx) {
+    const db = env.DB.get(env.DB.idFromName("ofq"));
+    ctx.waitUntil((ev.cron === "0 19 * * 0" ? db.recapRun() : db.cronRun(ev.cron)).catch(() => null));
+  },
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     const u = new URL(req.url);
@@ -83,6 +86,7 @@ export class DB extends DurableObject {
       if (what === "emoji") return await this.emojiApi(req, a, b);
       if (what === "sugg") return await this.suggApi(req, a, b);
       if (what === "defi") return await this.defiApi(req, a, b);
+      if (what === "grp") return await this.grpApi(req, a, b);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -194,7 +198,7 @@ export class DB extends DurableObject {
     const pl = body.poll;
     if (pl && !to) {
       const q = clean(pl.q, 200).trim(), o = (Array.isArray(pl.o) ? pl.o : []).map(x => clean(x, 80).trim()).filter(Boolean).slice(0, 8);
-      if (q && o.length >= 2) msg.poll = { q, o, multi: !!pl.multi };
+      if (q && o.length >= 2) { msg.poll = { q, o, multi: !!pl.multi }; if (pl.kind === "heure") msg.poll.kind = "heure"; }
     }
     const rx = body.react;
     if (rx && MSG.test(String(rx.id || "")) && typeof rx.e === "string" && rx.e.length <= 40 && (/^:[a-z0-9_]{2,24}:$/.test(rx.e) || /\p{Extended_Pictographic}/u.test(rx.e))) msg.react = { id: String(rx.id), e: rx.e, on: rx.on !== false };
@@ -207,6 +211,7 @@ export class DB extends DurableObject {
     if (!t.trim() && !msg.media && !msg.gif && !msg.poll && !msg.vote && !msg.react && !msg.sticker) return json({ error: "empty" }, 400);
 
     this.sql.exec("INSERT OR REPLACE INTO msgs (grp, pair, ts, id, body) VALUES (?, ?, ?, ?, ?)", grp, pair, msg.ts, msg.id, JSON.stringify(msg));
+    if (msg.vote && !to) this.ctx.waitUntil(this.heureCheck(grp, msg.vote.p).catch(() => null));
     if (!msg.vote && !msg.react && !msg.edit) this.ctx.waitUntil(this.pushGroup(grp, mid, to ? [to] : null, { mn: msg.mn || [], msg }).catch(() => null));
     if (Math.random() < 0.05) this.sql.exec("DELETE FROM msgs WHERE ts < ?", Date.now() - KEEP);
     return json({ ok: true, msg });
@@ -337,7 +342,8 @@ export class DB extends DurableObject {
       if (!t.important && now - (+this.kget(k) || 0) < 15000) { diag[t.mid] = "regroupé"; return -1; }
       this.kset(k, String(now));
       let pl = null;
-      if (opts.test) pl = { web_push: 8030, notification: { title: "🔔 Test réussi", body: "Les notifications marchent sur ce téléphone 👍", navigate: SITE, tag: "test" }, ofq: { test: 1 } };
+      if (opts.test && opts.text) pl = { web_push: 8030, notification: { title: "On fait quoi ?", body: opts.text, navigate: SITE, tag: "rappel" }, ofq: { test: 1 } };
+      else if (opts.test) pl = { web_push: 8030, notification: { title: "🔔 Test réussi", body: "Les notifications marchent sur ce téléphone 👍", navigate: SITE, tag: "test" }, ofq: { test: 1 } };
       else if (opts.msg) {
         const n = opts.note || this.note(grp, opts.msg), title = t.ping ? `📣 ${n.nm} t'a mentionné` : n.title;
         pl = { web_push: 8030, notification: { title, body: n.body, navigate: SITE + "#chat", tag: "chat" }, ofq: { chat: 1, m: { id: opts.msg.id, mid: opts.msg.mid, ts: opts.msg.ts, to: opts.msg.to || null, mn: opts.msg.mn || [], title, n: n.body } } };
@@ -446,6 +452,62 @@ export class DB extends DurableObject {
     } else return json({ error: "bad" }, 400);
     this.kset(kk, box);
     return json(box);
+  }
+
+  // ---------- infos du groupe (playlist) ----------
+  async grpApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
+    const kk = "grp/" + grp, info = this.kjson(kk) || {};
+    if (req.method === "GET") return json(info);
+    if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;
+    let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (body && typeof body.playlist === "string") {
+      const u = body.playlist.trim().slice(0, 300);
+      if (u && !/^https:\/\/[\w.-]+\/[^\s<>"]*$/.test(u)) return json({ error: "url" }, 400);
+      info.playlist = u; info.by = mid; info.at = Date.now();
+      if (u) this.ctx.waitUntil(this.discordFeed(grp, `🎧 ${this.nameOf(grp, mid)} a mis la playlist du groupe : ${u}`).catch(() => null));
+    }
+    this.kset(kk, info);
+    return json(info);
+  }
+  // sondage « À quelle heure ? » : le bot annonce l'heure qui gagne
+  async heureCheck(grp, pid) {
+    const r = this.one("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND id = ?", grp, pid); if (!r) return;
+    const poll = JSON.parse(r.body); if (!poll.poll || poll.poll.kind !== "heure" || Date.now() - poll.ts > 12 * 36e5) return;
+    const last = {};
+    for (const x of this.all("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND ts >= ? ORDER BY ts", grp, poll.ts)) { const m = JSON.parse(x.body); if (m.vote && m.vote.p === pid) last[m.mid] = m.vote.o; }
+    const cnt = poll.poll.o.map(() => 0); Object.values(last).forEach(o => (o || []).forEach(i => { if (cnt[i] != null) cnt[i]++; }));
+    const total = Object.keys(last).length, best = cnt.reduce((bi, c, i) => c > cnt[bi] ? i : bi, 0);
+    if (total < 3 || !cnt[best] || /pas ce soir/i.test(poll.poll.o[best])) return;
+    const k = "heure/" + pid, prev = this.kget(k);
+    if (prev === String(best)) return;
+    this.kset(k, String(best));
+    await this.discordFeed(grp, `⏰ Ce soir, c'est **${poll.poll.o[best]}** à la salle (${cnt[best]} vote${cnt[best] > 1 ? "s" : ""} sur ${total}) 💪`);
+  }
+  // rappels perso (toutes les 15 min) et rappel du défi le vendredi
+  async cronRun(cron) {
+    const grp = this.dGroup(), now = Date.now();
+    if (cron === "0 18 * * 5") {
+      const d = this.kjson("defi/" + grp); if (!d || d.wk !== weekKey()) return;
+      for (const r of this.all("SELECT mid FROM backups WHERE grp = ?", grp)) {
+        const left = d.goal - ((d.prog || {})[r.mid] || 0); if (left <= 0) continue;
+        await this.pushGroup(grp, null, [r.mid], { text: `🏆 Défi « ${d.t} » : il te reste ${left} ${d.unit} avant dimanche soir !`, test: true }).catch(() => null);
+      }
+      return;
+    }
+    for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
+      let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
+      if (!Array.isArray(p.rem) || !p.rem.length || !p.sub) continue;
+      const local = new Date(now - (+p.tz || 0) * 60000), hm = local.getUTCHours() * 60 + local.getUTCMinutes(), dow = local.getUTCDay(), day = local.toISOString().slice(0, 10);
+      for (const x of p.rem.slice(0, 8)) {
+        const [h, m] = String(x.h || "").split(":").map(Number); if (!(h >= 0)) continue;
+        const t = h * 60 + (m || 0); if (!Array.isArray(x.days) || !x.days.includes(dow) || hm < t || hm - t >= 15) continue;
+        const k = `remsent/${grp}/${r.mid}/${x.id}`; if (this.kget(k) === day) continue;
+        this.kset(k, day);
+        await this.pushGroup(grp, null, [r.mid], { text: `⏰ ${String(x.t).slice(0, 40)}`, test: true }).catch(() => null);
+      }
+    }
   }
 
   // ---------- bot Discord ----------

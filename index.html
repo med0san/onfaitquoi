@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:41-->
+<!--ofq-build:42-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -847,6 +847,71 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .recap-rk { width: 22px; text-align: center; }
 .f-rx { display: inline-block; margin-left: 8px; padding: 1px 7px; border-radius: 99px; background: rgba(88,101,242,.22); font-size: 12.5px; white-space: nowrap; }
 .pc-avail { margin-top: 8px; font-size: 14px; font-weight: 650; }
+
+/* navigation 5 onglets + nouveautés */
+.suivi-seg { margin-top: 12px; position: sticky; top: calc(var(--sb, 0px) + 4px); z-index: 5; background: rgba(var(--bg-rgb), .92); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.suivi-seg button { font-size: 13.5px; padding: 0 6px; }
+.tools-card .tool-row.first { margin-top: 0; padding-top: 0; border-top: 0; flex-wrap: wrap; }
+.tools-card .tool-row button { flex: 1 1 30%; min-width: 92px; }
+.tool-row button.on { background: rgba(35,165,90,.2); border-color: #23a55a; }
+.team-strip { display: flex; gap: 14px; overflow-x: auto; padding: 14px 2px 6px; margin: 0 -4px; scrollbar-width: none; }
+.team-strip::-webkit-scrollbar { display: none; }
+.ts-m { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: var(--ink); font: inherit; }
+.ts-av { position: relative; }
+.ts-av .av { width: 56px !important; height: 56px !important; font-size: 22px !important; }
+.ts-av .pc-dot { width: 18px; height: 18px; border-width: 3px; border-color: var(--bg); right: -2px; bottom: 0; }
+.ts-m b { font-size: 12.5px; max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ts-m small { font-size: 11px; color: var(--muted); max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hof-r { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.hof-ex { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hof-who { display: inline-flex; align-items: center; gap: 6px; }
+.hof-who .av { width: 24px; height: 24px; font-size: 11px; }
+.hof-v { font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.xp-rows { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.xp-r { display: flex; align-items: center; gap: 10px; }
+.xp-r .av { width: 30px; height: 30px; font-size: 13px; }
+.xp-mid { flex: 1; min-width: 0; }
+.xp-mid small { color: var(--muted); }
+.me-top { margin-top: 14px; border-radius: 22px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); padding: 0 16px 14px; cursor: pointer; }
+.me-ban { height: 70px; margin: 0 -16px; background-size: cover; background-position: center; }
+.me-row { display: flex; align-items: flex-end; gap: 12px; margin-top: -26px; }
+.me-row .av { width: 64px !important; height: 64px !important; font-size: 26px !important; box-shadow: 0 0 0 4px var(--surface); }
+.me-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; padding-top: 30px; }
+.me-acts { border-top: 0; padding-top: 0; }
+.me-txt b { font-family: var(--display); font-size: 21px; }
+.me-txt small { color: var(--muted); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.me-lv { flex: none; font-size: 13px; font-weight: 750; padding: 4px 10px; border-radius: 99px; background: rgba(var(--acc-rgb), .15); color: var(--lime); }
+.me-xp { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; margin-top: 12px; }
+.me-xp i { display: block; height: 100%; background: var(--lime); border-radius: 4px; }
+.big-w { font-family: var(--display); font-size: 44px; font-weight: 800; }
+.big-w small { font-size: 18px; color: var(--muted); }
+.orm-big { text-align: center; margin-top: 16px; display: flex; flex-direction: column; gap: 2px; }
+.orm-big b { font-family: var(--display); font-size: 52px; font-weight: 800; color: var(--lime); }
+.orm-big b small { font-size: 20px; }
+.orm-tab { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 14px; }
+.orm-tab div { text-align: center; padding: 8px 4px; border-radius: 12px; background: var(--surface-2); display: flex; flex-direction: column; }
+.orm-tab b { font-size: 13px; color: var(--muted); } .orm-tab span { font-weight: 800; font-size: 15px; } .orm-tab small { font-size: 10.5px; color: var(--muted); }
+.wu-bar { width: min(100%, 420px); height: 6px; border-radius: 3px; background: var(--surface-2); margin-top: 22px; overflow: hidden; }
+.wu-bar i { display: block; height: 100%; background: var(--lime); }
+.wu-name { margin-top: 40px; font-family: var(--display); font-size: 28px; font-weight: 800; text-align: center; max-width: 420px; }
+.cs-list { max-height: 42vh; overflow-y: auto; margin-top: 8px; border: 1px solid var(--line); border-radius: 14px; }
+.cs-it { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+.cs-it input { width: 20px; height: 20px; accent-color: var(--lime); }
+.cs-it[hidden] { display: none; }
+.cs-mine { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.adapt { border-color: rgba(var(--acc-rgb), .45); }
+.prog-svg { width: 100%; height: 110px; margin-top: 8px; }
+.prog-leg { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; }
+.prog-leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+.water { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 10px; font-size: 22px; }
+.water span { opacity: .22; filter: grayscale(1); } .water span.on { opacity: 1; filter: none; }
+.pp-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.pp-cmp figure { margin: 0; } .pp-cmp img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: 12px; }
+.pp-cmp figcaption { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
+.pp-strip { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; }
+.pp-th { flex: none; width: 56px; height: 72px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: none; }
+.pp-th img { width: 100%; height: 100%; object-fit: cover; }
+.rem-list { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -864,11 +929,10 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 <nav class="tabs" aria-label="Navigation">
   <div class="in">
     <button type="button" data-tab="seance"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 7v10M18 7v10M3 9.5v5M21 9.5v5M6 12h12"/></svg>Séance</button>
-    <button type="button" data-tab="jours"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="3.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="3.5" width="5" height="5" rx="1.2"/><rect x="15.5" y="3.5" width="5" height="5" rx="1.2"/><rect x="3.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="9.5" width="5" height="5" rx="1.2" fill="currentColor"/><rect x="15.5" y="9.5" width="5" height="5" rx="1.2"/><rect x="3.5" y="15.5" width="5" height="5" rx="1.2"/><rect x="9.5" y="15.5" width="5" height="5" rx="1.2"/></svg>Jours</button>
-    <button type="button" data-tab="repas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="13" r="7"/><circle cx="12" cy="13" r="3.5"/><path d="M12 3v2"/></svg>Repas</button>
-    <button type="button" data-tab="labo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6M10 3v6l-5.5 9.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7.5 15h9"/></svg>Labo</button>
+    <button type="button" data-tab="equipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg>Équipe</button>
     <button type="button" data-tab="chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12.5c0 4-3.6 7-8 7-1.2 0-2.3-.2-3.3-.6L4 20l1.2-3.6C4.4 15.2 4 13.9 4 12.5c0-4 3.6-7.5 8-7.5s8 3.5 8 7.5z"/><path d="M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01" stroke-width="2.8"/></svg>Tchat</button>
-    <button type="button" data-tab="profils"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14.5c2.3 0 4 1.5 4.5 4"/></svg>Profils</button>
+    <button type="button" data-tab="suivi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5M4 19h16"/><path d="M7.5 14.5l3.5-4 3 2.5 5-6"/></svg>Suivi</button>
+    <button type="button" data-tab="moi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg>Moi</button>
   </div>
 </nav>
 
@@ -878,7 +942,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 
 <script>
 "use strict";
-const BUILD = 41;
+const BUILD = 42;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1227,7 +1291,8 @@ const avatar = (m, lg) => { const u = photoUrl(m); return `<span class="av${lg ?
 
 function render(keepScroll) {
   const y = window.scrollY;
-  const v = { seance: viewSeance, jours: viewJours, repas: viewRepas, labo: viewLabo, chat: viewChat, profils: viewProfils }[tab];
+  tab = goTab(tab);
+  const v = { seance: viewSeance, equipe: viewEquipe, chat: viewChat, suivi: viewSuivi, moi: () => viewProfils("moi") }[tab] || viewSeance;
   const who = state.me ? state.me : "all";
   const st = streakWeeks(who);
   $("#app").innerHTML = `<header class="top"><div class="brand"><i>?</i>On fait quoi ?</div>
@@ -1238,7 +1303,7 @@ function render(keepScroll) {
   if (keepScroll) window.scrollTo(0, y);
   afterRender(); segFocus(); updateChatBadge();
 }
-function go(t) { tab = t; animate = true; render(); window.scrollTo(0, 0); }
+function go(t) { tab = goTab(t); animate = true; render(); window.scrollTo(0, 0); }
 
 function afterRender() {
   document.querySelectorAll("[data-count]").forEach(el => {
@@ -1325,7 +1390,7 @@ function viewSeance() {
   }
   h += installBanner();
   h += notifBanner();
-  h += duoCard() + gymCard() + recapCard() + defiCard();
+  h += adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -1358,7 +1423,7 @@ function viewSeance() {
   if (state.me && state.me !== "all" && here.some(m => m.id === state.me)) h += readyCard(state.me);
 
   h += `<div class="card"><div class="row between"><h3>Échauffement</h3><span class="tag">8 min</span></div>
-    <p class="ex-tip">5 min de vélo ou de rameur, puis 2 séries légères sur le premier exercice (la moitié puis les trois quarts de ta charge).</p></div>`;
+    <p class="ex-tip">5 min de vélo ou de rameur, puis 2 séries légères sur le premier exercice (la moitié puis les trois quarts de ta charge).</p><button type="button" class="btn ghost sm" style="margin-top:10px" data-act="wuguide">▶ Échauffement guidé (6 min)</button></div>`;
 
   s.items.forEach(([, slot, only], i) => {
     const who = here.filter(m => !only || m.goal === only);
@@ -1375,7 +1440,7 @@ function viewSeance() {
       const rv = d.rir && d.rir[m.id] && d.rir[m.id][i], allDone = sets.slice(0, t.sets).every(x => x.done);
       const kgLab = e.k === "assist" ? "aide" : e.k === "bw" ? "lest" : "kg";
       h += `<div class="person"><div class="person-head"><span class="dot" style="background:${esc(m.color)}"></span><b>${esc(m.name)}</b><span class="target">${t.sets} × ${esc(t.reps)}</span><span class="small muted">repos ${fmtRest(t.rest)}</span></div>
-        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""}</p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
+        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""} <button type="button" class="linkbtn" data-act="rest" data-id="${esc(exId)}" data-def="${t.rest}">⏱️ Repos ${fmtS(restFor(exId, t.rest))}</button></p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
       sets.slice(0, t.sets).forEach((st, si) => {
         const base = `data-m="${esc(m.id)}" data-i="${i}" data-s="${si}"`;
         h += `<div class="set${st.done ? " done" : ""}"><span class="n">${si + 1}</span>
@@ -1394,6 +1459,7 @@ function viewSeance() {
   h += `<div class="card glow"><h3>Pour finir</h3>${here.map(m => { const c = cardioFor(m, d.sessionId); return `<div class="person" style="border:0;margin-top:12px;padding-top:0"><div class="person-head"><span class="dot" style="background:${esc(m.color)}"></span><b>${esc(m.name)}</b><span class="target">${esc(c.t)}</span></div><p class="hint" style="margin-bottom:0">${esc(c.d)}</p>${m.marathon ? `<button type="button" class="btn ghost sm" style="margin-top:10px" data-act="run" data-id="${esc(m.id)}">👟 Noter ma course</button>` : ""}</div>`; }).join("")}</div>`;
   h += `<div style="display:grid;gap:10px;margin-top:20px"><button type="button" class="btn primary block" data-act="finish">Terminer la séance</button>
     <button type="button" class="btn ghost block" data-act="pick">Faire une autre séance</button></div>`;
+  h += cardioCard() + customCard();
   if (!storageOk) h += `<p class="small muted" style="margin-top:14px">Ce navigateur ne garde pas les données : utilise l'appli installée.</p>`;
   return h;
 }
@@ -1444,7 +1510,7 @@ function viewJours() {
   const days = new Set(yearLogs.map(l => l.date));
   const prDays = new Set(yearLogs.filter(l => Object.entries(l.prs || {}).some(([mid, a]) => (who === "all" || mid === who) && a.length)).map(l => l.date));
   const t = tonnage(yearLogs, who);
-  let h = recapCard() + defiCard() + `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
+  let h = `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
     <div class="yearbar"><button type="button" class="iconbtn" data-act="year" data-d="-1" aria-label="Année précédente">${ICON.left}</button>
       <div style="text-align:center"><h1>${y}</h1><p class="muted small" style="margin-top:2px"><span data-count="${days.size}">0</span> séances</p></div>
       <button type="button" class="iconbtn" data-act="year" data-d="1" aria-label="Année suivante">${ICON.right}</button></div>
@@ -1453,7 +1519,7 @@ function viewJours() {
     <div class="bigstats"><div class="tile"><div class="v" data-count="${prDays.size}">0</div><div class="k">jours de record</div></div>
       <div class="tile"><div class="v"><span data-count="${t / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div>
       <div class="tile"><div class="v"><span data-count="${streakWeeks(who)}">0</span><small>sem.</small></div><div class="k">d'affilée</div></div></div>`;
-  if (y === new Date().getFullYear()) h += weekCard(who) + (who === "all" ? leaderboard() : "");
+  if (y === new Date().getFullYear()) h += weekCard(who);
   // mois
   const first = new Date(y, calMonth, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, calMonth + 1, 0).getDate(), tk = todayKey();
   const myMiss = state.me && state.me !== "all" && (who === "all" || who === state.me) ? bfAsk(state.me).length : 0;
@@ -1749,15 +1815,8 @@ function goalsFor(m) {
   if (m.goal === "seche" && !m.marathon && !m.goalWeight) out.push(`<div class="card" style="background:rgba(0,0,0,.2)"><b>Sèche</b><p class="small muted" style="margin-top:8px">Perdre du gras en gardant le muscle : charges lourdes, 2 g de protéines par kilo, et ta cible de calories. Ajoute un poids visé dans « Modifier » pour suivre ta progression.</p></div>`);
   return out.join("");
 }
-function viewProfils() {
-  const all = state.logs, prs = all.reduce((a, l) => a + Object.values(l.prs || {}).reduce((x, y) => x + y.length, 0), 0);
-  let h = `<p class="eyebrow" style="margin-top:12px">Groupe · ${esc(curGroup().name)}</p><h1 style="margin-top:6px">Profils</h1>
-    <div class="bigstats"><div class="tile"><div class="v" data-count="${new Set(all.map(l => l.date)).size}">0</div><div class="k">séances</div></div>
-    <div class="tile"><div class="v" data-count="${prs}">0</div><div class="k">records</div></div>
-    <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
-  h += requestsCard();
-  const order = member(state.me) ? [member(state.me), ...teamMembers().filter(x => x.id !== state.me)] : teamMembers();
-  order.forEach((m, idx) => {
+function memberAcc(m, idx) {
+  let h = "";
     const t = macros(m), w = curWeight(m), b = bmi({ ...m, weight: w });
     h += `<details class="acc"${idx === 0 ? " open" : ""}><summary><span class="row">${avatar(m, true)}<span><b style="font-size:19px;font-family:var(--display)">${esc(m.name)}</b><br><span class="small muted">${esc(GOALS[m.goal].label)} · ${m.height} cm · ${fmt(w)} kg</span></span></span></summary><div class="body">
       <div class="grid2"><div class="tile"><div class="v">${fmt(b)}</div><div class="k">IMC${b < 18.5 ? " · sous le normal" : b >= 25 ? " · surpoids léger" : " · normal"}</div></div>
@@ -1786,7 +1845,16 @@ function viewProfils() {
         <label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="marathon" data-id="${esc(m.id)}"${m.marathon ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> Prépare un marathon (ajoute la course aux fins de séance)</label>
         </div></details>` : ""}
     </div></details>`;
-  });
+  return h;
+}
+function viewProfils(mode) {
+  if (mode !== "moi") mode = "moi";
+  const all = state.logs, prs = all.reduce((a, l) => a + Object.values(l.prs || {}).reduce((x, y) => x + y.length, 0), 0);
+  const meM0 = member(state.me);
+  let h = `<p class="eyebrow" style="margin-top:12px">Mon compte</p><h1 style="margin-top:6px">Moi</h1>`;
+  if (meM0) h += meCardTop(meM0);
+  h += requestsCard();
+  if (meM0) h += memberAcc(meM0, 0);
 
 
   const ns = notifState(), meM = member(state.me);
@@ -2537,6 +2605,7 @@ function ingest(msgs, isLive) {
     if (d.k === "pin") { pinGot(d); continue; }
     if (d.k === "gym") { gymGot(d); continue; }
     if (d.k === "defi") { defiFetch(true); continue; }
+    if (d.k === "car") { carGot(d); continue; }
     if (d.k === "duo" || d.k === "dset") { const did = d._id || d.at + d.from + d.k + (d.s || ""); if (Date.now() - (d.at || 0) > 300000 || duoSeen.has(did)) continue; duoSeen.add(did); d.k === "duo" ? duoGot(d) : duoSetGot(d); continue; }
     if (d.k === "prof") { if (inRoster(d.from)) setTimeout(() => syncNow(), 800); continue; }
     if (state.sync.seen.includes(d._id)) continue;
@@ -2590,6 +2659,7 @@ function myPayload() {
     runs: (state.runs || []).filter(r => r.mid === state.me),
     sub: state.me && state.subs[state.me] || null,
     gym: state.gym && state.gym[state.me] || null,
+    rem: state.rem || [], tz: new Date().getTimezoneOffset(), cs: state.customSess || [],
     roster: isLeader() && Array.isArray(g.roster) ? { ids: g.roster, v: g.rv || 1, name: g.name, ni: !!g.noInvis } : null,
     dnd: state.notifConf ? { until: +state.notifConf.dndUntil || 0, quiet: state.notifConf.quiet || null, tz: new Date().getTimezoneOffset(), only: !!state.notifConf.only, off: !!state.notifConf.off, muteTeam: !!state.notifConf.muteTeam } : null
   };
@@ -2610,6 +2680,7 @@ function absorb(p, who) {
   mergeOffs((p.offs || []).filter(x => x && x.mid === o)); mergeMeals((p.meals || []).filter(x => x && x.mid === o)); mergeRuns((p.runs || []).filter(x => x && x.mid === o));
   (p.members || []).forEach(m => mergeMember(m, o));
   if (p.sub && o) state.subs[o] = p.sub;
+  if (Array.isArray(p.cs) && o) registerCustom(p.cs, o);
   if (p.gym && o && o !== state.me && +p.gym.at > 0) { state.gym = state.gym || {}; const c = state.gym[o]; if (!c || p.gym.at > c.at || (p.gym.out || 0) > (c.out || 0)) state.gym[o] = { at: +p.gym.at, out: +p.gym.out || 0 }; }
 }
 let pushT = null, syncing = false;
@@ -2781,6 +2852,7 @@ function setupNative() {
     const plan = state.notif.on ? reminderPlan() : [];
     for (let i = 0; i < 8; i++) NATIVE.cancel(100 + i);
     plan.forEach(r => NATIVE.schedule(r.id, r.at, r.title, r.body));
+    for (let i = 300; i < 360; i++) NATIVE.cancel(i); remPlan().forEach(r => NATIVE.schedule(r.id, r.at, r.title, r.body));
     const subs = Object.entries(state.subs).filter(([mid]) => mid !== state.me).map(([mid, s]) => ({ mid, endpoint: s.endpoint }));
     const ios = reminderPlan(true).map(r => ({ at: r.at, n: r.title + " · " + r.body, d: r.day }));
     NATIVE.setFeed(curTopic(), owner(), state.me || "", JSON.stringify(subs), JSON.stringify(ios), state.notif.on ? 1 : 0);
@@ -4109,7 +4181,7 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "phsave"]);
+const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno"]);
 
 /* =================================================================
    v17 : journal des mises à jour, réglages machine, chrono de séance,
@@ -4118,6 +4190,16 @@ const KEEP_SHEET = new Set(["pin", "plbar", "defiidea", "defigo", "chrmode", "ph
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 42, d: "15 déc.", t: "Nouvelle appli, mieux rangée", items: [
+    "🧭 5 onglets : Séance · Équipe · Tchat · Suivi (Jours, Labo, Repas, Poids) · Moi.",
+    "👥 Équipe : qui est à la salle, dispo, covoiturage 🚗, défi, récap, niveaux ⭐, classement, fil, 🏅 records de la salle, 🎧 playlist du groupe.",
+    "⭐ Niveaux et XP : chaque séance, record et cardio fait monter ton niveau, de Débutant à GOAT 🐐.",
+    "📈 Max estimé (1RM) avec les charges à 50-95 %, ▶ échauffement guidé, ⏱️ repos réglable par exercice, 🧩 séances perso, 🏃 cardio.",
+    "🔁 Séance ratée ? L'appli propose de la rattraper le lendemain.",
+    "📉 Courbes de progression sur la carte de profil.",
+    "📸 Photos de progression (privées) dans Suivi › Poids, ⏰ rappels perso (créatine, eau…), 📸 story de la semaine à partager.",
+    "⏰ Sondage « À quelle heure ? » dans le tchat (＋) : le bot Discord annonce l'heure gagnante. Rappel du défi le vendredi.",
+    "📱 Android : nouvelle appli (20) avec un widget pour l'écran d'accueil."] },
   { v: 41, d: "15 déc.", t: "Règle du groupe", items: [
     "👻 Le chef peut désactiver le mode invisible pour tout le groupe (Profils › Ton groupe). Tout le monde est prévenu dans le tchat.",
     "🔄 Les mises à jour importantes s'installent maintenant tout de suite, sans attendre."] },
@@ -4433,7 +4515,7 @@ function sanitize(m) {
   if (m.gif && /^https:\/\/media[0-9]*\.giphy\.com\//.test(m.gif.url || "")) x.gif = { url: m.gif.url, mp4: /^https:\/\/media[0-9]*\.giphy\.com\//.test(m.gif.mp4 || "") ? m.gif.mp4 : "", w: +m.gif.w || 0, h: +m.gif.h || 0 };
   if (m.re && m.re.id) x.re = { id: String(m.re.id), mid: String(m.re.mid || ""), t: String(m.re.t || "").slice(0, 120) };
   if (Array.isArray(m.mn)) x.mn = m.mn.map(String).slice(0, 30);
-  if (m.poll && m.poll.q && Array.isArray(m.poll.o)) x.poll = { q: String(m.poll.q).slice(0, 200), o: m.poll.o.map(String).slice(0, 8), multi: !!m.poll.multi };
+  if (m.poll && m.poll.q && Array.isArray(m.poll.o)) { x.poll = { q: String(m.poll.q).slice(0, 200), o: m.poll.o.map(String).slice(0, 8), multi: !!m.poll.multi }; if (m.poll.kind === "heure") x.poll.kind = "heure"; }
   if (m.vote && m.vote.p) x.vote = { p: String(m.vote.p), o: (m.vote.o || []).map(Number).filter(n => n >= 0 && n < 8) };
   if (m.del) x.del = String(m.del);
   if (m.edit && m.edit.id) x.edit = { id: String(m.edit.id) };
@@ -5125,7 +5207,7 @@ function attachSheet() {
   const team = convOf() === "team";
   return `<p class="eyebrow">Tchat</p><h3 id="sheet-h" style="font-size:22px;margin-top:4px">Envoyer…</h3>
     <div class="att-opts att-grid"><label for="chat-cam" class="att-opt"><span>📸</span><b>Photo</b></label><label for="chat-film" class="att-opt"><span>🎥</span><b>Filmer</b></label><label for="chat-gal" class="att-opt"><span>🖼️</span><b>Galerie</b></label>
-    <button type="button" class="att-opt" data-act="gifopen"><span>🎞️</span><b>GIF</b></button>${team ? `<button type="button" class="att-opt" data-act="pollopen"><span>📊</span><b>Sondage</b></button><button type="button" class="att-opt" data-act="pingall"><span>📣</span><b>@everyone</b></button>` : ""}</div>
+    <button type="button" class="att-opt" data-act="gifopen"><span>🎞️</span><b>GIF</b></button>${team ? `<button type="button" class="att-opt" data-act="heure"><span>⏰</span><b>Heure de la salle</b></button>` : ""}${team ? `<button type="button" class="att-opt" data-act="pollopen"><span>📊</span><b>Sondage</b></button><button type="button" class="att-opt" data-act="pingall"><span>📣</span><b>@everyone</b></button>` : ""}</div>
     <p class="xs dim" style="margin-top:8px">Ce que tu as écrit dans la zone de texte part avec, en légende.</p>`;
 }
 document.addEventListener("change", e => {
@@ -5137,7 +5219,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || toolsAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -5809,7 +5891,7 @@ function gymSet(on) {
 function gymGot(d) {
   if (!d.from || !inRoster(d.from) || !d.g || !(+d.g.at > 0)) return;
   state.gym = state.gym || {}; const cur = state.gym[d.from];
-  if (!cur || +d.g.at > cur.at || (+d.g.out || 0) > (cur.out || 0)) { state.gym[d.from] = { at: +d.g.at, out: +d.g.out || 0 }; save(true); if (tab === "seance") softRender(); }
+  if (!cur || +d.g.at > cur.at || (+d.g.out || 0) > (cur.out || 0)) { state.gym[d.from] = { at: +d.g.at, out: +d.g.out || 0 }; save(true); if (tab === "seance" || tab === "equipe") softRender(); }
 }
 function gymCard() {
   if (!state.me || state.me === "all" || isPending()) return "";
@@ -5841,7 +5923,7 @@ let defi = null, defiAt = 0;
 async function defiFetch(force) {
   if (!state.me || isPending() || (!force && Date.now() - defiAt < 60000)) return;
   defiAt = Date.now();
-  try { const r = await fetch(DEFI_API + grpKey() + "?t=" + Date.now()); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(defi); defi = j; if (ch && (tab === "seance" || tab === "jours")) softRender(); } catch (e) {}
+  try { const r = await fetch(DEFI_API + grpKey() + "?t=" + Date.now()); if (!r.ok) return; const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(defi); defi = j; if (ch && (tab !== "chat")) softRender(); } catch (e) {}
 }
 async function defiPost(body) {
   try {
@@ -5901,7 +5983,7 @@ function toolsAct(act, b) {
   if (act === "defigo") {
     const t = (document.getElementById("df-t") || {}).value || "", g = num((document.getElementById("df-g") || {}).value), u = (document.getElementById("df-u") || {}).value || "";
     if (t.trim().length < 2) { toast("Écris le défi"); return true; } if (!(g > 0)) { toast("Mets un objectif"); return true; }
-    defiPost({ set: { t: t.trim(), goal: g, unit: u.trim() } }).then(ok => { if (ok) { closeSheet(null); toast("🏆 Défi lancé !"); } }); return true;
+    defiPost({ set: { t: t.trim(), goal: g, unit: u.trim() } }).then(ok => { if (ok) { closeSheet(null); toast("🏆 Défi lancé !"); hardRender(); } }); return true;
   }
   if (act === "defiadd") { defiAdd(+b.dataset.v); return true; }
   if (act === "defiother") { defiOther(); return true; }
@@ -6027,6 +6109,8 @@ function profCard(mid) {
     ${bad.length ? `<button type="button" class="pc-badges" data-act="profbadges" data-id="${esc(mid)}" aria-label="Voir ses ${bad.length} badges">${bad.slice(0, 7).map(b => `<span title="${esc(b.n)}">${b.ic}</span>`).join("")}${bad.length > 7 ? `<em>+${bad.length - 7}</em>` : ""}</button>` : ""}
     ${m.bio ? `<div class="pc-box"><p class="pc-lbl">À propos de moi</p><p class="pc-bio">${esc(m.bio)}</p></div>` : ""}
     ${act ? `<div class="pc-box">${act.live ? `<p class="pc-lbl">En direct <span class="pc-live">EN DIRECT</span></p>` : `<p class="pc-lbl">Activité</p>`}<div class="pc-act"><span class="pc-act-ic">${act.ic}</span><div><b>${esc(act.t)}</b>${act.s ? `<small>${esc(act.s)}</small>` : ""}</div></div></div>` : ""}
+    ${(() => { const lv = levelOf(mid); return `<div class="pc-box"><div class="row between"><p class="pc-lbl">${lv.ic} Niveau ${lv.n} · ${esc(lv.name)}</p><small class="muted">${fmtInt(lv.xp)} XP</small></div><div class="me-xp" style="margin-top:8px"><i style="width:${(lv.p * 100).toFixed(0)}%"></i></div></div>`; })()}
+    ${progChart(mid)}
     <div class="pc-box"><div class="pc-stats">${profStats(m).map(([k, v]) => `<div><b>${esc(String(v))}</b><small>${esc(k)}</small></div>`).join("")}</div>
       <button type="button" class="pc-link" data-act="profstats" data-id="${esc(mid)}">Afficher toutes les statistiques ›</button></div>
     <div class="acts">${me ? `<button type="button" class="btn primary" data-act="profedit">✏️ Modifier le profil</button>` : `<button type="button" class="btn primary" data-act="profdm" data-id="${esc(mid)}">💬 Envoyer un message</button><button type="button" class="btn ghost" data-act="duoask" data-id="${esc(mid)}">🤝 S'entraîner ensemble</button>`}<button type="button" class="btn ghost" data-close>Fermer</button></div></div>`;
@@ -6159,7 +6243,7 @@ function duoPick() {
 let recap = null, recapAt = 0;
 async function recapFetch() {
   if (!state.me || Date.now() - recapAt < 10 * 60000) return; recapAt = Date.now();
-  try { const r = await fetch(OFQ_API + "recap/" + grpKey()); if (r.ok) { const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(recap); recap = j; if (ch && (tab === "jours" || tab === "seance")) softRender(); } } catch (e) {}
+  try { const r = await fetch(OFQ_API + "recap/" + grpKey()); if (r.ok) { const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(recap); recap = j; if (ch && (tab !== "chat")) softRender(); } } catch (e) {}
 }
 function recapCard() {
   recapFetch();
@@ -6175,7 +6259,7 @@ function recapCard() {
 let discRx = {}, discRxAt = 0;
 async function discRxFetch() {
   if (Date.now() - discRxAt < 120000) return; discRxAt = Date.now();
-  try { const r = await fetch(OFQ_API + "feedrx/" + grpKey()); if (!r.ok) return; const j = await r.json(); const map = {}; (j.items || []).forEach(x => { map[x.t] = x.r; }); const ch = JSON.stringify(map) !== JSON.stringify(discRx); discRx = map; if (ch && (tab === "seance" || tab === "jours")) softRender(); } catch (e) {}
+  try { const r = await fetch(OFQ_API + "feedrx/" + grpKey()); if (!r.ok) return; const j = await r.json(); const map = {}; (j.items || []).forEach(x => { map[x.t] = x.r; }); const ch = JSON.stringify(map) !== JSON.stringify(discRx); discRx = map; if (ch && (tab !== "chat")) softRender(); } catch (e) {}
 }
 function discRxHtml(text) {
   const r = discRx[text]; if (!r || !r.length) return "";
@@ -6189,6 +6273,470 @@ function socialAct(act, b) {
   if (act === "duoyes") { closeSheet(null); state.duo = { with: b.dataset.id, at: Date.now() }; duoLive = []; save(true); publish({ k: "duo", to: b.dataset.id, a: "ok" }); toast("🤝 Duo lancé !"); go("seance"); return true; }
   if (act === "duono") { closeSheet(null); publish({ k: "duo", to: b.dataset.id, a: "no" }); return true; }
   if (act === "duostop") { const d = state.duo; state.duo = null; save(true); if (d) publish({ k: "duo", to: d.with, a: "stop" }); softRender(); return true; }
+  return false;
+}
+
+/* =================================================================
+   NOUVEAUTÉS : niveaux/XP, max estimé, échauffement guidé, repos par
+   exercice, séances perso, cardio, programme qui s'adapte, courbes,
+   eau, photos de progression, rappels perso, covoiturage, playlist,
+   sondage d'heure, story de la semaine, widget Android.
+   ================================================================= */
+
+/* ---------- ⭐ Niveaux et XP ---------- */
+const LEVELS = [["🌱", "Débutant"], ["💪", "Régulier"], ["🔥", "Motivé"], ["🦾", "Costaud"], ["⚙️", "Machine"], ["🐺", "Bête"], ["🗿", "Titan"], ["👑", "Légende"], ["🐐", "GOAT"]];
+const xpNeed = n => Math.round(400 * Math.pow(n, 1.7));   // XP total pour atteindre le niveau n+1
+function xpOf(mid) {
+  const ls = state.logs.filter(l => l.entries && l.entries[mid]);
+  const days = new Set(ls.map(l => l.date)).size, prs = ls.reduce((a, l) => a + (((l.prs || {})[mid] || []).length), 0);
+  const m = member(mid), cardio = ((m && m.cardio) || []).length, st = streakWeeks(mid);
+  return days * 100 + prs * 40 + cardio * 40 + st * 30 + (((defi && defi.defi && defi.defi.prog) || {})[mid] >= ((defi && defi.defi && defi.defi.goal) || Infinity) ? 150 : 0);
+}
+function levelOf(mid) {
+  const xp = xpOf(mid); let n = 1; while (xpNeed(n) <= xp && n < 60) n++;
+  const lo = n === 1 ? 0 : xpNeed(n - 1), hi = xpNeed(n), L = LEVELS[Math.min(LEVELS.length - 1, n - 1)];
+  return { n, xp, next: hi, p: Math.max(0, Math.min(1, (xp - lo) / (hi - lo))), ic: L[0], name: L[1] };
+}
+function xpBoard() {
+  const rows = teamMembers().map(m => ({ m, l: levelOf(m.id) })).sort((a, b) => b.l.xp - a.l.xp);
+  if (!rows.length) return "";
+  return `<div class="card"><div class="row between"><h3>⭐ Niveaux</h3><span class="xs muted">séance +100 · record +40 · cardio +40</span></div>
+    <div class="xp-rows">${rows.map(x => `<div class="xp-r" data-act="prof" data-id="${esc(x.m.id)}" role="button">${avatar(x.m)}<div class="xp-mid"><div class="row between"><b>${esc(x.m.name)}</b><small>${x.l.ic} Niv. ${x.l.n} · ${esc(x.l.name)}</small></div><div class="defi-bar"><i style="width:${(x.l.p * 100).toFixed(0)}%;background:${esc(x.m.color || "var(--lime)")}"></i></div></div></div>`).join("")}</div></div>`;
+}
+
+/* ---------- 📈 Max estimé (1RM) ---------- */
+const epley = (kg, r) => r <= 1 ? kg : kg * (1 + r / 30);
+function bestOf(mid, exId) {
+  let best = null;
+  for (const l of state.logs) { const sets = l.entries && l.entries[mid] && l.entries[mid][exId]; if (!Array.isArray(sets)) continue;
+    for (const s of sets) { const kg = num(s && s.kg), r = num(s && s.reps); if (!(kg > 0) || !(r > 0) || r > 20) continue; const e = epley(kg, r); if (!best || e > best.e) best = { kg, r, e, d: l.date }; } }
+  return best;
+}
+function ormSheet(exId) {
+  const mid = state.me, done = {};
+  for (const l of state.logs) { const e = l.entries && l.entries[mid]; if (e) for (const id of Object.keys(e)) if (EX[id] && EX[id].k !== "time" && EX[id].k !== "bw") done[id] = 1; }
+  const ids = Object.keys(done).sort((a, b) => EX[a].n.localeCompare(EX[b].n));
+  exId = exId && done[exId] ? exId : ids[0];
+  const b = exId ? bestOf(mid, exId) : null, r25 = x => Math.round(x / 2.5) * 2.5;
+  return `<p class="eyebrow">Outil</p><h3 id="sheet-h" style="margin-top:6px">📈 Mon max estimé</h3>
+    ${ids.length ? `<select class="input" id="orm-ex" style="margin-top:12px" aria-label="Exercice">${ids.map(id => `<option value="${esc(id)}"${id === exId ? " selected" : ""}>${esc(EX[id].n)}</option>`).join("")}</select>` : `<p class="small muted" style="margin-top:10px">Note quelques séances avec des charges : ton max apparaîtra ici.</p>`}
+    ${b ? `<div class="orm-big"><b>${fmt(r25(b.e))}<small> kg</small></b><span>max estimé sur 1 répétition</span><small class="muted">d'après ${fmt(b.kg)} kg × ${b.r} le ${esc(shortDate(b.d))}</small></div>
+      <div class="orm-tab">${[95, 90, 85, 80, 75, 70, 60, 50].map(p => `<div><b>${p} %</b><span>${fmt(r25(b.e * p / 100))} kg</span><small>${p >= 90 ? "1-3 reps" : p >= 80 ? "4-6 reps" : p >= 70 ? "8-10 reps" : "échauffement"}</small></div>`).join("")}</div>` : ""}
+    <p class="lbl" style="margin-top:14px">Ou calcule à partir d'une série</p>
+    <div class="row" style="gap:8px"><div class="field" style="flex:1"><input id="orm-kg" inputmode="decimal" placeholder="80"><span>kg</span></div><div class="field" style="flex:1"><input id="orm-r" inputmode="numeric" placeholder="6"><span>reps</span></div></div>
+    <p class="small" id="orm-out" style="margin-top:8px"></p>
+    <p class="xs dim" style="margin-top:8px">Formule d'Epley : c'est une estimation, ne tente pas ton max sans pareur.</p>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+}
+document.addEventListener("change", e => { if (e.target && e.target.id === "orm-ex") openSheet(ormSheet(e.target.value)); });
+document.addEventListener("input", e => { if (e.target && (e.target.id === "orm-kg" || e.target.id === "orm-r")) { const kg = num($("#orm-kg").value), r = num($("#orm-r").value), o = $("#orm-out"); if (o) o.innerHTML = kg > 0 && r > 0 && r <= 20 ? `Max estimé : <b>${fmt(Math.round(epley(kg, r) / 2.5) * 2.5)} kg</b>` : ""; } });
+
+/* ---------- 🔥 Échauffement guidé ---------- */
+const WARMUP = [["Vélo ou rameur, tranquille", 180], ["Rotations des épaules (avant/arrière)", 40], ["Moulinets des bras", 30], ["Rotations du bassin", 30], ["Squats au poids du corps", 40], ["Fentes alternées", 40], ["Pompes lentes", 30], ["Gainage", 30]];
+let wu = null;
+function wuOpen() {
+  wu = { i: 0, left: WARMUP[0][1], run: false, iv: 0 };
+  let el = document.getElementById("wu-ov");
+  if (!el) { el = document.createElement("div"); el.id = "wu-ov"; el.className = "chrono-ov"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Échauffement guidé"); document.body.appendChild(el); el.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) { e.preventDefault(); wuAct(b.dataset.act); } }); }
+  el.classList.add("on"); wuDraw();
+}
+function wuDraw() {
+  const el = document.getElementById("wu-ov"); if (!el || !wu) return;
+  const [name, dur] = WARMUP[wu.i], tot = WARMUP.reduce((a, x) => a + x[1], 0), done = WARMUP.slice(0, wu.i).reduce((a, x) => a + x[1], 0) + (dur - wu.left);
+  el.innerHTML = `<div class="chr-top"><button type="button" class="chr-x" data-act="wux" aria-label="Fermer">✕</button><b>Échauffement · ${wu.i + 1}/${WARMUP.length}</b><span style="width:44px"></span></div>
+    <div class="wu-bar"><i style="width:${(done / tot * 100).toFixed(1)}%"></i></div>
+    <p class="wu-name">${esc(name)}</p>
+    <div class="chr-in" style="position:static;margin-top:20px"><b>${fmtS(wu.left)}</b><span>${wu.run ? "c'est parti" : "en pause"}</span></div>
+    <p class="small muted" style="margin-top:14px">Ensuite : ${wu.i + 1 < WARMUP.length ? esc(WARMUP[wu.i + 1][0]) : "ta séance 💪"}</p>
+    <div class="chr-acts"><button type="button" class="btn ghost" data-act="wuskip">Passer ›</button><button type="button" class="btn primary chr-go" data-act="wugo">${wu.run ? "Pause" : wu.left < dur ? "Reprendre" : "Démarrer"}</button></div>`;
+}
+function wuTick() {
+  if (!wu || !wu.run) return;
+  wu.left--; if (wu.left <= 3 && wu.left > 0) tone(660, .1);
+  if (wu.left <= 0) { tone(990, .3); vib(80); wu.i++; if (wu.i >= WARMUP.length) { wuAct("wux"); toast("Échauffement fini : à toi de jouer 💪"); speak("Échauffement terminé"); return; } wu.left = WARMUP[wu.i][1]; speak(WARMUP[wu.i][0]); }
+  wuDraw();
+}
+function wuAct(a) {
+  if (!wu) return;
+  if (a === "wux") { clearInterval(wu.iv); wu = null; const el = document.getElementById("wu-ov"); if (el) el.classList.remove("on"); return; }
+  if (a === "wugo") { wu.run = !wu.run; clearInterval(wu.iv); if (wu.run) { try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); } catch (e) {} if (wu.left === WARMUP[wu.i][1]) speak(WARMUP[wu.i][0]); wu.iv = setInterval(wuTick, 1000); } wuDraw(); return; }
+  if (a === "wuskip") { wu.i++; if (wu.i >= WARMUP.length) { wuAct("wux"); return; } wu.left = WARMUP[wu.i][1]; if (wu.run) speak(WARMUP[wu.i][0]); wuDraw(); }
+}
+
+/* ---------- ⏱️ Repos réglable par exercice ---------- */
+function restFor(exId, def) { const r = (state.restEx || {})[exId]; return r > 0 ? r : def; }
+function restSheet(exId, def) {
+  const cur = restFor(exId, def);
+  return `<h3 id="sheet-h">⏱️ Repos · ${esc((EX[exId] || {}).n || "")}</h3><p class="small muted" style="margin-top:4px">Le chrono de repos démarre avec cette durée après chaque série de cet exercice.</p>
+    <div class="chr-pre" style="justify-content:flex-start">${[45, 60, 75, 90, 120, 150, 180, 240].map(s => `<button type="button" data-act="restset" data-id="${esc(exId)}" data-v="${s}" aria-pressed="${cur === s}">${fmtS(s)}</button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-act="restset" data-id="${esc(exId)}" data-v="0">Durée conseillée (${fmtS(def)})</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+}
+
+/* ---------- 🧩 Séances perso ---------- */
+function registerCustom(list, owner) {
+  (list || []).forEach(c => { if (!c || !/^c_[a-z0-9]{4,20}$/.test(c.id) || !Array.isArray(c.ex)) return; const ex = c.ex.filter(id => EX[id]).slice(0, 12); if (!ex.length) return;
+    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `Séance perso${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => [id, i === 0 ? "main" : "acc"]), custom: 1 }; });
+}
+function customSheet(editId) {
+  const c = (state.customSess || []).find(x => x.id === editId) || { name: "", ex: [] }, sel = new Set(c.ex);
+  const groups = {}; Object.entries(EX).forEach(([id, e]) => { if (e.street) return; const g = e.m || e.g || "Autres"; (groups[g] = groups[g] || []).push([id, e]); });
+  return `<p class="eyebrow">Séance perso</p><h3 id="sheet-h" style="margin-top:6px">🧩 ${editId ? "Modifier ma séance" : "Créer ma séance"}</h3>
+    <input class="input" id="cs-name" maxlength="30" placeholder="Nom (ex. Bras du vendredi)" value="${esc(c.name)}" style="margin-top:12px">
+    <input type="search" class="input" id="cs-q" placeholder="Chercher un exercice…" style="margin-top:8px" autocomplete="off">
+    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n))}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span></label>`).join("")}</div>
+    <p class="xs muted" style="margin-top:6px">12 exercices max. Le premier coché est fait en lourd.</p>
+    <div class="acts"><button type="button" class="btn primary" data-act="cssave" data-id="${esc(editId || "")}">Enregistrer</button>${editId ? `<button type="button" class="btn ghost" data-act="csdel" data-id="${esc(editId)}">Supprimer</button>` : ""}<button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+document.addEventListener("input", e => { if (e.target && e.target.id === "cs-q") { const q = faqNorm(e.target.value); document.querySelectorAll(".cs-it").forEach(x => { x.hidden = q && !x.dataset.n.includes(q); }); } });
+function customCard() {
+  if (!state.me || state.me === "all") return "";
+  const list = state.customSess || [];
+  return `<div class="card"><div class="row between"><h3>🧩 Mes séances perso</h3><button type="button" class="swap" data-act="csnew">＋ Créer</button></div>
+    ${list.length ? `<div class="cs-mine">${list.map(c => `<div class="row between"><span><b>${esc(c.name)}</b><small class="muted"> · ${c.ex.length} exercices</small></span><span class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="csgo" data-id="${esc(c.id)}">Faire</button><button type="button" class="swap" data-act="csedit" data-id="${esc(c.id)}">✏️</button></span></div>`).join("")}</div>` : `<p class="small muted" style="margin-top:6px">Choisis tes exercices et garde ta séance en favori.</p>`}</div>`;
+}
+
+/* ---------- 🏃 Cardio ---------- */
+const CARDIO = [["tapis", "🏃 Tapis"], ["velo", "🚴 Vélo"], ["rameur", "🚣 Rameur"], ["elliptique", "〰️ Elliptique"], ["corde", "🪢 Corde"], ["course", "👟 Course dehors"]];
+function cardioSheet() {
+  return `<h3 id="sheet-h">🏃 Noter du cardio</h3><div class="chr-pre" style="justify-content:flex-start">${CARDIO.map(([k, l], i) => `<button type="button" data-act="cdtype" data-v="${k}" aria-pressed="${i === 0}">${l}</button>`).join("")}</div>
+    <div class="row" style="gap:8px;margin-top:12px"><div class="field" style="flex:1"><input id="cd-min" inputmode="numeric" placeholder="20"><span>min</span></div><div class="field" style="flex:1"><input id="cd-km" inputmode="decimal" placeholder="3,5"><span>km</span></div></div>
+    <p class="xs muted" style="margin-top:6px">La distance est facultative.</p>
+    <div class="acts"><button type="button" class="btn primary" data-act="cdsave">Enregistrer</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+function cardioCard() {
+  const m = member(state.me); if (!m || state.me === "all") return "";
+  const tk = todayKey(), wk = dKey(monday(new Date())), list = (m.cardio || []), today = list.filter(c => c.d === tk), week = list.filter(c => c.d >= wk);
+  const min = week.reduce((a, c) => a + (+c.min || 0), 0);
+  return `<div class="card"><div class="row between"><h3>🏃 Cardio</h3><button type="button" class="swap" data-act="cardio">＋ Noter</button></div>
+    <p class="small muted" style="margin-top:4px">${week.length ? `Cette semaine : ${min} min en ${week.length} fois` : "Tapis, vélo, rameur… note-le ici (+40 XP)."}</p>
+    ${today.map(c => `<div class="line"><span>${esc((CARDIO.find(x => x[0] === c.t) || ["", c.t])[1])}</span><span>${c.min} min${c.km ? ` · ${fmt(c.km)} km` : ""}</span></div>`).join("")}</div>`;
+}
+let cdType = "tapis";
+
+/* ---------- 🔁 Programme qui s'adapte ---------- */
+function missedSession() {
+  const m = member(state.me); if (!m || state.me === "all") return null;
+  const tk = todayKey(), today = fromKey(tk), mon = monday(today);
+  for (let d = new Date(today.getTime() - 864e5); d >= mon; d = new Date(d.getTime() - 864e5)) {
+    const k = dKey(d), sid = sessionFor(k);
+    if (!sid) continue;
+    if (logsOn(k).some(l => l.entries && l.entries[state.me]) || isOff(state.me, k)) return null;   // le dernier jour prévu est fait : rien à rattraper
+    const doneSince = state.logs.some(l => l.date > k && l.date <= tk && l.entries && l.entries[state.me] && l.sessionId === sid);
+    return doneSince ? null : { sid, k };
+  }
+  return null;
+}
+function adaptCard() {
+  const d = state.draft, ms = missedSession(), tk = todayKey();
+  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid]) return "";
+  const today = planned();
+  return `<div class="card adapt"><p class="small"><b>🔁 Tu as raté ${esc(SESSIONS[ms.sid].name)} ${esc(longDate(ms.k).split(" ")[0])}.</b> On la fait aujourd'hui${today && SESSIONS[today] ? ` à la place de ${esc(SESSIONS[today].name)}` : ""} ? Le reste de la semaine suit.</p>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button><button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;
+}
+
+/* ---------- 📉 Courbes de progression ---------- */
+function progChart(mid) {
+  const counts = {};
+  for (const l of state.logs) { const e = l.entries && l.entries[mid]; if (e) for (const id of Object.keys(e)) if (EX[id] && EX[id].k !== "time" && EX[id].k !== "bw") counts[id] = (counts[id] || 0) + 1; }
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0]).filter(id => counts[id] >= 2);
+  if (!top.length) return "";
+  const cols = ["var(--lime)", "#7dd3fc", "#f9a8d4"];
+  const series = top.map(id => { const pts = []; state.logs.filter(l => l.entries && l.entries[mid] && Array.isArray(l.entries[mid][id])).sort((a, b) => a.date.localeCompare(b.date)).forEach(l => { let b = 0; l.entries[mid][id].forEach(s => { const kg = num(s && s.kg), r = num(s && s.reps); if (kg > 0 && r > 0 && r <= 20) b = Math.max(b, epley(kg, r)); }); if (b) pts.push([fromKey(l.date).getTime(), b]); }); return { id, pts: pts.slice(-20) }; }).filter(s => s.pts.length >= 2);
+  if (!series.length) return "";
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), x0 = Math.min(...xs), x1 = Math.max(...xs) || x0 + 1;
+  const W = 300, H = 110;
+  return `<div class="pc-box"><p class="pc-lbl">Progression (max estimé)</p><svg viewBox="0 0 ${W} ${H}" class="prog-svg" role="img" aria-label="Courbes de progression">${series.map((s, i) => { const ys = s.pts.map(p => p[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const pt = p => `${((p[0] - x0) / (x1 - x0 || 1) * (W - 10) + 5).toFixed(1)},${(H - 8 - (p[1] - y0) / (y1 - y0 || 1) * (H - 24)).toFixed(1)}`;
+      return `<polyline points="${s.pts.map(pt).join(" ")}" fill="none" stroke="${cols[i]}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`; }).join("")}</svg>
+    <div class="prog-leg">${series.map((s, i) => { const a = s.pts[0][1], z = s.pts[s.pts.length - 1][1], dv = z - a; return `<span><i style="background:${cols[i]}"></i>${esc(EX[s.id].n)} <b>${fmt(Math.round(z / 2.5) * 2.5)} kg</b> <small style="color:${dv >= 0 ? "var(--lime)" : "#f87171"}">${dv >= 0 ? "+" : ""}${fmt(Math.round(dv * 10) / 10)}</small></span>`; }).join("")}</div></div>`;
+}
+
+/* ---------- 📸 Photos de progression (privées, gardées sur le téléphone) ---------- */
+function phDb() { return new Promise((ok, ko) => { try { const q = indexedDB.open("ofq-prog", 1); q.onupgradeneeded = () => q.result.createObjectStore("p", { keyPath: "id" }); q.onsuccess = () => ok(q.result); q.onerror = () => ko(q.error); } catch (e) { ko(e); } }); }
+async function progList() { const db = await phDb(); return new Promise(ok => { const r = db.transaction("p").objectStore("p").getAll(); r.onsuccess = () => ok((r.result || []).sort((a, b) => a.d.localeCompare(b.d))); r.onerror = () => ok([]); }); }
+async function progPut(o) { const db = await phDb(); return new Promise((ok, ko) => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").put(o); tx.oncomplete = ok; tx.onerror = () => ko(tx.error); }); }
+async function progDel(id) { const db = await phDb(); return new Promise(ok => { const tx = db.transaction("p", "readwrite"); tx.objectStore("p").delete(id); tx.oncomplete = ok; tx.onerror = ok; }); }
+let progCache = null, progUrls = {};
+function photosCard() {
+  if (!progCache) { progList().then(l => { progCache = l; if (onView("poids")) softRender(); }).catch(() => { progCache = []; }); return `<div class="card"><h3>📸 Photos de progression</h3><p class="small muted">Chargement…</p></div>`; }
+  const u = p => progUrls[p.id] || (progUrls[p.id] = URL.createObjectURL(p.blob));
+  const l = progCache, a = l[0], z = l[l.length - 1];
+  return `<div class="card"><div class="row between"><h3>📸 Photos de progression</h3><span class="tag">🔒 privé</span></div>
+    <p class="xs muted" style="margin-top:4px">Restent seulement sur ce téléphone : personne d'autre ne les voit.</p>
+    ${l.length >= 2 ? `<div class="pp-cmp"><figure><img src="${u(a)}" alt="Avant"><figcaption>${esc(shortDate(a.d))}</figcaption></figure><figure><img src="${u(z)}" alt="Maintenant"><figcaption>${esc(shortDate(z.d))}</figcaption></figure></div>` : ""}
+    ${l.length ? `<div class="pp-strip">${l.map(p => `<button type="button" class="pp-th" data-act="ppview" data-id="${esc(p.id)}" aria-label="Photo du ${esc(shortDate(p.d))}"><img src="${u(p)}" alt=""></button>`).join("")}</div>` : ""}
+    <label class="btn ghost sm" style="margin-top:10px;cursor:pointer">📷 Ajouter une photo<input type="file" id="pp-file" accept="image/*" hidden></label></div>`;
+}
+document.addEventListener("change", async e => {
+  if (!e.target || e.target.id !== "pp-file") return; const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { const b = await wallShrink(f); await progPut({ id: uid(), d: todayKey(), blob: b }); progCache = null; toast("📸 Photo ajoutée (privée)"); softRender(); } catch (x) { toast("Impossible d'ajouter la photo"); }
+});
+
+/* ---------- ⏰ Rappels perso ---------- */
+const DAYS7 = [[1, "L"], [2, "M"], [3, "M"], [4, "J"], [5, "V"], [6, "S"], [0, "D"]];
+function remSheet() {
+  const list = state.rem || [];
+  return `<p class="eyebrow">Rappels perso</p><h3 id="sheet-h" style="margin-top:6px">⏰ Mes rappels</h3>
+    ${list.length ? `<div class="rem-list">${list.map(r => `<div class="row between"><span><b>${esc(r.t)}</b><small class="muted"> · ${esc(r.h)} · ${r.days.length === 7 ? "tous les jours" : DAYS7.filter(([d]) => r.days.includes(d)).map(x => x[1]).join(" ")}</small></span><button type="button" class="swap" data-act="remdel" data-id="${esc(r.id)}">Retirer</button></div>`).join("")}</div>` : `<p class="small muted" style="margin-top:6px">Aucun rappel pour l'instant.</p>`}
+    <p class="lbl" style="margin-top:14px">Nouveau rappel</p>
+    <div class="defi-ideas">${["💊 Créatine", "🥛 Protéines", "💧 Boire de l'eau", "😴 Aller dormir", "⚖️ Me peser"].map(x => `<button type="button" class="chip-btn" data-act="remidea" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+    <input class="input" id="rem-t" maxlength="40" placeholder="Ex. 💊 Créatine" style="margin-top:8px">
+    <div class="row" style="gap:8px;margin-top:8px"><input class="input" type="time" id="rem-h" value="08:00" style="flex:1"></div>
+    <div class="wz-days" style="margin-top:8px">${DAYS7.map(([d, l]) => `<button type="button" data-act="remday" data-v="${d}" aria-pressed="true">${l}</button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn primary" data-act="remadd">Ajouter</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+}
+function remPlan() {   // les 7 prochains jours, pour l'appli Android
+  const out = [];
+  (state.rem || []).forEach((r, ri) => { const [hh, mm] = r.h.split(":").map(Number);
+    for (let i = 0; i < 7; i++) { const d = addDays(new Date(), i); if (!r.days.includes(d.getDay())) continue; const at = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm || 0).getTime(); if (at > Date.now() + 30000) out.push({ id: 300 + ri * 7 + i, at, title: "⏰ " + r.t, body: "Ton rappel 💪" }); } });
+  return out.slice(0, 60);
+}
+function remApply() {
+  try { if (NATIVE && typeof NATIVE.schedule === "function") { for (let i = 300; i < 360; i++) NATIVE.cancel(i); remPlan().forEach(r => NATIVE.schedule(r.id, r.at, r.title, r.body)); } } catch (e) {}
+  schedulePush(500);
+}
+
+/* ---------- 🚗 Qui passe me prendre ? ---------- */
+function carsToday() { const tk = todayKey(), c = state.cars || {}; return Object.entries(c).filter(([, v]) => v && v.day === tk).map(([mid, v]) => ({ mid, ...v })); }
+function carGot(d) {
+  if (!d.from || !inRoster(d.from)) return;
+  state.cars = state.cars || {};
+  if (d.a === "need") state.cars[d.from] = { day: d.day, h: d.h || "", at: d.at, by: "" };
+  else if (d.a === "cancel") delete state.cars[d.from];
+  else if (d.a === "take" && state.cars[d.to]) { state.cars[d.to].by = d.from; if (d.to === state.me && Date.now() - (d.at || 0) < 600000) toast(`🚗 ${(member(d.from) || {}).name} passe te prendre !`); }
+  save(true); if (tab === "equipe") softRender();
+}
+function carCard() {
+  if (!state.me || state.me === "all") return "";
+  const list = carsToday(), mine = list.find(x => x.mid === state.me);
+  return `<div class="card"><div class="row between"><h3>🚗 Covoiturage</h3>${mine ? `<button type="button" class="swap" data-act="carcancel">Annuler</button>` : `<button type="button" class="swap" data-act="carneed">Qui passe me prendre ?</button>`}</div>
+    ${list.length ? list.map(x => { const m = member(x.mid) || { name: "?" }, d = x.by && member(x.by); return `<div class="line"><span>${x.mid === state.me ? "Toi" : esc(m.name)}${x.h ? ` · vers ${esc(x.h)}` : ""}</span><span>${d ? `🚗 ${esc(x.by === state.me ? "Toi" : d.name)}` : x.mid !== state.me ? `<button type="button" class="btn primary sm" data-act="cartake" data-id="${esc(x.mid)}">Je passe le prendre</button>` : `<span class="muted small">en attente…</span>`}</span></div>`; }).join("") : `<p class="small muted" style="margin-top:4px">Personne ne cherche de voiture aujourd'hui.</p>`}</div>`;
+}
+
+/* ---------- 🎧 Playlist du groupe ---------- */
+let grpInfo = null, grpInfoAt = 0;
+async function grpFetch() { if (Date.now() - grpInfoAt < 120000) return; grpInfoAt = Date.now(); try { const r = await fetch(OFQ_API + "grp/" + grpKey()); if (r.ok) { const j = await r.json(); const ch = JSON.stringify(j) !== JSON.stringify(grpInfo); grpInfo = j; if (ch && tab === "equipe") softRender(); } } catch (e) {} }
+function playlistCard() {
+  grpFetch();
+  const u = grpInfo && grpInfo.playlist;
+  return `<div class="card"><div class="row between"><h3>🎧 Playlist du groupe</h3><button type="button" class="swap" data-act="plset">${u ? "Changer" : "Ajouter"}</button></div>
+    ${u ? `<a class="btn primary sm" style="margin-top:8px" href="${esc(u)}" target="_blank" rel="noopener">▶ Ouvrir la playlist</a><p class="xs muted" style="margin-top:6px">Ajoutée par ${esc((member(grpInfo.by) || {}).name || "?")}. Chacun peut y mettre ses sons si elle est collaborative.</p>` : `<p class="small muted" style="margin-top:4px">Colle le lien d'une playlist Spotify, Deezer ou YouTube pour la salle.</p>`}</div>`;
+}
+
+/* ---------- ⏰ Sondage « On y va à quelle heure ? » ---------- */
+function heurePoll() {
+  const o = ["17 h", "18 h", "19 h", "20 h", "Pas ce soir"];
+  chatInbox = false; state.chatConv = "team"; go("chat");
+  chatSend("", { poll: { q: "⏰ On y va à quelle heure ce soir ?", o, multi: false, kind: "heure" } });
+}
+
+/* ---------- 📸 Story de la semaine ---------- */
+async function storyMake() {
+  const m = member(state.me); if (!m) return;
+  const wk = dKey(monday(new Date())), ls = state.logs.filter(l => l.date >= wk && l.entries && l.entries[m.id]);
+  const days = new Set(ls.map(l => l.date)).size, prs = ls.reduce((a, l) => a + (((l.prs || {})[m.id] || []).length), 0), t = tonnage(ls, m.id), lv = levelOf(m.id);
+  const c = document.createElement("canvas"); c.width = 1080; c.height = 1920; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 1080, 1920); g.addColorStop(0, "#0b0c0a"); g.addColorStop(1, "#1d2a12"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1920);
+  x.fillStyle = m.banner || m.color || "#c6f19d"; x.globalAlpha = .9; x.fillRect(0, 0, 1080, 420); x.globalAlpha = 1;
+  const pu = photoUrl(m);
+  const drawAv = () => new Promise(ok => { if (!pu) return ok(null); const im = new Image(); im.crossOrigin = "anonymous"; im.onload = () => ok(im); im.onerror = () => ok(null); im.src = pu; });
+  const im = await drawAv();
+  x.save(); x.beginPath(); x.arc(540, 420, 170, 0, Math.PI * 2); x.closePath(); x.fillStyle = m.color || "#c6f19d"; x.fill(); x.clip();
+  if (im) { const s = Math.max(340 / im.width, 340 / im.height); x.drawImage(im, 540 - im.width * s / 2, 420 - im.height * s / 2, im.width * s, im.height * s); }
+  else { x.fillStyle = "#111"; x.font = "bold 160px system-ui, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText((m.name || "?")[0].toUpperCase(), 540, 430); }
+  x.restore(); x.lineWidth = 14; x.strokeStyle = "#0b0c0a"; x.beginPath(); x.arc(540, 420, 172, 0, Math.PI * 2); x.stroke();
+  x.textAlign = "center"; x.textBaseline = "alphabetic"; x.fillStyle = "#fff"; x.font = "800 96px system-ui, sans-serif"; x.fillText(m.name, 540, 730);
+  x.fillStyle = "#c6f19d"; x.font = "600 44px system-ui, sans-serif"; x.fillText(`${lv.ic} Niveau ${lv.n} · ${lv.name}`, 540, 800);
+  x.fillStyle = "rgba(255,255,255,.6)"; x.font = "500 40px system-ui, sans-serif"; x.fillText("Ma semaine à la salle", 540, 900);
+  const tiles = [[String(days), days > 1 ? "séances" : "séance"], [String(prs), prs > 1 ? "records" : "record"], [(t / 1000).toFixed(1).replace(".", ","), "tonnes"], [String(streakWeeks(m.id)), "sem. d'affilée"]];
+  tiles.forEach(([v, k], i) => { const cx = 290 + (i % 2) * 500, cy = 1060 + Math.floor(i / 2) * 320;
+    x.fillStyle = "rgba(255,255,255,.07)"; x.beginPath(); x.roundRect ? x.roundRect(cx - 220, cy - 120, 440, 270, 40) : x.rect(cx - 220, cy - 120, 440, 270); x.fill();
+    x.fillStyle = "#fff"; x.font = "800 120px system-ui, sans-serif"; x.fillText(v, cx, cy + 40); x.fillStyle = "rgba(255,255,255,.65)"; x.font = "600 40px system-ui, sans-serif"; x.fillText(k, cx, cy + 105); });
+  x.fillStyle = "rgba(255,255,255,.5)"; x.font = "600 38px system-ui, sans-serif"; x.fillText(`On fait quoi ? · ${curGroup().name}`, 540, 1800);
+  const url = c.toDataURL("image/jpeg", .9);
+  openSheet(`<h3 id="sheet-h">📸 Ta story de la semaine</h3><img src="${url}" alt="Story de la semaine" style="width:100%;border-radius:16px;margin-top:10px">
+    <div class="acts"><button type="button" class="btn primary" data-act="storyshare">Partager</button><a class="btn ghost" href="${url}" download="ma-semaine.jpg">Enregistrer</a><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+  storyMake.url = url;
+}
+async function storyShare() {
+  const url = storyMake.url; if (!url) return;
+  try { if (NATIVE && typeof NATIVE.shareImage === "function") { NATIVE.shareImage(url); return; } } catch (e) {}
+  try { const b = await (await fetch(url)).blob(), f = new File([b], "ma-semaine.jpg", { type: "image/jpeg" }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: "Ma semaine" }); return; } } catch (e) {}
+  toast("Touche « Enregistrer », puis partage-la depuis ta galerie");
+}
+
+/* ---------- 📱 Widget Android ---------- */
+function widgetPush() {
+  try {
+    if (!NATIVE || typeof NATIVE.setWidget !== "function") return;
+    const sid = planned(), here = gymHere().map(x => x.m.id === state.me ? "Toi" : x.m.name);
+    NATIVE.setWidget(JSON.stringify({ t: sid && SESSIONS[sid] ? SESSIONS[sid].name : "Repos", s: sid && SESSIONS[sid] ? SESSIONS[sid].focus : "Récupère bien 😴", h: here.length ? "📍 " + here.join(", ") : "Personne à la salle", d: doneToday() ? "✅ Séance faite" : "" }));
+  } catch (e) {}
+}
+setInterval(widgetPush, 60000); setTimeout(widgetPush, 3000);
+
+/* petite fenêtre pour taper un texte (remplace prompt()) */
+function askText(title, ph, val) {
+  return new Promise(ok => {
+    askText.cb = ok;
+    openSheet(`<h3 id="sheet-h">${esc(title)}</h3><input class="input" id="at-in" style="margin-top:12px" placeholder="${esc(ph)}" value="${esc(val || "")}" autocomplete="off">
+      <div class="acts"><button type="button" class="btn primary" data-act="atok">OK</button><button type="button" class="btn ghost" data-act="atno">Annuler</button></div>`);
+    setTimeout(() => { const i = $("#at-in"); if (i) { i.focus(); i.select(); } }, 60);
+  });
+}
+
+/* ---------- actions ---------- */
+function hardRender() { const a = document.activeElement; if (a && a.blur && a.matches && a.matches("input, textarea, select")) a.blur(); animate = false; render(true); }
+function featAct(act, b) {
+  const id = b.dataset.id, v = b.dataset.v;
+  switch (act) {
+    case "orm": openSheet(ormSheet(id)); return true;
+    case "wuguide": wuOpen(); return true;
+    case "rest": openSheet(restSheet(id, +b.dataset.def || 90)); return true;
+    case "restset": state.restEx = state.restEx || {}; if (+v) state.restEx[id] = +v; else delete state.restEx[id]; save(true); closeSheet(null); toast(+v ? `Repos réglé à ${fmtS(+v)}` : "Repos conseillé remis"); hardRender(); return true;
+    case "csnew": openSheet(customSheet("")); return true;
+    case "csedit": openSheet(customSheet(id)); return true;
+    case "cssave": { const name = ($("#cs-name").value || "").trim() || "Ma séance", ex = [...document.querySelectorAll(".cs-it input:checked")].map(x => x.value).slice(0, 12);
+      if (!ex.length) { toast("Coche au moins un exercice"); return true; }
+      state.customSess = state.customSess || []; const cid = id || "c_" + uid().slice(0, 10).toLowerCase().replace(/[^a-z0-9]/g, "x");
+      state.customSess = state.customSess.filter(x => x.id !== cid).concat({ id: cid, name, ex }); registerCustom(state.customSess, state.me); save(true); schedulePush(500); closeSheet(null); toast("🧩 Séance enregistrée"); hardRender(); return true; }
+    case "csdel": state.customSess = (state.customSess || []).filter(x => x.id !== id); save(true); schedulePush(500); closeSheet(null); hardRender(); return true;
+    case "csgo": (async () => { if (!SESSIONS[id]) return; if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); go("seance"); })(); return true;
+    case "cardio": cdType = "tapis"; openSheet(cardioSheet()); return true;
+    case "cdtype": cdType = v; document.querySelectorAll('[data-act="cdtype"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); return true;
+    case "cdsave": { const mn = Math.round(num($("#cd-min").value) || 0), km = num($("#cd-km").value) || 0; if (!(mn > 0 && mn < 600)) { toast("Entre la durée en minutes"); return true; }
+      const m = member(state.me); m.cardio = (m.cardio || []).concat({ d: todayKey(), t: cdType, min: mn, km: km > 0 && km < 200 ? km : 0 }).slice(-200); touch(m); save(true); schedulePush(500);
+      publish({ k: "evt", n: `🏃 ${m.name} a fait ${mn} min de ${(CARDIO.find(x => x[0] === cdType) || ["", cdType])[1].replace(/^\S+ /, "").toLowerCase()}${km ? ` (${fmt(km)} km)` : ""}` }).then(() => relayPush());
+      closeSheet(null); toast("🏃 Cardio noté (+40 XP)"); hardRender(); return true; }
+    case "adapt": (async () => { if (!(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); toast("🔁 Séance rattrapée aujourd'hui"); render(true); })(); return true;
+    case "adaptno": state.adaptSkip = todayKey(); save(true); softRender(); return true;
+    case "ppview": { const p = (progCache || []).find(x => x.id === id); if (!p) return true; openSheet(`<h3 id="sheet-h">📸 ${esc(longDate(p.d))}</h3><img src="${progUrls[p.id]}" alt="" style="width:100%;border-radius:16px;margin-top:10px"><div class="acts"><button type="button" class="btn ghost" data-act="ppdel" data-id="${esc(p.id)}">Supprimer</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`); return true; }
+    case "ppdel": progDel(id).then(() => { progCache = null; closeSheet(null); hardRender(); }); return true;
+    case "reminders": openSheet(remSheet()); return true;
+    case "remidea": { const t = $("#rem-t"); if (t) t.value = v; return true; }
+    case "remday": b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); return true;
+    case "remadd": { const t = ($("#rem-t").value || "").trim(), h = $("#rem-h").value || "08:00", days = [...document.querySelectorAll('[data-act="remday"][aria-pressed="true"]')].map(x => +x.dataset.v);
+      if (!t) { toast("Écris le rappel"); return true; } if (!days.length) { toast("Choisis au moins un jour"); return true; }
+      state.rem = (state.rem || []).concat({ id: uid().slice(0, 8), t: t.slice(0, 40), h, days }).slice(0, 8); save(true); remApply(); openSheet(remSheet()); toast("⏰ Rappel ajouté"); return true; }
+    case "remdel": state.rem = (state.rem || []).filter(r => r.id !== id); save(true); remApply(); openSheet(remSheet()); return true;
+    case "atok": { const v2 = ($("#at-in") || {}).value || ""; closeSheet(null); const cb = askText.cb; askText.cb = null; cb && cb(v2); return true; }
+    case "atno": { closeSheet(null); const cb = askText.cb; askText.cb = null; cb && cb(null); return true; }
+    case "carneed": askText("🚗 Vers quelle heure tu y vas ?", "Ex. 18h", "18h").then(h => { if (h === null) return; state.cars = state.cars || {}; state.cars[state.me] = { day: todayKey(), h: String(h).slice(0, 10), at: Date.now(), by: "" }; save(true);
+      publish({ k: "car", a: "need", day: todayKey(), h: String(h).slice(0, 10), n: `🚗 ${member(state.me).name} cherche quelqu'un pour aller à la salle${h ? " vers " + h : ""}` }).then(() => relayPush()); hardRender(); }); return true;
+    case "carcancel": delete (state.cars || {})[state.me]; save(true); publish({ k: "car", a: "cancel" }); softRender(); return true;
+    case "cartake": state.cars[id].by = state.me; save(true); publish({ k: "car", a: "take", to: id, n: `🚗 ${member(state.me).name} passe prendre ${(member(id) || {}).name}` }).then(() => relayPush()); toast("👍 C'est noté"); softRender(); return true;
+    case "plset": askText("🎧 Lien de la playlist", "https://open.spotify.com/playlist/…", (grpInfo && grpInfo.playlist) || "").then(u => { if (u === null) return;
+      if (u && !/^https:\/\/(open\.spotify\.com|spotify\.link|(www\.)?deezer\.com|deezer\.page\.link|link\.deezer\.com|(music\.|www\.)?youtube\.com|youtu\.be|music\.apple\.com|soundcloud\.com|on\.soundcloud\.com)\//.test(u.trim())) { toast("Lien non reconnu (Spotify, Deezer, YouTube, Apple Music, SoundCloud)"); return; }
+      fetch(OFQ_API + "grp/" + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey }, body: JSON.stringify({ playlist: u.trim() }) }).then(r => r.json()).then(j => { grpInfo = j; toast("🎧 Playlist enregistrée"); hardRender(); }).catch(() => toast("Pas réussi : vérifie ta connexion")); }); return true;
+    case "heure": closeSheet(null); heurePoll(); return true;
+    case "story": storyMake(); return true;
+    case "storyshare": storyShare(); return true;
+  }
+  return false;
+}
+try { registerCustom(state.customSess, state.me); } catch (e) {}
+
+/* =================================================================
+   NAVIGATION EN 5 ONGLETS
+   Séance · Équipe · Tchat · Suivi (Jours, Labo, Repas, Poids) · Moi
+   ================================================================= */
+const SUIVI = [["jours", "📅 Jours"], ["labo", "🧪 Labo"], ["repas", "🍽️ Repas"], ["poids", "⚖️ Poids"]];
+let suiviSub = "jours";
+function goTab(t) {
+  if (SUIVI.some(([k]) => k === t)) { suiviSub = t; return "suivi"; }
+  if (t === "profils") return "moi";
+  return ["seance", "equipe", "chat", "suivi", "moi"].includes(t) ? t : "seance";
+}
+const onView = v => (tab === "suivi" ? suiviSub : tab) === v;
+
+/* ---------- 🏋️ Séance : outils rapides ---------- */
+function seanceTools() {
+  if (!state.me || state.me === "all" || isPending()) return "";
+  const me = iAmHere();
+  return `<div class="card tools-card"><div class="tool-row first">
+    <button type="button" data-act="${me ? "gymout" : "gymin"}" class="${me ? "on" : ""}">${me ? "📍 À la salle ✓" : "📍 J'y suis"}</button>
+    <button type="button" data-act="fpqr">🎫 Mon QR</button>
+    <button type="button" data-act="chrono" data-t="0">⏱️ Chrono</button>
+    <button type="button" data-act="plates">🏋️ Disques</button>
+    ${duoOn() ? "" : `<button type="button" data-act="duo">🤝 Duo</button>`}
+    <button type="button" data-act="orm">📈 Max</button></div></div>`;
+}
+
+/* ---------- 👥 Équipe ---------- */
+function viewEquipe() {
+  const g = curGroup(), all = state.logs, prs = all.reduce((a, l) => a + Object.values(l.prs || {}).reduce((x, y) => x + y.length, 0), 0);
+  let h = `<p class="eyebrow" style="margin-top:12px">Groupe · ${esc(g.name)}</p><h1 style="margin-top:6px">Équipe</h1>
+    <div class="bigstats"><div class="tile"><div class="v" data-count="${new Set(all.map(l => l.date)).size}">0</div><div class="k">séances</div></div>
+    <div class="tile"><div class="v" data-count="${prs}">0</div><div class="k">records</div></div>
+    <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
+  h += teamStrip();
+  h += gymCard() + carCard() + recapCard() + defiCard();
+  h += xpBoard();
+  h += leaderboard();
+  h += feedHTML(8);
+  h += hallOfFame();
+  h += playlistCard();
+  const others = teamMembers().filter(m => m.id !== state.me);
+  if (others.length) h += `<details class="acc"><summary><b>Les membres en détail</b><span class="small muted">objectifs, poids, records</span></summary><div class="body">${others.map(m => memberAcc(m, 1)).join("")}</div></details>`;
+  return h;
+}
+function teamStrip() {
+  const list = teamMembers();
+  return `<div class="team-strip">${list.map(m => { const st = memberToday(m.id), a = availOf(m); const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : "";
+    return `<button type="button" class="ts-m" data-act="prof" data-id="${esc(m.id)}" aria-label="Profil de ${esc(m.name)}"><span class="ts-av">${avatar(m, true)}${dot ? `<i class="pc-dot ${dot}"></i>` : ""}</span><b>${esc(m.id === state.me ? "Toi" : m.name)}</b><small>${a ? AVAIL[a][0] : st ? esc(st.t) : "&nbsp;"}</small></button>`; }).join("")}</div>`;
+}
+
+/* ---------- 🏆 Records de la salle ---------- */
+function hallOfFame() {
+  const best = {};
+  for (const l of state.logs) for (const [mid, ex] of Object.entries(l.entries || {})) {
+    if (!inRoster(mid) && !member(mid)) continue;
+    for (const [id, sets] of Object.entries(ex || {})) {
+      const e = EX[id]; if (!e || !Array.isArray(sets)) continue;
+      for (const s of sets) {
+        if (!s) continue;
+        const v = e.k === "time" ? num(s.reps) : num(s.kg), r = num(s.reps) || 0;
+        if (!(v > 0)) continue;
+        const score = e.k === "time" ? v : v * (1 + r / 30);   // max estimé (Epley) pour comparer
+        if (!best[id] || score > best[id].score) best[id] = { mid, v, r, score, date: l.date };
+      }
+    }
+  }
+  const rows = Object.entries(best).filter(([id]) => EX[id] && EX[id].k !== "bw").sort((a, b) => (EX[a[0]].n).localeCompare(EX[b[0]].n));
+  if (!rows.length) return "";
+  return `<details class="acc hof"><summary><b>🏅 Records de la salle</b><span class="small muted">${rows.length} exercices</span></summary><div class="body">${rows.map(([id, x]) => { const m = member(x.mid) || { name: "?", color: "#888" }, e = EX[id];
+    return `<div class="hof-r"><span class="hof-ex">${esc(e.n)}</span><span class="hof-who" data-act="prof" data-id="${esc(x.mid)}" role="button">${avatar(m)}<b>${esc(m.name)}</b></span><span class="hof-v">${e.k === "time" ? `${fmtInt(x.v)} s` : `${fmt(x.v)} kg × ${fmtInt(x.r)}`}</span></div>`; }).join("")}
+    <p class="xs dim" style="margin-top:8px">Le meilleur de chaque exercice dans le groupe (comparé au max estimé : poids et répétitions).</p></div></details>`;
+}
+
+/* ---------- 📊 Suivi ---------- */
+function viewSuivi() {
+  const seg = `<div class="seg suivi-seg" role="tablist" aria-label="Suivi">${SUIVI.map(([k, l]) => `<button type="button" role="tab" data-act="suivi" data-v="${k}" aria-pressed="${suiviSub === k}" aria-selected="${suiviSub === k}">${l}</button>`).join("")}</div>`;
+  const v = { jours: viewJours, labo: viewLabo, repas: viewRepas, poids: viewPoids }[suiviSub] || viewJours;
+  return seg + v();
+}
+function viewPoids() {
+  const m = member(state.me);
+  if (!m) return `<div class="card" style="margin-top:14px"><p class="small muted">Choisis ton profil pour suivre ton poids.</p></div>`;
+  const w = curWeight(m);
+  return `<p class="eyebrow" style="margin-top:12px">Suivi perso · visible du groupe</p><h1 style="margin-top:6px">Poids</h1>
+    <div class="card"><div class="row between"><div><div class="big-w">${fmt(w)}<small> kg</small></div><p class="xs muted">${m.goalWeight ? `Objectif ${fmt(m.goalWeight)} kg` : "Ajoute un objectif dans Moi › Modifier"}</p></div></div>
+      ${sparkline(m)}
+      <div class="row" style="margin-top:12px"><input class="input" inputmode="decimal" placeholder="${fmt(w)}" aria-label="Poids du jour en kg" id="w-${esc(m.id)}" style="flex:1"><button type="button" class="btn primary sm" data-act="addweight" data-id="${esc(m.id)}">Enregistrer</button></div></div>
+    ${goalsFor(m)}${measCard(m)}${photosCard()}`;
+}
+
+/* ---------- 👤 Moi ---------- */
+function meCardTop(m) {
+  const ban = bannerUrl(m), lv = levelOf(m.id);
+  return `<div class="me-top" data-act="prof" data-id="${esc(m.id)}" role="button" aria-label="Voir ma carte de profil">
+    <div class="me-ban" style="background:${esc(m.banner || m.color)}${ban ? `;background-image:url('${esc(ban)}')` : ""}"></div>
+    <div class="me-row">${avatar(m, true)}<div class="me-txt"><b>${esc(m.name)}</b><small>${esc(m.note || (GOALS[m.goal] ? GOALS[m.goal].label : ""))}</small></div><span class="me-lv">${lv.ic} Niv. ${lv.n}</span></div>
+    <div class="me-xp"><i style="width:${(lv.p * 100).toFixed(0)}%"></i></div><p class="xs muted" style="margin-top:4px">${esc(lv.name)} · ${fmtInt(lv.xp)} XP · encore ${fmtInt(lv.next - lv.xp)} XP</p></div>
+    <div class="tool-row me-acts"><button type="button" data-act="profedit">✏️ Modifier</button><button type="button" data-act="story">📸 Ma story</button><button type="button" data-act="reminders">⏰ Rappels</button></div>`;
+}
+function navAct(act, b) {
+  if (act === "suivi") { suiviSub = b.dataset.v; animate = false; render(); window.scrollTo(0, 0); return true; }
   return false;
 }
 
@@ -6267,13 +6815,13 @@ function initUpdate() {
    et l'appli montre le tuto de la fonctionnalité, pas à pas.
    ================================================================= */
 const FAQ = [
-  { q: "Mettre une photo en fond d'écran", k: "fond ecran wallpaper photo image arriere plan perso personnaliser theme", go: "profils",
+  { q: "Mettre une photo en fond d'écran", k: "fond ecran wallpaper photo image arriere plan perso personnaliser theme", go: "moi",
     a: ["Va dans l'onglet <b>Profils</b>, descends jusqu'à <b>Thème</b>.", "Sous « Mon fond d'écran », touche <b>📷 Choisir une photo</b> et prends-en une dans ta galerie.", "Règle <b>Assombrir</b> (pour bien lire le texte) et <b>Flou</b> avec les curseurs.", "Pour l'enlever : <b>Retirer</b>. La photo reste sur ton téléphone, les autres ne la voient pas."] },
-  { q: "Mettre une photo de profil", k: "photo profil avatar image tete visage pp", go: "profils",
+  { q: "Mettre une photo de profil", k: "photo profil avatar image tete visage pp", go: "moi",
     a: ["Onglet <b>Profils</b>, ouvre ton profil (le premier).", "Touche <b>📷 Ajouter une photo</b> et choisis-en une.", "Fais glisser pour centrer ton visage, zoome avec le curseur (ou avec deux doigts), puis <b>Utiliser cette photo</b>.", "Elle s'affiche partout chez tout le groupe. <b>Retirer</b> remet ta lettre."] },
-  { q: "Ma carte de profil (bannière, bio, badges)", k: "profil carte banniere bio a propos badge badges trophee bulle statut pseudo discord", go: "profils",
+  { q: "Ma carte de profil (bannière, bio, badges)", k: "profil carte banniere bio a propos badge badges trophee bulle statut pseudo discord", go: "moi",
     a: ["Onglet <b>Profils</b> › <b>🪪 Voir ma carte de profil</b> › <b>✏️ Modifier le profil</b>.", "Choisis une <b>bannière</b> (couleur, image ou GIF), une <b>petite bulle</b>, un pseudo et ton <b>À propos de moi</b>.", "Les <b>badges</b> sont tes trophées débloqués (+ 👑 chef, 🔥 série, 🏆 défi réussi). Touche-les pour tous les voir.", "Touche la photo de n'importe qui pour voir sa carte."] },
-  { q: "Changer la couleur de l'appli", k: "theme couleur fond noir nuit amoled prune violet bleu rose citron menthe", go: "profils",
+  { q: "Changer la couleur de l'appli", k: "theme couleur fond noir nuit amoled prune violet bleu rose citron menthe", go: "moi",
     a: ["Onglet <b>Profils</b> › <b>Thème</b>.", "Choisis une <b>Couleur</b> (8 au choix) et un <b>Fond</b> (Noir, Nuit, AMOLED, Prune).", "Ça change tout de suite, seulement sur ton téléphone."] },
   { q: "Je ne reçois pas les notifications", k: "notif notification sonne pas recois rien iphone android alerte push bug", go: "chat",
     a: ["Ouvre le <b>Tchat</b> et touche <b>🔔</b> en haut.", "Touche <b>« M'envoyer une notif test »</b> : tu dois la recevoir en quelques secondes.", "Rien ? Vérifie que tu n'es pas en <b>🌙 Ne pas déranger</b> (même écran).", "iPhone : l'appli doit être ouverte depuis l'icône de l'écran d'accueil (pas Safari), et autorisée dans Réglages › Notifications › On fait quoi ?.", "Android : autorise l'appli dans le réglage batterie quand le tchat te le propose."] },
@@ -6281,7 +6829,7 @@ const FAQ = [
     a: ["Ouvre <b>med0san.github.io/onfaitquoi</b> dans <b>Safari</b>.", "Touche le bouton <b>Partager</b> (carré avec une flèche) › <b>Sur l'écran d'accueil</b>.", "Ouvre l'appli depuis la nouvelle icône et entre ton code à 4 chiffres : tes données reviennent.", "Supprime l'ancienne icône si tu en avais une."] },
   { q: "Installer l'appli sur Android", k: "installer android apk telecharger samsung appli",
     a: ["Ouvre <b>med0san.github.io/onfaitquoi/OnFaitQuoi.apk</b> dans Chrome.", "Accepte l'installation (autorise les sources inconnues si le téléphone le demande).", "Ensuite, elle se met à jour toute seule."] },
-  { q: "Mettre l'appli à jour", k: "mise a jour maj update version nouvelle derniere", go: "profils",
+  { q: "Mettre l'appli à jour", k: "mise a jour maj update version nouvelle derniere", go: "moi",
     a: ["L'appli vérifie toute seule toutes les quelques minutes.", "Pour forcer : ferme complètement l'appli puis rouvre-la. Si un bandeau apparaît, touche-le.", "Le numéro de version est affiché dans <b>Profils</b>."] },
   { q: "Voir qui a lu mon message (Vu par)", k: "vu lu lecture lire qui a vu accuse reception seen", go: "chat",
     a: ["Sous les messages, les petites pastilles montrent <b>jusqu'où chaque pote a lu</b>.", "Touche les pastilles, ou touche un message › <b>👁️ Vu par</b>, pour voir qui l'a vu et qui ne l'a pas encore vu.", "En privé, « Vu » s'affiche sous ton message quand ton pote l'a lu."] },
@@ -6319,6 +6867,32 @@ const FAQ = [
     a: ["Carte <b>📍 À la salle</b> › <b>🤝 Duo</b>, ou la carte de profil d'un pote › <b>S'entraîner ensemble</b>.", "Il accepte, puis vous voyez les séries de l'autre en direct (carte « En duo » en haut de Séance).", "<b>Arrêter</b> pour finir le duo. Il s'arrête tout seul après 4 h."] },
   { q: "Le récap de la semaine", k: "recap resume bilan dimanche semaine classement gagnant", go: "jours",
     a: ["Chaque dimanche à 20 h, le récap (classement, records, défi) est posté sur Discord et s'affiche en haut de <b>Jours</b> et <b>Séance</b> jusqu'à lundi soir."] },
+  { q: "Où sont les onglets ? (nouvelle organisation)", k: "onglet menu jours labo repas profils ou est trouver range categories", 
+    a: ["<b>Séance</b> : ta séance du jour et les outils (chrono, disques, max, duo).", "<b>Équipe</b> : qui est à la salle, défi, récap, niveaux, classement, records, playlist, membres.", "<b>Tchat</b> : les conversations.", "<b>Suivi</b> : petits onglets en haut : Jours (calendrier), Labo (stats, muscles), Repas, Poids.", "<b>Moi</b> : ta carte de profil, ton compte, thème, notifs, aide, rappels."] },
+  { q: "Mon niveau et mes XP", k: "niveau xp level experience goat points", go: "moi",
+    a: ["Chaque séance donne <b>100 XP</b>, chaque record <b>40</b>, chaque cardio <b>40</b>, chaque semaine d'affilée <b>30</b>, un défi réussi <b>150</b>.", "Ton niveau est en haut de <b>Moi</b> et sur ta carte de profil. Le classement est dans <b>Équipe</b>.", "Les rangs : Débutant, Régulier, Motivé, Costaud, Machine, Bête, Titan, Légende, GOAT 🐐."] },
+  { q: "Mon max (1RM)", k: "max 1rm une repetition maximum pourcentage charge calcul", go: "seance",
+    a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
+  { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
+    a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
+  { q: "Créer ma propre séance", k: "seance perso personnalisee creer favori mes exercices programme", go: "seance",
+    a: ["En bas de <b>Séance</b> › <b>🧩 Mes séances perso</b> › <b>＋ Créer</b>.", "Donne un nom, coche tes exercices (12 max), enregistre.", "Touche <b>Faire</b> pour la lancer. Elle apparaît aussi dans « Faire une autre séance »."] },
+  { q: "Noter du cardio", k: "cardio tapis velo rameur course elliptique corde courir", go: "seance",
+    a: ["En bas de <b>Séance</b> › <b>🏃 Cardio</b> › <b>＋ Noter</b> : choisis la machine, la durée et la distance.", "Ça donne 40 XP et l'équipe est prévenue."] },
+  { q: "Échauffement guidé", k: "echauffement echauffer guide debut mobilite", go: "seance",
+    a: ["Dans la carte <b>Échauffement</b> de ta séance › <b>▶ Échauffement guidé</b>.", "8 mouvements avec un chrono chacun et une voix qui annonce la suite. <b>Passer ›</b> pour sauter un mouvement."] },
+  { q: "Photos de progression", k: "photo avant apres progression physique corps miroir", go: "poids",
+    a: ["<b>Suivi › Poids</b> › <b>📸 Ajouter une photo</b>.", "La première et la dernière s'affichent côte à côte. Elles restent <b>seulement sur ton téléphone</b>."] },
+  { q: "Mes rappels (créatine…)", k: "rappel alarme creatine proteine dormir notification heure", go: "moi",
+    a: ["<b>Moi</b> › <b>⏰ Rappels</b> : choisis un rappel (ou écris le tien), l'heure et les jours.", "Tu reçois une notif à l'heure prévue (à 15 min près sur iPhone)."] },
+  { q: "Covoiturage pour la salle", k: "voiture covoiturage passer prendre chercher conduire", go: "equipe",
+    a: ["<b>Équipe</b> › <b>🚗 Covoiturage</b> › <b>Qui passe me prendre ?</b> et indique l'heure.", "L'équipe est prévenue. Celui qui conduit touche <b>Je passe le prendre</b>."] },
+  { q: "Choisir l'heure de la salle", k: "heure sondage ce soir quelle heure on y va", go: "chat",
+    a: ["Dans le tchat du groupe, touche <b>＋</b> › <b>⏰ Heure de la salle</b>.", "Chacun vote : dès 3 votes, le bot Discord annonce l'heure gagnante."] },
+  { q: "Ma story de la semaine", k: "story instagram snap partager image semaine", go: "moi",
+    a: ["<b>Moi</b> › <b>📸 Ma story de la semaine</b> : une image avec tes séances, records et ton niveau.", "Touche <b>Partager</b> (Insta, Snap…) ou <b>Enregistrer</b>."] },
+  { q: "Le widget Android", k: "widget ecran accueil android raccourci", 
+    a: ["Installe la nouvelle appli Android (version 20).", "Appui long sur l'écran d'accueil › <b>Widgets</b> › <b>On fait quoi ?</b> : il montre ta séance du jour et qui est à la salle."] },
   { q: "Mon QR code Fitness Park", k: "qr code fitness park entree badge scanner carte acces porte", go: "seance",
     a: ["Onglet <b>Séance</b>, carte À la salle › <b>🎫 Mon QR</b>.", "Ça ouvre directement l'appli Fitness Park (sur iPhone : touche « Ouvrir » sur la page qui s'affiche), puis son bouton QR jaune en bas.", "Le QR Fitness Park change à chaque ouverture : on ne peut pas le garder dans notre appli, une copie serait refusée à l'entrée."] },
   { q: "Chrono pour le gainage", k: "chrono chronometre minuteur timer gainage planche secondes compte a rebours temps", go: "seance",
@@ -6329,7 +6903,7 @@ const FAQ = [
     a: ["Carte <b>🏆 Défi de la semaine</b> (Séance et Jours) : touche <b>Lancer un défi</b>, choisis-en un (ex. 300 pompes).", "Chacun ajoute ce qu'il fait avec <b>+10</b>, <b>+25</b>… ou <b>Autre</b> (un nombre négatif corrige une erreur).", "Classement en direct, tout repart à zéro lundi."] },
   { q: "Envoyer une longue vidéo", k: "video lourde longue taille limite mo", go: "chat",
     a: ["Les vidéos vont jusqu'à <b>200 Mo</b> : ＋ › Galerie ou Filmer.", "Plus lourd ? Filme en 1080p plutôt qu'en 4K, ou coupe la vidéo."] },
-  { q: "Mon code à 4 chiffres", k: "code pin mot de passe oublie changer verrou cadenas 4 chiffres", go: "profils",
+  { q: "Mon code à 4 chiffres", k: "code pin mot de passe oublie changer verrou cadenas 4 chiffres", go: "moi",
     a: ["Le code protège ton profil : personne ne peut écrire à ta place.", "Pour le changer : <b>Profils</b> › Compte › <b>Changer mon code</b>.", "Oublié ? Demande à Med."] },
   { q: "Noter ma séance", k: "seance noter series poids reps exercice muscu entrainement", go: "seance",
     a: ["Onglet <b>Séance</b> : ta séance du jour est prête.", "Pour chaque exercice, entre le poids et les répétitions de chaque série.", "Le chrono démarre à ta première série. Tes records s'affichent tout seuls."] },
@@ -6339,13 +6913,13 @@ const FAQ = [
     a: ["Dans <b>Séance</b>, sous l'exercice, ajoute une note de réglage (hauteur du siège, cran…).", "L'appli te la remontre à chaque séance."] },
   { q: "Noter un repas et les calories", k: "repas manger calories kcal proteines nourriture plat photo gemini ia", go: "repas",
     a: ["Onglet <b>Repas</b> : ajoute ce que tu as mangé.", "<b>Ajout rapide</b> : tape juste les kcal et les protéines.", "Tes plats habituels sont dans <b>Repas fréquents</b>, en un toucher.", "Avec une clé Gemini (Profils), prends ton plat en photo et l'IA calcule tout."] },
-  { q: "Me peser", k: "poids pesee peser balance kilos imc", go: "profils",
+  { q: "Me peser", k: "poids pesee peser balance kilos imc", go: "moi",
     a: ["Si tu ne t'es pas pesé depuis 7 jours, une carte te le propose en haut de <b>Séance</b>.", "Sinon, va dans <b>Profils</b> pour ajouter ton poids."] },
   { q: "Voir le classement et le bilan de la semaine", k: "classement bilan semaine score podium tonnage regularite records", go: "jours",
     a: ["Onglet <b>Jours</b>, vue <b>Équipe</b> : classement de la semaine (régularité, puis records, puis tonnage).", "Le bilan compare ta semaine à la précédente. Remis à zéro chaque lundi."] },
   { q: "La carte des muscles (Labo)", k: "labo muscles corps carte anatomie silhouette duel", go: "labo",
     a: ["Onglet <b>Labo</b> : touche un muscle de la silhouette pour voir les exercices qui le travaillent.", "« Duel à poids égal » compare tout le groupe."] },
-  { q: "Voir les nouveautés de l'appli", k: "nouveautes journal changelog quoi de neuf mises a jour", go: "profils",
+  { q: "Voir les nouveautés de l'appli", k: "nouveautes journal changelog quoi de neuf mises a jour", go: "moi",
     a: ["Le journal s'ouvre tout seul après chaque nouvelle version.", "Tu peux le revoir dans <b>Profils</b> › Compte."] },
 ];
 const faqNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/<[^>]+>/g, " ").replace(/[^a-z0-9@: ]+/g, " ");
@@ -6677,7 +7251,7 @@ async function handleAct(b) {
       const kgIn = row.querySelector('[data-in="kg"]'), rIn = row.querySelector('[data-in="reps"]');
       if (kgIn && !kgIn.value && num(kgIn.placeholder) != null && num(kgIn.placeholder) > 0) { kgIn.value = kgIn.placeholder; st.kg = kgIn.value; }
       if (rIn && !rIn.value) { const top = topReps(rIn.placeholder); if (top) { rIn.value = top; st.reps = String(top); } }
-      vib(30); startTimer(+b.dataset.rest, member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true);
+      vib(30); startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true);
       const exId = slotEx(state.draft, +b.dataset.i), e = EX[exId], g = history(b.dataset.m, exId, 1)[0], gs = g && g.sets[+b.dataset.s];
       duoSet(b.dataset.m, exId, +b.dataset.s, st);
       if (gs && num(st.reps) != null && e.k !== "time") {
@@ -6830,7 +7404,7 @@ document.addEventListener("visibilitychange", () => { if (document.hidden) save(
 
 /* analyse par Claude : seulement quand la page est ouverte sur claude.ai */
 try {
-  if (window.claude && typeof window.claude.use === "function") window.claude.use("sample").then(s => { if (s) { aiSample = s; if (tab === "repas") render(true); } }).catch(() => {});
+  if (window.claude && typeof window.claude.use === "function") window.claude.use("sample").then(s => { if (s) { aiSample = s; if (onView("repas")) render(true); } }).catch(() => {});
 } catch (e) {}
 /* appli installée (iPhone, navigateur) : fonctionne hors ligne */
 try {
@@ -6847,6 +7421,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:41-->
+<!--ofq-end:42-->
 </body>
 </html>
