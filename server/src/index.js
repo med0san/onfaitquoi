@@ -39,6 +39,7 @@ function mergeBackup(old, neu) {
   return out;
 }
 const SITE = "https://med0san.github.io/onfaitquoi/";
+const DLEVELS = [["🌱", "Débutant"], ["💪", "Régulier"], ["🔥", "Motivé"], ["🦾", "Costaud"], ["⚙️", "Machine"], ["🐺", "Bête"], ["🗿", "Titan"], ["👑", "Légende"], ["🐐", "GOAT"]];
 const DEX = { dc_barre: "Développé couché", squat_barre: "Squat", sdt: "Soulevé de terre", tractions: "Tractions", dev_mil: "Développé militaire", rowing_barre: "Rowing barre", presse: "Presse à cuisses", curl_barre: "Curl barre", leg_ext: "Leg extension", leg_curl: "Leg curl", tirage: "Tirage vertical", dc_halt: "Développé haltères", dips: "Dips" };
 const DQUIZ = [["Combien de protéines dans 100 g de poulet cuit ?", ["~10 g", "~30 g", "~60 g"], 1], ["Le plus gros muscle du corps ?", ["Les pecs", "Les fessiers", "Les biceps"], 1], ["Pour progresser il faut surtout…", ["Changer d'exo tout le temps", "Ajouter poids ou reps petit à petit", "S'entraîner tous les jours"], 1], ["Les tractions travaillent surtout…", ["Le dos", "Les pecs", "Les mollets"], 0], ["Repos entre 2 séries lourdes ?", ["20 s", "2 à 3 min", "10 min"], 1], ["« RIR 2 » veut dire…", ["2 reps en réserve", "2 séries de plus", "2 min de repos"], 0], ["Combien de calories dans 1 g de gras ?", ["4", "9", "1"], 1], ["Le soulevé de terre travaille surtout…", ["La chaîne arrière", "Les pecs", "Les biceps"], 0], ["Séries par muscle et par semaine pour progresser ?", ["1 à 2", "10 à 20", "50"], 1], ["La créatine sert à…", ["Gagner un peu de force", "Perdre du gras", "Mieux dormir"], 0], ["Combien d'heures de sommeil pour bien récupérer ?", ["4 à 5 h", "7 à 9 h", "12 h"], 1], ["Les dips travaillent surtout…", ["Triceps et pecs", "Dos", "Mollets"], 0], ["Un œuf, c'est combien de protéines ?", ["~6 g", "~20 g", "~1 g"], 0], ["Pour sécher, le plus important ?", ["Abdos tous les jours", "Manger un peu moins que ce qu'on dépense", "Arrêter le pain"], 1], ["Le face pull travaille…", ["L'arrière des épaules", "Les quadriceps", "Les abdos"], 0]];
 const DSEANCES = { salle: [["Push (pecs, épaules, triceps)", ["Développé couché 4×6-8", "Développé incliné haltères 3×8-10", "Développé militaire 3×8", "Élévations latérales 3×12-15", "Dips 3×max", "Extension triceps poulie 3×12"]], ["Pull (dos, biceps)", ["Tractions 4×max", "Rowing barre 4×8", "Tirage vertical 3×10", "Face pull 3×15", "Curl barre 3×10", "Curl marteau 3×12"]], ["Jambes", ["Squat 4×6-8", "Presse à cuisses 3×10", "Soulevé de terre roumain 3×8", "Leg curl 3×12", "Fentes marchées 3×10/jambe", "Mollets debout 4×15"]], ["Full body", ["Squat 3×8", "Développé couché 3×8", "Rowing haltère 3×10", "Développé militaire 3×10", "Gainage 3×45 s"]]],
@@ -142,6 +143,7 @@ export class DB extends DurableObject {
       if (what === "loc") return await this.locApi(req, a, b);
       if (what === "og") return await this.ogApi(u);
       if (what === "dlink") return await this.dlinkApi(req, a, b);
+      if (["crowd", "broken", "daily", "legend"].includes(what)) return await this.grpApi(req, what, a, b);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -459,6 +461,7 @@ export class DB extends DurableObject {
       this.kset(nk, String(Date.now()));
       return json(Object.assign({ ok: true }, await this.pushGroup(grp, mid, [body.nudge], { text: `👋 ${this.nameOf(grp, mid)} te relance : on y retourne cette semaine ? 💪`, test: true })));
     }
+    if (body && typeof body.n === "string" && /à la salle/.test(body.n)) this.ctx.waitUntil(this.roleSync(true).catch(() => null));
     // un texte sans lettres (ex. « 3 ») n'est pas une vraie nouvelle : ni Discord ni notif
     if (body && typeof body.n === "string" && !/\p{L}/u.test(body.n)) return json({ ok: true, skipped: "empty" });
     if (body && typeof body.n === "string" && body.n.trim()) this.ctx.waitUntil(this.discordFeed(grp, body.n.slice(0, 200)).catch(() => null));
@@ -845,6 +848,7 @@ export class DB extends DurableObject {
   // rappels perso (toutes les 15 min) et rappel du défi le vendredi
   async cronRun(cron) {
     const grp = this.dGroup(), now = Date.now();
+    if (cron === "*/15 * * * *") try { await this.v60Cron(); } catch (e) {}
     // annonce auto : la flamme du groupe est validée pour la semaine
     if (cron === "*/15 * * * *" && this.env.DISCORD_TOKEN) try {
       const fk = "flamepost/" + grp + "/" + weekKey();
@@ -982,6 +986,7 @@ export class DB extends DurableObject {
       return json({ ok: true, id: up.id });
     }
     // séances faites avant l'appli : total de passages Fitness Park − séances déjà notées dans l'appli
+    if (step === "roles") { await this.roleSync(true); return json({ ok: true, cache: this.kjson("rolecache") }); }
     if (step === "pre") { const { people } = this.dTeam(); return json(Object.fromEntries(Object.values(people).map(p => [p.name, p.pre]))); }
     if (step === "setpre") {
       const grp = this.dGroup(), mid = u.searchParams.get("mid") || "", tot = Math.round(+u.searchParams.get("total") || 0);
@@ -1109,6 +1114,7 @@ export class DB extends DurableObject {
       this.bkEdit(grp, me, b => { const mm = (b.members || []).find(x => x && x.id === me); if (mm) { mm.plan = Object.assign({}, mm.plan || {}, { [day]: hh }); mm.upd = Date.now(); } });
       return { content: `📅 **${nm(me)}** va à la salle ${day === today ? "aujourd'hui" : "demain"} à **${hh.replace(":", "h")}**. Qui vient ? 💪` };
     }
+    if (cmd === "chaud") this.kset("chaudday/" + grp, today);
     if (cmd === "chaud") return { embeds: [{ color: C, title: "🔥 Qui est chaud ce soir ?", description: "Personne n'a répondu pour l'instant." }], components: [{ type: 1, components: [{ type: 2, style: 3, label: "Oui 💪", custom_id: "chaud:yes" }, { type: 2, style: 4, label: "Non", custom_id: "chaud:no" }, { type: 2, style: 2, label: "Plus tard ⏰", custom_id: "chaud:later" }] }] };
     if (cmd === "relance") {
       if (!me) return needMe(); const t = who("membre"); if (!t) return { content: "Ce pote n'a pas relié son compte Discord dans l'appli.", flags: 64 };
@@ -1189,6 +1195,96 @@ export class DB extends DurableObject {
       return { type: 7, data: { embeds: [emb], components: [] } };
     }
     return { type: 4, data: { content: "?", flags: 64 } };
+  }
+  // =================================================================
+  // v60 : affluence, machines en panne, photo du jour, légendes du tchat
+  // =================================================================
+  async grpApi(req, what, grp, mid) {
+    if (!grp || !ID.test(grp) || !mid || !ID.test(mid)) return json({ error: "bad id" }, 400);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;   // lecture et écriture : membres connectés
+    const now = Date.now(), body = req.method === "POST" ? await req.json().catch(() => ({})) : null;
+    if (what === "crowd") {
+      const k = "crowd/" + grp; let L = (this.kjson(k) || []).filter(x => now - x.at < 120 * 864e5);
+      if (body && [0, 1, 2].includes(body.lv)) { L = L.filter(x => !(x.mid === mid && now - x.at < 30 * 60000)); L.push({ mid, lv: body.lv, at: now }); L = L.slice(-600); this.kset(k, L); }
+      const grid = {};
+      for (const x of L) { const d = new Date(x.at + 3600e3), key = d.getUTCDay() + "-" + d.getUTCHours(); const g = grid[key] || (grid[key] = [0, 0]); g[0] += x.lv; g[1]++; }
+      const recent = L.filter(x => now - x.at < 90 * 60000);
+      return json({ now: recent.length ? { lv: Math.round(recent.reduce((a, x) => a + x.lv, 0) / recent.length), n: recent.length, at: recent[recent.length - 1].at, by: recent[recent.length - 1].mid } : null, grid });
+    }
+    if (what === "broken") {
+      const k = "broken/" + grp; let L = (this.kjson(k) || []).filter(x => !x.fixed || now - x.fixed < 2 * 864e5).filter(x => now - x.at < 30 * 864e5);
+      if (body && typeof body.add === "string" && body.add.trim().length >= 2) { const t = body.add.trim().slice(0, 80); L.push({ id: now.toString(36), t, by: mid, at: now }); this.ctx.waitUntil(this.discordFeed(grp, `🔧 ${this.nameOf(grp, mid)} signale une machine en panne : ${t}`).catch(() => null)); }
+      if (body && body.fix) { const x = L.find(y => y.id === body.fix); if (x && !x.fixed) { x.fixed = now; x.fixBy = mid; } }
+      this.kset(k, L.slice(-40));
+      return json({ items: L });
+    }
+    if (what === "daily") {
+      const day = new Date(now + 3600e3).toISOString().slice(0, 10), k = "daily/" + grp;
+      let D = this.kjson(k) || {};
+      for (const d of Object.keys(D)) if (now - Date.parse(d) > 14 * 864e5) delete D[d];
+      if (body && typeof body.img === "string" && /^[a-z0-9_-]{6,80}$/i.test(body.img)) { D[day] = Object.assign({}, D[day] || {}, { [mid]: { img: body.img, t: String(body.t || "").slice(0, 80), at: now } }); this.kset(k, D); }
+      return json({ day, items: D });
+    }
+    if (what === "legend") {
+      const k = "legend/" + grp; let L = this.kjson(k) || [];
+      if (body && typeof body.t === "string" && body.t.trim()) { if (!L.some(x => x.mt && x.mt === body.mt)) L.push({ id: now.toString(36), t: body.t.trim().slice(0, 300), who: String(body.who || "").slice(0, 30), mt: +body.mt || 0, by: mid, at: now }); L = L.slice(-120); this.kset(k, L); }
+      if (body && body.del) { L = L.filter(x => !(x.id === body.del && (x.by === mid || this.isLeader(grp, mid)))); this.kset(k, L); }
+      return json({ items: L });
+    }
+    return json({ error: "bad" }, 400);
+  }
+  // ---------- rôles Discord : niveau + « à la salle » ----------
+  dLevel(xp) { let n = 1; while (Math.round(400 * Math.pow(n, 1.7)) <= xp && n < 60) n++; return Math.min(DLEVELS.length - 1, n - 1); }
+  async roleSync(force) {
+    if (!this.env.DISCORD_TOKEN) return;
+    const k = "rolesync/at"; if (!force && Date.now() - (+this.kget(k) || 0) < 4 * 60000) return; this.kset(k, String(Date.now()));
+    const ch = await this.dChannel(), gid = (await this.dApi(`/channels/${ch}`)).guild_id;
+    let roles = await this.dApi(`/guilds/${gid}/roles`);
+    const want = DLEVELS.map(([ic, n]) => `${ic} ${n}`).concat(["🏋️ À la salle"]);
+    for (const nm of want) if (!roles.find(r => r.name === nm)) roles.push(await this.dApi(`/guilds/${gid}/roles`, "POST", { name: nm, hoist: nm === "🏋️ À la salle", mentionable: false, color: nm === "🏋️ À la salle" ? 0x23A55A : 0 }));
+    const byName = Object.fromEntries(roles.map(r => [r.name, r.id])), lvIds = DLEVELS.map(([ic, n]) => byName[`${ic} ${n}`]), gymId = byName["🏋️ À la salle"];
+    const { people, logs } = this.dTeam(), links = this.dLinks(), now = Date.now(), cache = this.kjson("rolecache") || {};
+    for (const [did, mid] of Object.entries(links)) {
+      const p = people[mid]; if (!p) continue;
+      const ls = logs.filter(l => l.entries[mid]), days = new Set(ls.map(l => l.date)).size, prs = ls.reduce((a, l) => a + (((l.prs || {})[mid] || []).length), 0);
+      const lv = this.dLevel((days + (p.pre || 0)) * 100 + prs * 40), here = !!(p.gym && p.gym.at > now - 3 * 36e5 && !(p.gym.out > p.gym.at));
+      const key = lv + "|" + here; if (cache[did] === key && !force) continue;
+      try {
+        const has = new Set(((await this.dApi(`/guilds/${gid}/members/${did}`)) || {}).roles || []);
+        for (let i = 0; i < lvIds.length; i++) { const id = lvIds[i]; if (!id) continue; if (i === lv && !has.has(id)) await this.dApi(`/guilds/${gid}/members/${did}/roles/${id}`, "PUT").catch(() => null); if (i !== lv && has.has(id)) await this.dApi(`/guilds/${gid}/members/${did}/roles/${id}`, "DELETE").catch(() => null); }
+        if (gymId && here !== has.has(gymId)) await this.dApi(`/guilds/${gid}/members/${did}/roles/${gymId}`, here ? "PUT" : "DELETE").catch(() => null);
+        cache[did] = key;
+      } catch (e) {}
+    }
+    this.kset("rolecache", cache);
+  }
+  // ---------- annonces auto : anniversaires, rappel de 17 h, récap du mois ----------
+  async v60Cron() {
+    if (!this.env.DISCORD_TOKEN) return;
+    const grp = this.dGroup(), p = new Date(Date.now() + 3600e3), day = p.toISOString().slice(0, 10), hm = p.getUTCHours() * 60 + p.getUTCMinutes();
+    try { await this.roleSync(false); } catch (e) {}
+    // 🎂 anniversaires à 9 h
+    if (hm >= 540 && hm < 555 && this.kget("bdaypost/" + grp) !== day) {
+      this.kset("bdaypost/" + grp, day);
+      for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) { try { const m = (JSON.parse(r.body).members || []).find(x => x && x.id === r.mid); if (m && m.bday === day.slice(5)) { await this.discordFeed(grp, `🎂 Joyeux anniversaire **${m.name}** ! Toute l'équipe te souhaite une grosse année de gains 💪🎉`); await this.pushGroup(grp, null, null, { text: `🎂 C'est l'anniversaire de ${m.name} aujourd'hui ! Souhaite-lui dans le tchat 🎉` }).catch(() => null); } } catch (e) {} }
+    }
+    // 🔥 17 h : « qui va à la salle ce soir ? » s'il n'y a pas déjà eu de sondage aujourd'hui
+    if (hm >= 1020 && hm < 1035 && this.kget("chaudday/" + grp) !== day) {
+      this.kset("chaudday/" + grp, day);
+      const ch = await this.dChannel();
+      await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "🔥 Qui va à la salle ce soir ?", description: "Personne n'a répondu pour l'instant." }], components: [{ type: 1, components: [{ type: 2, style: 3, label: "Oui 💪", custom_id: "chaud:yes" }, { type: 2, style: 4, label: "Non", custom_id: "chaud:no" }, { type: 2, style: 2, label: "Plus tard ⏰", custom_id: "chaud:later" }] }] }).catch(() => null);
+    }
+    // 📊 1er du mois à 10 h : récap du mois dernier
+    if (p.getUTCDate() === 1 && hm >= 600 && hm < 615 && this.kget("monthpost/" + grp) !== day) {
+      this.kset("monthpost/" + grp, day);
+      const prev = new Date(Date.UTC(p.getUTCFullYear(), p.getUTCMonth() - 1, 1)).toISOString().slice(0, 7), { people, logs } = this.dTeam(), list = Object.values(people);
+      const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+      const rows = list.map(x => { const ls = logs.filter(l => l.entries[x.id] && l.date.startsWith(prev)); return { x, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[x.id] || []).length), 0), t: ls.reduce((a, l) => a + Object.values(l.entries[x.id] || {}).reduce((b, ss) => b + (Array.isArray(ss) ? ss.reduce((c, s) => c + (+s.kg || 0) * (+s.reps || 0), 0) : 0), 0), 0) / 1000 }; }).sort((a, b) => b.n - a.n || b.t - a.t);
+      const tot = rows.reduce((a, r) => a + r.n, 0), tt = rows.reduce((a, r) => a + r.t, 0), pr = rows.reduce((a, r) => a + r.pr, 0);
+      const ch = await this.dChannel();
+      await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0x8B5CF6, title: `📊 Le mois de ${MOIS[+prev.slice(5) - 1]}`, description: `**${tot}** séances · **${tt.toFixed(1).replace(".", ",")} t** soulevées · **${pr}** records\n\n` + rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] && r.n ? ["🥇", "🥈", "🥉"][i] : "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") + (rows[0] && rows[0].n ? `\n\n👑 MVP du mois : **${rows[0].x.name}**` : "") }] }).catch(() => null);
+      await this.pushGroup(grp, null, null, { text: `📊 Ton bilan du mois est prêt dans l'appli (Suivi › Jours)` }).catch(() => null);
+    }
   }
   async feedReacts() {
     const c = this.kjson("discord/rxcache");
