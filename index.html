@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:58-->
+<!--ofq-build:59-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1120,7 +1120,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 58;
+const BUILD = 59;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1689,11 +1689,13 @@ function viewJours() {
   const who = calWho, y = calYear;
   const yearLogs = state.logs.filter(l => l.date.startsWith(y + "-") && (who === "all" || (l.entries && l.entries[who])));
   const days = new Set(yearLogs.map(l => l.date));
+  // les passages d'avant l'appli sont de cette année (2026)
+  const yPre = +y === PRE_YEAR ? (who === "all" ? teamMembers().reduce((a, m) => a + preOf(m.id), 0) : preOf(who)) : 0;
   const prDays = new Set(yearLogs.filter(l => Object.entries(l.prs || {}).some(([mid, a]) => (who === "all" || mid === who) && a.length)).map(l => l.date));
   const t = tonnage(yearLogs, who);
   let h = `<div class="seg" role="group" aria-label="Qui afficher" style="margin-top:10px"><button type="button" data-act="calwho" data-id="all" aria-pressed="${who === "all"}">Équipe</button>${teamMembers().map(m => `<button type="button" data-act="calwho" data-id="${esc(m.id)}" aria-pressed="${who === m.id}"><span class="dot" style="background:${esc(m.color)}"></span>${esc(m.name)}</button>`).join("")}</div>
     <div class="yearbar"><button type="button" class="iconbtn" data-act="year" data-d="-1" aria-label="Année précédente">${ICON.left}</button>
-      <div style="text-align:center"><h1>${y}</h1><p class="muted small" style="margin-top:2px"><span data-count="${days.size}">0</span> séances</p></div>
+      <div style="text-align:center"><h1>${y}</h1><p class="muted small" style="margin-top:2px"><span data-count="${days.size + yPre}">0</span> séances${yPre ? ` <span class="xs">(dont ${yPre} d'avant l'appli)</span>` : ""}</p></div>
       <button type="button" class="iconbtn" data-act="year" data-d="1" aria-label="Année suivante">${ICON.right}</button></div>
     <div class="heat-wrap">${heatmap(y, who)}
       <div class="legend"><span><i style="background:var(--lime)"></i>Séance</span><span><i style="background:var(--violet)"></i>Record battu</span><span><i style="background:rgba(255,107,94,.5)"></i>Ratée</span><span><i style="background:rgba(255,255,255,.06)"></i>Repos / à venir</span></div></div>
@@ -3668,6 +3670,7 @@ function saveRun(mid) {
 
 /* ---------- trophées ---------- */
 // séances faites avant l'appli (passages Fitness Park) : comptent dans les totaux, pas dans l'historique
+const PRE_YEAR = 2026;
 function preOf(mid) { const m = member(mid); return Math.max(0, Math.round(+(m && m.pre) || 0)); }
 function trophyStats(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]), days = new Set(ls.map(l => l.date));
@@ -4462,6 +4465,7 @@ const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamer
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 59, d: "16 déc.", t: "Séances d'avant l'appli : partout dans 2026", items: ["Elles comptent aussi dans Suivi › Jours (total de l'année), le Wrapped 2026, /compare et /classement année sur Discord"] },
   { v: 58, d: "16 déc.", t: "Les séances d'avant l'appli comptent", items: ["Vos passages à la salle d'avant l'appli (d'après Fitness Park) sont ajoutés à vos totaux : séances, niveau, trophées, stats du groupe et /profil sur Discord", "Vos séances notées dans l'appli ne changent pas"] },
   { v: 57, d: "16 déc.", t: "Fini les notifs « 3 »", items: ["Corrigé : quand quelqu'un validait une série en direct, une notif « 3 » partait sur les téléphones et sur Discord"] },
   { v: 56, d: "16 déc.", t: "Défi : fini le double comptage", items: ["Les tractions (même assistées), pompes, squats… notées en séance comptent déjà toutes seules : si tu ajoutes à la main juste après, l'appli te demande si c'est en plus", "Nouveau bouton ✎ Corriger pour remettre ton vrai total"] },
@@ -8262,9 +8266,9 @@ function wrapStats(y) {
   for (const l of state.logs) if (l.date.startsWith(y + "-") && dates.has(l.date)) for (const mid of Object.keys(l.entries || {})) if (mid !== me && member(mid)) (duo[mid] = duo[mid] || new Set()).add(l.date);
   const duoTop = Object.entries(duo).map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1])[0] || null;
   // classement du groupe au nombre de séances
-  const rank = teamMembers().map(m => [m.id, new Set(state.logs.filter(l => l.date.startsWith(y + "-") && l.entries && l.entries[m.id]).map(l => l.date)).size]).sort((a, b) => b[1] - a[1]);
+  const rank = teamMembers().map(m => [m.id, new Set(state.logs.filter(l => l.date.startsWith(y + "-") && l.entries && l.entries[m.id]).map(l => l.date)).size + (+y === PRE_YEAR ? preOf(m.id) : 0)]).sort((a, b) => b[1] - a[1]);
   const pos = rank.findIndex(x => x[0] === me) + 1;
-  return { y, n: dates.size, vol, sets, reps, prs, mins, best, top, streak, duo: duoTop, rank, pos,
+  return { y, n: dates.size + (+y === PRE_YEAR ? preOf(me) : 0), vol, sets, reps, prs, mins, best, top, streak, duo: duoTop, rank, pos,
     dow: dow.indexOf(Math.max(...dow)), month: months.indexOf(Math.max(...months)), monthN: Math.max(...months) };
 }
 function wrapSlides(s) {
@@ -9784,6 +9788,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:58-->
+<!--ofq-end:59-->
 </body>
 </html>

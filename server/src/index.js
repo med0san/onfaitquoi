@@ -982,6 +982,7 @@ export class DB extends DurableObject {
       return json({ ok: true, id: up.id });
     }
     // séances faites avant l'appli : total de passages Fitness Park − séances déjà notées dans l'appli
+    if (step === "pre") { const { people } = this.dTeam(); return json(Object.fromEntries(Object.values(people).map(p => [p.name, p.pre]))); }
     if (step === "setpre") {
       const grp = this.dGroup(), mid = u.searchParams.get("mid") || "", tot = Math.round(+u.searchParams.get("total") || 0);
       if (!ID.test(mid) || !(tot >= 0)) return json({ error: "bad" }, 400);
@@ -1078,13 +1079,13 @@ export class DB extends DurableObject {
     }
     if (cmd === "classement") {
       const per = opt("periode") || "semaine", from = per === "mois" ? today.slice(0, 7) + "-01" : per === "annee" ? today.slice(0, 4) + "-01-01" : wk;
-      const rows = list.map(p => ({ p, n: sess(p.id, from), t: tonnes(p.id, from), r: prs(p.id, from) })).sort((a, c) => c.n - a.n || c.t - a.t);
+      const rows = list.map(p => ({ p, n: sess(p.id, from) + (per === "annee" ? p.pre || 0 : 0), t: tonnes(p.id, from), r: prs(p.id, from) })).sort((a, c) => c.n - a.n || c.t - a.t);
       return { embeds: [{ color: C, title: `🏅 Classement ${per === "annee" ? "de l'année" : per === "mois" ? "du mois" : "de la semaine"}`, description: rows.map((x, i) => `${x.n ? medal(i) : "▫️"} **${x.p.name}** · ${x.n} séance${x.n > 1 ? "s" : ""} · ${x.t.toFixed(1).replace(".", ",")} t${x.r ? ` · ${x.r} record${x.r > 1 ? "s" : ""}` : ""}`).join("\n") }] };
     }
     if (cmd === "compare") {
       const a = me, b = who("membre"); if (!a) return needMe(); if (!b) return { content: "Ce pote n'a pas relié son compte Discord dans l'appli.", flags: 64 };
       const m0 = today.slice(0, 7) + "-01", y0 = today.slice(0, 4) + "-01-01";
-      const lines = [["Séances cette semaine", sess(a, wk), sess(b, wk)], ["Séances ce mois", sess(a, m0), sess(b, m0)], ["Séances cette année", sess(a, y0), sess(b, y0)], ["Tonnes cette année", +tonnes(a, y0).toFixed(1), +tonnes(b, y0).toFixed(1)], ["Records cette année", prs(a, y0), prs(b, y0)]];
+      const lines = [["Séances cette semaine", sess(a, wk), sess(b, wk)], ["Séances ce mois", sess(a, m0), sess(b, m0)], ["Séances cette année", sess(a, y0) + (people[a] || {}).pre, sess(b, y0) + (people[b] || {}).pre], ["Tonnes cette année", +tonnes(a, y0).toFixed(1), +tonnes(b, y0).toFixed(1)], ["Records cette année", prs(a, y0), prs(b, y0)]];
       let sa = 0, sb = 0; const desc = lines.map(([l, x, y]) => { if (x > y) sa++; else if (y > x) sb++; return `${x > y ? "🟢" : x < y ? "🔴" : "⚪"} **${l}** : ${String(x).replace(".", ",")} — ${String(y).replace(".", ",")}`; }).join("\n");
       return { embeds: [{ color: C, title: `⚔️ ${nm(a)} vs ${nm(b)}`, description: desc + `\n\n**${sa > sb ? nm(a) : sb > sa ? nm(b) : "Égalité"}** ${sa === sb ? "" : `gagne ${Math.max(sa, sb)} à ${Math.min(sa, sb)}`}` }] };
     }
