@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:53-->
+<!--ofq-build:54-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1118,7 +1118,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 53;
+const BUILD = 54;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4457,6 +4457,7 @@ const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamer
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 54, d: "16 déc.", t: "Mises à jour invisibles", items: ["Plus de bannière « mettre à jour » : l'appli se met à jour toute seule dès que tu ne fais rien", "Barre d'onglets bien répartie sur toute la largeur", "Les nouveautés sont postées dans le salon Discord #update-log"] },
   { v: 52, d: "16 déc.", t: "Tout le monde note ses séances", items: ["✅ « J'ai fait ma séance » : une séance en 1 tap, sans noter les séries", "👋 En partant de la salle, l'appli propose d'enregistrer ta séance", "📍 « J'y suis » prévient aussi dans le tchat", "Première séance guidée pour les nouveaux, avec le doigt des tutos", "😴 Relance un pote qui n'est pas venu depuis 7 jours (Équipe)", "🏆 Jusqu'à 3 défis par semaine : chacun fait celui qu'il veut", "🔥 Flamme du groupe : elle grandit tant qu'au moins 3 personnes vont à la salle chaque semaine", "🔗 Aperçu des liens TikTok, YouTube et autres dans le tchat", "🏖️ Mode vacances (Moi) : ta série est en pause", "🎮 Mini-jeux pendant le repos (bouton dans le minuteur)", "👑 Records de la salle : tout le monde est prévenu quand un record tombe", "📊 « Qui est chaud ce soir ? » devient un sondage en 1 tap", "Course/marathon, sorties et covoiturage sont cachés (ils peuvent revenir)"] },
   { v: 51, d: "16 déc.", t: "Interface rangée + sécurité", items: ["Équipe rangée en 3 parties : Maintenant, Défis, Le groupe", "Barre d'outils de Séance en grille régulière (+ 🧠 Programme)", "Planning de la semaine en une ligne de 7 jours", "🤝 Défi « tous ensemble » : on additionne les scores de tout le monde, une seule barre", "Les tractions, pompes, squats, dips et gainage notés en séance comptent tout seuls pour le défi", "Bannière : tu peux maintenant la cadrer et zoomer", "Sécurité : ton code et le tchat de l'équipe ne sont plus lisibles depuis l'extérieur, et un code deviné trop de fois bloque le profil 15 min", "Petites corrections : protéines en double dans Repas, un « } » qui traînait dans Compte, l'en-tête des conversations"] },
   { v: 49, d: "15 déc.", t: "17 nouveautés", items: ["🎁 Ton Wrapped 2026 (Équipe ou Moi) : ton année en écrans, à partager en story", "🎄 Calendrier de l'avent : un défi par jour jusqu'au 24, badge Lutin d'acier à 20 cases", "🎯 Résolutions 2027 dans Moi, avec la date estimée pour y arriver", "🔮 Pronostics : qui fera le plus de séances (des points, pas d'argent)", "🗣️ Coach vocal dans Séance : il annonce tes séries et tes repos", "🔴 Séance en direct : les potes voient où tu en es et t'envoient des 💪", "📋 Fais la séance d'un pote en un tap (Équipe)", "🫀 Carte des muscles de la semaine (Suivi › Jours)", "🔊 Salon vocal permanent (Tchat et Équipe)", "📅 Qui va à la salle ? Le planning de la semaine", "Aa Transcrire les vocaux avec l'IA", "🏆 Records en direct avec animation", "📷 Scanner les produits (Suivi › Repas)", "🥚 Jauge de protéines + rappel à 20 h 30", "🧠 Programme IA sur 8 semaines (Moi)", "📸 Juge ma technique (Séance)", "🗺️ Carte des potes : partage ta position si tu veux, et coupe quand tu veux"] },
@@ -7336,11 +7337,19 @@ function upBanner(html) {
   el.innerHTML = html; requestAnimationFrame(() => el.classList.add("on"));
 }
 function upClose() { const el = $("#upbar"); if (el) el.classList.remove("on"); }
+// mise à jour sans rien demander : dès que l'appli est « au calme » (pas d'appel, pas de saisie, pas de fenêtre ouverte)
+let upSilentT = null;
+function upSilent() {
+  clearTimeout(upSilentT);
+  const busy = (typeof call !== "undefined" && call) || (typeof incoming !== "undefined" && incoming) || document.querySelector("#sheet.on") || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) || (typeof recState !== "undefined" && recState) || document.getElementById("wrapped") || document.body.classList.contains("demo-on");
+  if (busy && !document.hidden) { upSilentT = setTimeout(upSilent, 15000); return; }
+  applyUpdate();
+}
 // une seule bannière, qui peut proposer les deux : la nouvelle page et la nouvelle appli Android
 function upRender() {
   // plus jamais de bannière « nouvelle APK » : tout se met à jour par la page, l'APK installée suffit
   if (false) upBanner(`<span>📲 <b>Nouvelle appli Android (v${apkPending})</b><small>${updPending > BUILD ? "L'appli se met aussi à jour toute seule. " : ""}Installe-la par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Télécharger</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
-  else if (updPending > BUILD) upBanner(`<span>✨ <b>Version ${updPending} prête</b><small>Se fait toute seule quand tu quittes l'appli</small></span><button type="button" data-act="upapply">Mettre à jour</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
+  else if (updPending > BUILD) upSilent();
 }
 window.__ofqUpdate = b => {
   if (b > BUILD) { updPending = b; upRender(); }
@@ -9703,6 +9712,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:53-->
+<!--ofq-end:54-->
 </body>
 </html>
