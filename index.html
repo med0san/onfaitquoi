@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:55-->
+<!--ofq-build:56-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1120,7 +1120,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 55;
+const BUILD = 56;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4459,6 +4459,7 @@ const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamer
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 56, d: "16 déc.", t: "Défi : fini le double comptage", items: ["Les tractions (même assistées), pompes, squats… notées en séance comptent déjà toutes seules : si tu ajoutes à la main juste après, l'appli te demande si c'est en plus", "Nouveau bouton ✎ Corriger pour remettre ton vrai total"] },
   { v: 55, d: "16 déc.", t: "Connexion avec Discord", items: ["🎮 Moi › Discord › Connecter : relie ton compte Discord, le bot te donne le rôle « On fait quoi » tout seul"] },
   { v: 54, d: "16 déc.", t: "Mises à jour invisibles", items: ["Plus de bannière « mettre à jour » : l'appli se met à jour toute seule dès que tu ne fais rien", "Barre d'onglets bien répartie sur toute la largeur", "Les nouveautés sont postées dans le salon Discord #update-log"] },
   { v: 52, d: "16 déc.", t: "Tout le monde note ses séances", items: ["✅ « J'ai fait ma séance » : une séance en 1 tap, sans noter les séries", "👋 En partant de la salle, l'appli propose d'enregistrer ta séance", "📍 « J'y suis » prévient aussi dans le tchat", "Première séance guidée pour les nouveaux, avec le doigt des tutos", "😴 Relance un pote qui n'est pas venu depuis 7 jours (Équipe)", "🏆 Jusqu'à 3 défis par semaine : chacun fait celui qu'il veut", "🔥 Flamme du groupe : elle grandit tant qu'au moins 3 personnes vont à la salle chaque semaine", "🔗 Aperçu des liens TikTok, YouTube et autres dans le tchat", "🏖️ Mode vacances (Moi) : ta série est en pause", "🎮 Mini-jeux pendant le repos (bouton dans le minuteur)", "👑 Records de la salle : tout le monde est prévenu quand un record tombe", "📊 « Qui est chaud ce soir ? » devient un sondage en 1 tap", "Course/marathon, sorties et covoiturage sont cachés (ils peuvent revenir)"] },
@@ -6245,16 +6246,16 @@ function defiOne(d) {
     const tot = rows.reduce((a, x) => a + x.n, 0), pct = Math.min(100, tot / d.goal * 100);
     const steps2 = d.goal >= 1000 ? [50, 100, 250] : d.goal >= 200 ? [10, 25, 50] : [1, 5, 10];
     return `<div class="card defi"><div class="row between"><h3>🤝 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu" data-id="${esc(d.id || "")}" aria-label="Options du défi">⋯</button></div>
-      <p class="xs muted" style="margin-top:2px">Défi d'équipe : ${fmtInt(d.goal)} ${esc(unit)} à tous ensemble avant dimanche soir${defiAutoEx(d) ? " · tes séries comptent toutes seules" : ""}</p>
+      <p class="xs muted" style="margin-top:2px">Défi d'équipe : ${fmtInt(d.goal)} ${esc(unit)} à tous ensemble avant dimanche soir${defiAutoEx(d) ? " · tes séries de séance comptent toutes seules : n'ajoute ici que ce que tu fais en dehors" : ""}</p>
       <div class="defi-team"><div class="row between"><b>${fmtInt(tot)} / ${fmtInt(d.goal)}</b><span class="small">${tot >= d.goal ? "🎉 Réussi !" : Math.round(pct) + " %"}</span></div><div class="defi-bar big">${rows.filter(x => x.n).map(x => `<i style="width:${(x.n / Math.max(d.goal, tot) * 100).toFixed(2)}%;background:${esc(x.m.color || "var(--lime)")}" title="${esc(x.m.name)} ${x.n}"></i>`).join("")}</div>
       <div class="defi-parts">${rows.filter(x => x.n).map(x => `<span><i style="background:${esc(x.m.color || "var(--lime)")}"></i>${esc(x.m.id === state.me ? "Toi" : x.m.name)} ${fmtInt(x.n)}</span>`).join("") || `<span class="xs muted">Personne n'a encore commencé</span>`}</div></div>
-      <div class="defi-add"><span class="small">J'ajoute :</span>${steps2.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-id="${esc(d.id || "")}" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother" data-id="${esc(d.id || "")}">Autre…</button></div></div>`;
+      <div class="defi-add"><span class="small">J'ajoute :</span>${steps2.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-id="${esc(d.id || "")}" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother" data-id="${esc(d.id || "")}">Autre…</button><button type="button" class="chip-btn" data-act="deficorr" data-id="${esc(d.id || "")}">✎ Corriger</button></div></div>`;
   }
   const steps = d.goal >= 1000 ? [50, 100, 250] : d.goal >= 200 ? [10, 25, 50] : [1, 5, 10];
   return `<div class="card defi"><div class="row between"><h3>🏆 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu" data-id="${esc(d.id || "")}" aria-label="Options du défi">⋯</button></div>
     <p class="xs muted" style="margin-top:2px">Objectif : ${fmtInt(d.goal)} ${esc(unit)} chacun avant dimanche soir · lancé par ${esc((member(d.by) || {}).name || "?")}</p>
     <div class="defi-rows">${rows.map((x, i) => `<div class="defi-r${x.m.id === state.me ? " me" : ""}"><span class="defi-rk">${x.n >= d.goal ? "✅" : i === 0 && x.n ? "🥇" : i === 1 && x.n ? "🥈" : i === 2 && x.n ? "🥉" : ""}</span><span data-act="prof" data-id="${esc(x.m.id)}" role="button">${avatar(x.m)}</span><div class="defi-mid"><div class="row between"><b>${esc(x.m.name)}</b><small>${fmtInt(x.n)} / ${fmtInt(d.goal)}</small></div><div class="defi-bar"><i style="width:${Math.min(100, x.n / d.goal * 100).toFixed(1)}%;background:${esc(x.m.color || "var(--lime)")}"></i></div></div></div>`).join("")}</div>
-    <div class="defi-add"><span class="small">J'ajoute :</span>${steps.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-id="${esc(d.id || "")}" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother" data-id="${esc(d.id || "")}">Autre…</button></div>
+    <div class="defi-add"><span class="small">J'ajoute :</span>${steps.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-id="${esc(d.id || "")}" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother" data-id="${esc(d.id || "")}">Autre…</button><button type="button" class="chip-btn" data-act="deficorr" data-id="${esc(d.id || "")}">✎ Corriger</button></div>
     ${mine ? `<p class="xs muted" style="margin-top:6px">Toi : ${fmtInt(mine)} ${esc(unit)}${mine >= d.goal ? " — défi réussi 🎉" : ` — encore ${fmtInt(d.goal - mine)}`}</p>` : ""}</div>`;
 }
 // le segment « chacun / ensemble » de la fiche du défi
@@ -6272,6 +6273,7 @@ function defiFromLogs1(d, made) {
   let n = 0;
   if (fam === "sess") n = made.some(l => l.entries && l.entries[state.me]) ? 1 : 0;
   else for (const l of made) for (const [id, ss] of Object.entries((l.entries || {})[state.me] || {})) { const E = EX[id]; if (!E || !(fam.test(id) || fam.test(E.n.toLowerCase()))) continue; for (const s of ss) n += Math.round(num(s.reps) || 0); }
+  if (n > 0) { state.defiAuto = Object.assign({}, state.defiAuto || {}, { [d.id || "d0"]: Date.now() }); save(true); }
   if (n > 0) defiPost({ add: n, id: d.id || undefined }).then(ok => ok && toast(`🏆 +${fmtInt(n)} ${d.unit || ""} ajoutés au défi tout seuls`));
 }
 function defiSheet(d) {
@@ -6284,7 +6286,13 @@ function defiSheet(d) {
     <p class="xs muted" style="margin-top:8px">« Tous ensemble » : on additionne ce que chacun fait, une seule barre pour le groupe. Les séries de tractions, pompes, squats, dips ou gainage notées en séance comptent toutes seules. Ça repart à zéro lundi.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="defigo">${d ? "Enregistrer" : "Lancer le défi"}</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
-async function defiAdd(n, id) { vib(10); const ok = await defiPost({ add: n, id: id || undefined }); if (ok) toast(`+${n} ajouté 💪`); }
+async function defiAdd(n, id) {
+  const d = defiById(id), auto = d && defiAutoEx(d), last = (state.defiAuto || {})[d && d.id];
+  if (auto && last && Date.now() - last < 6 * 36e5) {
+    const ok = await ask(`Tes ${esc(d.unit || "")} de ta séance sont déjà comptées toutes seules. Tu en as fait ${n} de plus, en dehors de la séance ?`, [{ label: `Oui, j'ajoute ${n}`, value: true, cls: "primary" }, { label: "Non, annuler", value: false }]);
+    if (!ok) return;
+  }
+  vib(10); const ok = await defiPost({ add: n, id: id || undefined }); if (ok) toast(`+${n} ajouté 💪`); }
 function defiOther(id) {
   defiCur = id || null;
   openSheet(`<h3 id="sheet-h">Combien tu ajoutes ?</h3><div class="field" style="margin-top:12px"><input id="df-n" inputmode="numeric" placeholder="Ex. 35"><span>${esc((defiById(id) || {}).unit || "")}</span></div><p class="xs muted" style="margin-top:6px">Mets un nombre négatif (ex. -10) pour corriger une erreur.</p>
@@ -6309,6 +6317,17 @@ function toolsAct(act, b) {
     const mode = (document.getElementById("df-mode") || {}).dataset; defiPost({ set: { t: t.trim(), goal: g, unit: u.trim(), team: !!(mode && mode.v === "team"), id: defiNew ? undefined : defiCur || undefined, add: defiNew || undefined } }).then(ok => { if (ok) { closeSheet(null); toast("🏆 Défi lancé !"); hardRender(); } }); return true;
   }
   if (act === "defiadd") { defiAdd(+b.dataset.v, b.dataset.id); return true; }
+  if (act === "deficorr") {
+    const d = defiById(b.dataset.id); if (!d) return true;
+    const cur = (d.prog || {})[state.me] || 0;
+    askText(`Ton vrai total pour « ${d.t} » (aujourd'hui : ${cur})`, "ex. 32", String(cur)).then(v => {
+      if (v === null || v === undefined || String(v).trim() === "") return;
+      const n = Math.round(num(v)); if (!(n >= 0) || n > 100000) { toast("Écris un nombre"); return; }
+      if (n === cur) return;
+      defiPost({ add: n - cur, id: d.id || undefined }).then(ok => ok && toast(`✓ Ton score est maintenant ${n}`));
+    });
+    return true;
+  }
   if (act === "defiother") { defiOther(b.dataset.id); return true; }
   if (act === "defiaddn") { const n = Math.round(num((document.getElementById("df-n") || {}).value) || 0); if (!n) { toast("Tape un nombre"); return true; } closeSheet(null); defiAdd(n, defiCur); return true; }
   if (act === "defimenu") {
@@ -9760,6 +9779,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:55-->
+<!--ofq-end:56-->
 </body>
 </html>
