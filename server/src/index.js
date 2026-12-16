@@ -131,6 +131,7 @@ export class DB extends DurableObject {
       if (what === "ai") return await this.aiApi(req, a, b, c);
       if (what === "rtc") return await this.rtcApi(req, u, a, b, c);
       if (what === "loc") return await this.locApi(req, a, b);
+      if (what === "og") return await this.ogApi(u);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -441,6 +442,13 @@ export class DB extends DurableObject {
     if (!r || !r.kh || key.length < 20 || r.kh !== await sha(key)) return json({ error: "locked" }, 403);
     let body = {}; try { body = await req.json(); } catch (e) {}
     if (body && body.test) return json(Object.assign({ ok: true }, await this.pushGroup(grp, null, [mid], { test: true })));
+    // 👋 relance d'un pote : une notif à lui seul, une fois par jour maximum
+    if (body && typeof body.nudge === "string" && ID.test(body.nudge) && body.nudge !== mid) {
+      const nk = `nudge/${grp}/${mid}/${body.nudge}`;
+      if (Date.now() - (+this.kget(nk) || 0) < 20 * 36e5) return json({ ok: true, skipped: true });
+      this.kset(nk, String(Date.now()));
+      return json(Object.assign({ ok: true }, await this.pushGroup(grp, mid, [body.nudge], { text: `👋 ${this.nameOf(grp, mid)} te relance : on y retourne cette semaine ? 💪`, test: true })));
+    }
     if (body && typeof body.n === "string" && body.n.trim()) this.ctx.waitUntil(this.discordFeed(grp, body.n.slice(0, 200)).catch(() => null));
     const k = `rl/${grp}/${mid}`;
     if (Date.now() - (+this.kget(k) || 0) < 20000) return json({ ok: true, skipped: true });
@@ -636,6 +644,39 @@ export class DB extends DurableObject {
     try { const t = (this.ctx.getTags(ws) || [])[0] || "", [g, m] = t.split("|"); if (g && m && (this.kjson("room/" + g) || []).includes(m) && this.rtcSockets(g, m).filter(w => w !== ws).length === 0) this.roomSet(g, m, false); } catch (e) {}
     try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {} }
   async webSocketError(ws) { try { ws.close(1011, "err"); } catch (e) {} }
+
+  // ---------- aperçu des liens du tchat (TikTok, YouTube, Instagram, sites) ----------
+  async ogApi(u) {
+    const url = String(u.searchParams.get("u") || "");
+    let x; try { x = new URL(url); } catch (e) { return json({ error: "url" }, 400); }
+    if (!/^https?:$/.test(x.protocol) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(x.hostname) || x.hostname.endsWith(".local") || url.length > 600) return json({ error: "url" }, 400);
+    const ck = "og/" + await sha(url), c = this.kjson(ck);
+    if (c && Date.now() - c.at < 7 * 864e5) return json(c);
+    const clean = v => String(v || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim().slice(0, 200);
+    let out = { at: Date.now(), url, site: x.hostname.replace(/^www\./, "") };
+    try {
+      const h = x.hostname;
+      const oe = /(^|\.)tiktok\.com$/.test(h) ? "https://www.tiktok.com/oembed?url=" : /(^|\.)(youtube\.com|youtu\.be)$/.test(h) ? "https://www.youtube.com/oembed?format=json&url=" : null;
+      if (oe) {
+        const r = await fetch(oe + encodeURIComponent(url), { headers: { "User-Agent": "Mozilla/5.0 (compatible; OnFaitQuoiBot/1.0)" }, redirect: "follow" });
+        if (r.ok) { const j = await r.json(); out = Object.assign(out, { title: clean(j.title), img: String(j.thumbnail_url || "").slice(0, 600), author: clean(j.author_name), site: /tiktok/.test(h) ? "TikTok" : "YouTube" }); }
+      }
+      if (!out.title) {
+        const r = await fetch(url, { headers: { "User-Agent": "Mozilla/5.0 (compatible; OnFaitQuoiBot/1.0; +facebookexternalhit/1.1)", Accept: "text/html" }, redirect: "follow", cf: { cacheTtl: 3600 } });
+        const ct = r.headers.get("content-type") || "";
+        if (r.ok && /html/.test(ct)) {
+          const html = (await r.text()).slice(0, 200000);
+          const meta = n => { const m = html.match(new RegExp(`<meta[^>]+(?:property|name)=["']${n}["'][^>]*content=["']([^"']*)["']`, "i")) || html.match(new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${n}["']`, "i")); return m ? m[1] : ""; };
+          const t = meta("og:title") || meta("twitter:title") || ((html.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1] || "");
+          out = Object.assign(out, { title: clean(t), desc: clean(meta("og:description") || meta("description")).slice(0, 160), img: String(meta("og:image") || meta("twitter:image") || "").slice(0, 600), site: clean(meta("og:site_name")) || out.site });
+          if (out.img && out.img.startsWith("/")) out.img = new URL(out.img, r.url || url).href;
+        }
+      }
+    } catch (e) {}
+    if (out.img && !/^https:\/\//.test(out.img)) out.img = "";
+    this.kset(ck, out);
+    return json(out);
+  }
 
   // ---------- carte des potes : chacun choisit de partager sa position (et peut couper quand il veut) ----------
   async locApi(req, grp, mid) {
@@ -973,37 +1014,50 @@ export class DB extends DurableObject {
   // ---------- défi de la semaine ----------
   async defiApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
-    const wk = weekKey(), kk = "defi/" + grp;
-    let d = this.kjson(kk);
+    // jusqu'à 3 défis par semaine : le 1er reste dans defi/ (bot Discord, rappels), les autres dans defis/
+    const wk = weekKey(), kk = "defi/" + grp, kx = "defis/" + grp;
+    let d = this.kjson(kk), xs = this.kjson(kx);
     if (d && d.wk !== wk) { this.kset("defiprev/" + grp, d); d = null; this.kset(kk, "null"); }
-    const out = () => json({ wk, defi: d, prev: this.kjson("defiprev/" + grp) });
+    if (!xs || xs.wk !== wk) xs = { wk, list: [] };
+    if (d && !d.id) d.id = "d0";
+    const list = () => (d ? [d] : []).concat(xs.list);
+    const out = () => json({ wk, defi: d, defis: list(), prev: this.kjson("defiprev/" + grp) });
     if (req.method === "GET") return out();
     if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
     const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
     if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
     let body; try { body = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    const find = id => list().find(x => x.id === (id || (d && d.id)));
     if (body && body.set) {
-      if (d && d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "exists" }, 409);
-      const t = String(body.set.t || "").trim().slice(0, 60), goal = Math.round(+body.set.goal || 0), unit = String(body.set.unit || "").trim().slice(0, 20);
+      const t = String(body.set.t || "").trim().slice(0, 60), goal = Math.round(+body.set.goal || 0), unit = String(body.set.unit || "").trim().slice(0, 20), team = !!body.set.team;
       if (t.length < 2 || !(goal > 0 && goal <= 100000)) return json({ error: "bad" }, 400);
-      const team = !!body.set.team;   // défi « ensemble » : on additionne les scores de tout le monde
-      d = Object.assign(d || { prog: {} }, { wk, t, goal, unit, team, by: mid, at: Date.now() });
-      this.ctx.waitUntil(this.discordFeed(grp, `🏆 Nouveau défi de la semaine lancé par ${this.nameOf(grp, mid)} : **${t}** (${goal} ${unit} ${team ? "à tous ensemble" : "chacun"} avant dimanche)`).catch(() => null));
+      const cur = body.set.id ? find(body.set.id) : (!body.set.add ? d : null);
+      if (cur) {
+        if (cur.by !== mid && !this.isLeader(grp, mid)) return json({ error: "exists" }, 409);
+        Object.assign(cur, { t, goal, unit, team, at: Date.now() });
+      } else {
+        if (list().length >= 3) return json({ error: "full" }, 409);
+        const nd = { id: "d" + Date.now().toString(36), prog: {}, wk, t, goal, unit, team, by: mid, at: Date.now() };
+        if (!d) d = nd; else xs.list.push(nd);
+        this.ctx.waitUntil(this.discordFeed(grp, `🏆 Nouveau défi de la semaine lancé par ${this.nameOf(grp, mid)} : **${t}** (${goal} ${unit} ${team ? "à tous ensemble" : "chacun"} avant dimanche)`).catch(() => null));
+      }
     } else if (body && body.add != null) {
-      if (!d) return json({ error: "none" }, 404);
+      const x = find(body.id); if (!x) return json({ error: "none" }, 404);
       const n = Math.round(+body.add || 0); if (!n || Math.abs(n) > 10000) return json({ error: "bad" }, 400);
-      const before = d.prog[mid] || 0;
-      d.prog[mid] = Math.max(0, before + n);
-      if (d.team) { const tot = Object.values(d.prog).reduce((x, y) => x + y, 0); if (tot >= d.goal && tot - n < d.goal) this.ctx.waitUntil(this.discordFeed(grp, `🎉 Défi d'équipe réussi : « ${d.t} » (${tot} ${d.unit}) ! Bravo à tous`).catch(() => null)); }
-      else if (before < d.goal && d.prog[mid] >= d.goal) this.ctx.waitUntil(this.discordFeed(grp, `✅ ${this.nameOf(grp, mid)} a réussi le défi « ${d.t} » !`).catch(() => null));
+      x.prog = x.prog || {};
+      const before = x.prog[mid] || 0;
+      x.prog[mid] = Math.max(0, before + n);
+      if (x.team) { const tot = Object.values(x.prog).reduce((a, b) => a + b, 0); if (tot >= x.goal && tot - n < x.goal) this.ctx.waitUntil(this.discordFeed(grp, `🎉 Défi d'équipe réussi : « ${x.t} » (${tot} ${x.unit}) ! Bravo à tous`).catch(() => null)); }
+      else if (before < x.goal && x.prog[mid] >= x.goal) this.ctx.waitUntil(this.discordFeed(grp, `✅ ${this.nameOf(grp, mid)} a réussi le défi « ${x.t} » !`).catch(() => null));
     } else if (body && body.del) {
-      if (!d) return out();
-      if (d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
-      d = null;
+      const x = find(body.id); if (!x) return out();
+      if (x.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
+      if (d && x.id === d.id) { d = xs.list.shift() || null; } else xs.list = xs.list.filter(y => y.id !== x.id);
     } else return json({ error: "bad" }, 400);
-    this.kset(kk, d || "null");
+    this.kset(kk, d || "null"); this.kset(kx, xs);
     return out();
   }
+
 
   // ---------- déménagement depuis l'ancien serveur (une seule fois, protégé par un jeton) ----------
   async importApi(req, u) {

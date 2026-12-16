@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:51-->
+<!--ofq-build:52-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1072,6 +1072,21 @@ body.in-call { overflow: hidden; }
 .acct-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; } .acct-btns .btn { width: 100%; margin: 0; }
 .chat-head.in-conv .chat-bell, .chat-bell.call-b { width: 38px; height: 38px; font-size: 17px; }
 .chat-head .chat-bell.call-b { margin-left: -4px; }
+.quick-card { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 12px; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(35,165,90,.5); background: rgba(35,165,90,.12); color: var(--ink); font: inherit; text-align: left; }
+.quick-card > span:first-child { font-size: 24px; } .quick-card b { display: block; font-size: 16px; } .quick-card small { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; } .quick-card i { margin-left: auto; font-style: normal; font-size: 22px; font-weight: 800; color: var(--muted); }
+.guide-card { margin-top: 12px; border-color: rgba(200,255,0,.45); background: linear-gradient(140deg, rgba(200,255,0,.12), transparent); }
+.flame-card { display: flex; gap: 14px; align-items: center; margin-top: 14px; } .flame-card .fl-ic { font-size: 40px; filter: grayscale(.6); } .flame-card.lit .fl-ic { filter: none; animation: flB 1.6s ease-in-out infinite; } .flame-card.lit { border-color: rgba(249,115,22,.55); background: linear-gradient(140deg, rgba(249,115,22,.16), transparent 70%); }
+@keyframes flB { 50% { transform: scale(1.12) rotate(-4deg); } }
+.fl-avs { display: flex; gap: 4px; margin-top: 8px; } .fl-avs .av { width: 28px; height: 28px; font-size: 12px; } .fl-empty { width: 28px; height: 28px; border-radius: 50%; border: 2px dashed var(--line-2); }
+.og { display: none; margin-top: 6px; border-radius: 12px; overflow: hidden; background: rgba(0,0,0,.25); border: 1px solid var(--line); color: inherit; text-decoration: none; max-width: 280px; } .og.on { display: block; }
+.og img { display: block; width: 100%; max-height: 160px; object-fit: cover; } .og span { display: block; padding: 8px 10px; } .og small { display: block; font-size: 11px; color: var(--muted); } .og b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; margin: 2px 0; }
+.rec-list { margin-top: 8px; } .rec-r { display: grid; grid-template-columns: 1fr auto auto; gap: 10px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); } .rec-r:last-child { border-bottom: 0; }
+.rec-ex { font-size: 14px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .rec-who { display: flex; align-items: center; gap: 6px; font-size: 13px; } .rec-who .av { width: 22px; height: 22px; font-size: 10px; } .rec-v { font-weight: 800; font-size: 13px; color: var(--lime); text-align: right; }
+.rec-more summary { margin-top: 8px; color: var(--muted); cursor: pointer; }
+.timer-game { padding: 0 10px; font-size: 18px; }
+.reflex { display: block; width: 100%; height: 160px; margin-top: 14px; border-radius: 20px; border: 0; background: #7f1d1d; color: #fff; font: inherit; font-size: 20px; font-weight: 800; } .reflex.go { background: #16a34a; } .reflex.early, .reflex.res { background: #2a2f25; }
+.att-opt.good { border-color: #22c55e; background: rgba(34,197,94,.18); } .att-opt.bad { border-color: #ef4444; background: rgba(239,68,68,.16); }
+.defi-more { width: 100%; margin-top: 10px; }
 </style>
 </head>
 <body>
@@ -1081,6 +1096,7 @@ body.in-call { overflow: hidden; }
 <div class="timer" id="timer" role="timer" aria-live="polite">
   <div class="t" id="timer-t">0:00</div>
   <div class="lab" id="timer-lab">Repos</div>
+  <button class="btn ghost sm timer-game" type="button" data-act="gameopen" aria-label="Un petit jeu pendant le repos">🎮</button>
   <button class="btn ghost sm" id="timer-plus" type="button">+15 s</button>
   <button class="btn ghost sm" id="timer-stop" type="button" aria-label="Arrêter le minuteur">OK</button>
   <div class="tb" id="timer-bar"></div>
@@ -1102,7 +1118,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 51;
+const BUILD = 52;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1338,10 +1354,11 @@ function target(goal, slot, e) {
   const g = GOALS[goal] || GOALS.seche, b = g[slot] || g.acc;
   return { sets: b.sets, reps: e.reps || b.reps, rest: e.reps && slot === "acc" ? Math.min(b.rest, 75) : b.rest };
 }
+const HIDE_RUN = true;   // course et marathon cachés (on peut les remettre)
 function cardioFor(m, sid) {
   const w = weekNo();
   if (m.goal === "pdm") return { t: "Pas de cardio en plus", d: "10 min de vélo pour t'échauffer, c'est tout. Chaque calorie brûlée, c'est une calorie qui ne sert pas à grossir." };
-  if (m.marathon) {
+  if (m.marathon && !HIDE_RUN) {
     const plan = {
       pushA: { t: `Footing facile ${Math.min(20 + 2 * w, 45)} min`, d: "Sur le tapis après la séance, à une allure où tu peux parler. C'est la base du marathon." },
       pullA: { t: "Marche inclinée 20 min", d: "Pente 10 %, 5 km/h. Brûle du gras sans fatiguer les jambes." },
@@ -1425,7 +1442,8 @@ function streakWeeks(who) {
   const has = new Set(state.logs.filter(l => who === "all" || (l.entries && l.entries[who])).map(l => dKey(mon(fromKey(l.date)))));
   let w = mon(new Date()), n = 0;
   if (!has.has(dKey(w))) w = addDays(w, -7);
-  while (has.has(dKey(w))) { n++; w = addDays(w, -7); }
+  // une semaine de vacances ne casse pas la série (elle ne compte pas non plus)
+  for (let g = 0; g < 260; g++) { if (has.has(dKey(w))) n++; else if (!(who !== "all" && typeof vacWeek === "function" && vacWeek(who, dKey(w)))) break; w = addDays(w, -7); }
   return n;
 }
 function tonnage(logs, who) {
@@ -1551,7 +1569,7 @@ function viewSeance() {
   h += installBanner();
   h += notifBanner();
   secretCheck();
-  h += aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
+  h += guideCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -1964,7 +1982,7 @@ function goalsFor(m) {
       <div class="bar" style="margin-top:10px"><i style="width:${done * 100}%;background:var(--lime)"></i></div>
       ${toLose > 0 && need ? `<p class="small muted" style="margin-top:10px">Il faudrait perdre <b style="color:${need > 0.8 ? "var(--amber)" : "var(--ink)"}">${fmt(need)} kg par semaine</b>. ${need > 0.8 ? `C'est trop rapide : au-delà de 0,8 kg par semaine, tu perds aussi du muscle. À un rythme sain (0,6 kg par semaine), tu y es vers le <b style="color:var(--ink)">${eta.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</b>. D'ici janvier, vise ${fmt(Math.max(m.goalWeight, w - 0.6 * days / 7))} kg.` : "C'est faisable en restant dans ta cible de calories."}</p>` : ""}</div>`);
   }
-  if (m.marathon) {
+  if (m.marathon && !HIDE_RUN) {
     const wk = weekNo();
     out.push(`<div class="card" style="background:rgba(0,0,0,.2)"><div class="row between"><b>Courir un marathon</b><span class="tag main">semaine ${wk}</span></div>
       <p class="small muted" style="margin-top:8px">Sortie longue cette semaine : <b style="color:var(--ink)">${Math.min(4 + wk, 18)} km</b> (le samedi), +1 km chaque semaine. Un marathon se prépare en 16 à 20 semaines une fois qu'on tient 10 km : choisis une course au printemps, le plan est déjà dans tes fins de séance.</p></div>`);
@@ -2774,6 +2792,7 @@ function ingest(msgs, isLive) {
     if (d.k === "car") { carGot(d); continue; }
     if (d.k === "live") { liveGot(d); continue; }
     if (d.k === "cheer") { if (isLive) cheerGot(d); continue; }
+    if (d.k === "nudge") { if (isLive) nudgeGot(d); continue; }
     if (d.k === "sortie") { sortiesFetch(true); continue; }
     if (d.k === "duo" || d.k === "dset") { const did = d._id || d.at + d.from + d.k + (d.s || ""); if (Date.now() - (d.at || 0) > 300000 || duoSeen.has(did)) continue; duoSeen.add(did); d.k === "duo" ? duoGot(d) : duoSetGot(d); continue; }
     if (d.k === "prof") { if (inRoster(d.from)) setTimeout(() => syncNow(), 800); continue; }
@@ -3381,7 +3400,7 @@ function viewLabo() {
     <div class="row between" style="margin-top:8px"><span class="xs muted">${fmt(ch.tThis / 1000)} t soulevées</span><span class="xs muted">${ch.prs} record${ch.prs > 1 ? "s" : ""} · ${ch.att}/${ch.attGoal} présences</span></div></div>`;
 
   h += trophyCard(m.id);
-  h += runCard(m);
+  // course / marathon cachés (jamais utilisés) : h += runCard(m);
   // carte des muscles
   const { done } = weekVolume(m.id), plan = plannedVolume(m);
   h += `<h2>Carte des muscles</h2><div class="card"><p class="small muted">Séries de la semaine pour ${esc(m.name)}. Touche un muscle pour le détail.</p>${bodyMap(m.id)}
@@ -4429,7 +4448,7 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["scanlook", "techgo", "goalsave", "advdone", "advundo", "locgo", "scanadd", "pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego"]);
+const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamereflex", "quicksave", "vacgo", "scanlook", "techgo", "goalsave", "advdone", "advundo", "locgo", "scanadd", "pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego"]);
 
 /* =================================================================
    v17 : journal des mises à jour, réglages machine, chrono de séance,
@@ -4438,6 +4457,7 @@ const KEEP_SHEET = new Set(["scanlook", "techgo", "goalsave", "advdone", "advund
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 52, d: "16 déc.", t: "Tout le monde note ses séances", items: ["✅ « J'ai fait ma séance » : une séance en 1 tap, sans noter les séries", "👋 En partant de la salle, l'appli propose d'enregistrer ta séance", "📍 « J'y suis » prévient aussi dans le tchat", "Première séance guidée pour les nouveaux, avec le doigt des tutos", "😴 Relance un pote qui n'est pas venu depuis 7 jours (Équipe)", "🏆 Jusqu'à 3 défis par semaine : chacun fait celui qu'il veut", "🔥 Flamme du groupe : elle grandit tant qu'au moins 3 personnes vont à la salle chaque semaine", "🔗 Aperçu des liens TikTok, YouTube et autres dans le tchat", "🏖️ Mode vacances (Moi) : ta série est en pause", "🎮 Mini-jeux pendant le repos (bouton dans le minuteur)", "👑 Records de la salle : tout le monde est prévenu quand un record tombe", "📊 « Qui est chaud ce soir ? » devient un sondage en 1 tap", "Course/marathon, sorties et covoiturage sont cachés (ils peuvent revenir)"] },
   { v: 51, d: "16 déc.", t: "Interface rangée + sécurité", items: ["Équipe rangée en 3 parties : Maintenant, Défis, Le groupe", "Barre d'outils de Séance en grille régulière (+ 🧠 Programme)", "Planning de la semaine en une ligne de 7 jours", "🤝 Défi « tous ensemble » : on additionne les scores de tout le monde, une seule barre", "Les tractions, pompes, squats, dips et gainage notés en séance comptent tout seuls pour le défi", "Bannière : tu peux maintenant la cadrer et zoomer", "Sécurité : ton code et le tchat de l'équipe ne sont plus lisibles depuis l'extérieur, et un code deviné trop de fois bloque le profil 15 min", "Petites corrections : protéines en double dans Repas, un « } » qui traînait dans Compte, l'en-tête des conversations"] },
   { v: 49, d: "15 déc.", t: "17 nouveautés", items: ["🎁 Ton Wrapped 2026 (Équipe ou Moi) : ton année en écrans, à partager en story", "🎄 Calendrier de l'avent : un défi par jour jusqu'au 24, badge Lutin d'acier à 20 cases", "🎯 Résolutions 2027 dans Moi, avec la date estimée pour y arriver", "🔮 Pronostics : qui fera le plus de séances (des points, pas d'argent)", "🗣️ Coach vocal dans Séance : il annonce tes séries et tes repos", "🔴 Séance en direct : les potes voient où tu en es et t'envoient des 💪", "📋 Fais la séance d'un pote en un tap (Équipe)", "🫀 Carte des muscles de la semaine (Suivi › Jours)", "🔊 Salon vocal permanent (Tchat et Équipe)", "📅 Qui va à la salle ? Le planning de la semaine", "Aa Transcrire les vocaux avec l'IA", "🏆 Records en direct avec animation", "📷 Scanner les produits (Suivi › Repas)", "🥚 Jauge de protéines + rappel à 20 h 30", "🧠 Programme IA sur 8 semaines (Moi)", "📸 Juge ma technique (Séance)", "🗺️ Carte des potes : partage ta position si tu veux, et coupe quand tu veux"] },
   { v: 48, d: "15 déc.", t: "Fini les APK à télécharger", items: ["Plus aucune nouvelle APK à installer : toutes les nouveautés arrivent toutes seules dans l'appli que tu as déjà", "Si ta caméra n'est pas dispo, l'appel vidéo passe en vocal au lieu d'échouer"] },
@@ -4740,7 +4760,7 @@ function quickMeal() {
    ================================================================= */
 const CHAT_API = OFQ_API + "chat/";
 const GIF_API = OFQ_API + "gif";
-const CHAT_QUICK = ["💪", "🔥", "J'arrive à la salle", "Je suis à la salle", "Qui est chaud ce soir ?", "Je serai en retard"];
+const CHAT_QUICK = ["💪", "🔥", "📊 Qui est chaud ce soir ?", "J'arrive à la salle", "Je suis à la salle", "Je serai en retard"];
 const EVERY = ["everyone", "tous", "tout", "all", "equipe", "team"];
 let chatInbox = true;   // le tchat s'ouvre sur la liste des conversations (comme Discord)
 let chatDraft = "", chatBusy = false, chatFetching = false, dmFetching = false, chatReply = null, chatEdit = null;
@@ -4971,7 +4991,7 @@ function chatMsgsHtml(conv) {
     const quote = m.re ? `<button type="button" class="msg-re" data-act="chatjump" data-id="${esc(m.re.id)}"><b>${esc((member(m.re.mid) || {}).name || "Message")}</b><span>${esc(m.re.t || "…")}</span></button>` : "";
     h += `<div class="msg${mine ? " me" : ""}${grouped ? " grp" : ""}${onlyEmoji || bigEmo ? " emo" : ""}${md ? " has-media" : ""}${m.sticker ? " stk" : ""}${m.poll ? " has-poll" : ""}${mentionsMe(m) ? " ping" : ""}" id="m-${esc(m.id)}">
       ${mine ? "" : `<span class="msg-av"${grouped ? "" : ` data-act="prof" data-id="${esc(who.id)}" role="button" aria-label="Profil de ${esc(who.name)}"`}>${grouped ? "" : avatar(who)}</span>`}
-      <div class="msg-b" data-act="${m.fail ? "chatretry" : "msgmenu"}" data-id="${esc(m.id)}" role="button" tabindex="0">${!mine && !grouped ? `<b class="msg-n" style="color:${esc(who.color || "var(--lime)")}">${esc(who.name)}</b>` : ""}${quote}${md}${m.poll ? pollHtml(m) : ""}${m.t ? `<p>${richText(m.t)}</p>` : ""}${reactsHtml(m)}<small>${m.sending ? (m.prog ? `envoi ${Math.round(m.prog * 100)} %` : "envoi…") : m.fail ? "⚠ pas envoyé · toucher pour réessayer" : (m.edited ? "modifié · " : "") + chatTime(m.ts)}</small></div></div>`;
+      <div class="msg-b" data-act="${m.fail ? "chatretry" : "msgmenu"}" data-id="${esc(m.id)}" role="button" tabindex="0">${!mine && !grouped ? `<b class="msg-n" style="color:${esc(who.color || "var(--lime)")}">${esc(who.name)}</b>` : ""}${quote}${md}${m.poll ? pollHtml(m) : ""}${m.t ? `<p>${richText(m.t)}</p>${linkPrev(m.t)}` : ""}${reactsHtml(m)}<small>${m.sending ? (m.prog ? `envoi ${Math.round(m.prog * 100)} %` : "envoi…") : m.fail ? "⚠ pas envoyé · toucher pour réessayer" : (m.edited ? "modifié · " : "") + chatTime(m.ts)}</small></div></div>`;
     const sv = seenAt[m.id];
     if (sv && sv.length) h += `<div class="seen-row${mine ? " me" : ""}" data-act="seenwho" data-id="${esc(m.id)}" role="button" aria-label="Vu par ${esc(sv.map(x => x.name).join(", "))}">${sv.length > 1 || conv === "team" ? "" : "<span>Vu</span>"}${sv.slice(0, 8).map(x => `<i class="seen-av" style="background:${esc(x.color || "#888")}${photoUrl(x) ? `;background-image:url('${esc(photoUrl(x))}');background-size:cover;color:transparent` : ""}" title="${esc(x.name)}">${esc((x.name || "?").charAt(0).toUpperCase())}</i>`).join("")}${sv.length > 8 ? `<span>+${sv.length - 8}</span>` : ""}</div>`;
     prev = m;
@@ -5480,7 +5500,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -6189,16 +6209,24 @@ async function defiFetch(force) {
 async function defiPost(body) {
   try {
     const r = await fetch(DEFI_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey }, body: JSON.stringify(body) });
-    if (r.status === 409) { toast("Il y a déjà un défi cette semaine"); return false; }
+    if (r.status === 409) { toast("Déjà 3 défis cette semaine (ou ce n'est pas ton défi)"); return false; }
     if (r.status === 403) { toast("Seul celui qui a lancé le défi (ou le chef) peut le changer"); return false; }
     if (!r.ok) throw new Error();
     defi = await r.json(); publish({ k: "defi" }); softRender(); return true;
   } catch (e) { toast("Pas réussi : vérifie ta connexion"); return false; }
 }
+// plusieurs défis par semaine (3 max) : chacun fait celui qu'il veut
+let defiCur = null, defiNew = false;
+const defiList = () => defi ? (Array.isArray(defi.defis) ? defi.defis : defi.defi ? [defi.defi] : []) : [];
+const defiById = id => defiList().find(x => x.id === id) || (defi && defi.defi) || null;
 function defiCard() {
   if (!state.me || state.me === "all" || isPending()) return "";
   if (!defi) { defiFetch(); return ""; }
-  const d = defi.defi;
+  const L = defiList();
+  if (!L.length) return defiOne(null);
+  return L.map(defiOne).join("") + (L.length < 3 ? `<button type="button" class="btn ghost sm defi-more" data-act="defimore">＋ Proposer un autre défi (${L.length}/3)</button>` : "");
+}
+function defiOne(d) {
   if (!d) {
     const p = defi.prev && defi.prev.prog ? Object.entries(defi.prev.prog).sort((a, b) => b[1] - a[1])[0] : null;
     return `<div class="card defi"><div class="row between"><h3>🏆 Défi de la semaine</h3></div>
@@ -6212,17 +6240,17 @@ function defiCard() {
     // défi « ensemble » : une seule barre pour tout le groupe, chacun voit sa part
     const tot = rows.reduce((a, x) => a + x.n, 0), pct = Math.min(100, tot / d.goal * 100);
     const steps2 = d.goal >= 1000 ? [50, 100, 250] : d.goal >= 200 ? [10, 25, 50] : [1, 5, 10];
-    return `<div class="card defi"><div class="row between"><h3>🤝 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu" aria-label="Options du défi">⋯</button></div>
+    return `<div class="card defi"><div class="row between"><h3>🤝 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu" data-id="${esc(d.id || "")}" aria-label="Options du défi">⋯</button></div>
       <p class="xs muted" style="margin-top:2px">Défi d'équipe : ${fmtInt(d.goal)} ${esc(unit)} à tous ensemble avant dimanche soir${defiAutoEx(d) ? " · tes séries comptent toutes seules" : ""}</p>
       <div class="defi-team"><div class="row between"><b>${fmtInt(tot)} / ${fmtInt(d.goal)}</b><span class="small">${tot >= d.goal ? "🎉 Réussi !" : Math.round(pct) + " %"}</span></div><div class="defi-bar big">${rows.filter(x => x.n).map(x => `<i style="width:${(x.n / Math.max(d.goal, tot) * 100).toFixed(2)}%;background:${esc(x.m.color || "var(--lime)")}" title="${esc(x.m.name)} ${x.n}"></i>`).join("")}</div>
       <div class="defi-parts">${rows.filter(x => x.n).map(x => `<span><i style="background:${esc(x.m.color || "var(--lime)")}"></i>${esc(x.m.id === state.me ? "Toi" : x.m.name)} ${fmtInt(x.n)}</span>`).join("") || `<span class="xs muted">Personne n'a encore commencé</span>`}</div></div>
-      <div class="defi-add"><span class="small">J'ajoute :</span>${steps2.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother">Autre…</button></div></div>`;
+      <div class="defi-add"><span class="small">J'ajoute :</span>${steps2.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-id="${esc(d.id || "")}" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother" data-id="${esc(d.id || "")}">Autre…</button></div></div>`;
   }
   const steps = d.goal >= 1000 ? [50, 100, 250] : d.goal >= 200 ? [10, 25, 50] : [1, 5, 10];
-  return `<div class="card defi"><div class="row between"><h3>🏆 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu">⋯</button></div>
+  return `<div class="card defi"><div class="row between"><h3>🏆 ${esc(d.t)}</h3><button type="button" class="swap" data-act="defimenu" data-id="${esc(d.id || "")}" aria-label="Options du défi">⋯</button></div>
     <p class="xs muted" style="margin-top:2px">Objectif : ${fmtInt(d.goal)} ${esc(unit)} chacun avant dimanche soir · lancé par ${esc((member(d.by) || {}).name || "?")}</p>
     <div class="defi-rows">${rows.map((x, i) => `<div class="defi-r${x.m.id === state.me ? " me" : ""}"><span class="defi-rk">${x.n >= d.goal ? "✅" : i === 0 && x.n ? "🥇" : i === 1 && x.n ? "🥈" : i === 2 && x.n ? "🥉" : ""}</span><span data-act="prof" data-id="${esc(x.m.id)}" role="button">${avatar(x.m)}</span><div class="defi-mid"><div class="row between"><b>${esc(x.m.name)}</b><small>${fmtInt(x.n)} / ${fmtInt(d.goal)}</small></div><div class="defi-bar"><i style="width:${Math.min(100, x.n / d.goal * 100).toFixed(1)}%;background:${esc(x.m.color || "var(--lime)")}"></i></div></div></div>`).join("")}</div>
-    <div class="defi-add"><span class="small">J'ajoute :</span>${steps.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother">Autre…</button></div>
+    <div class="defi-add"><span class="small">J'ajoute :</span>${steps.map(s => `<button type="button" class="chip-btn" data-act="defiadd" data-id="${esc(d.id || "")}" data-v="${s}">+${s}</button>`).join("")}<button type="button" class="chip-btn" data-act="defiother" data-id="${esc(d.id || "")}">Autre…</button></div>
     ${mine ? `<p class="xs muted" style="margin-top:6px">Toi : ${fmtInt(mine)} ${esc(unit)}${mine >= d.goal ? " — défi réussi 🎉" : ` — encore ${fmtInt(d.goal - mine)}`}</p>` : ""}</div>`;
 }
 // le segment « chacun / ensemble » de la fiche du défi
@@ -6233,13 +6261,14 @@ function defiAutoEx(d) {
   const fam = /traction/.test(u) ? /traction|chin/ : /pompe/.test(u) ? /pompe/ : /squat/.test(u) ? /squat/ : /dip/.test(u) ? /dip/ : /gainage|seconde/.test(u) ? /gainage|planche|plank/ : /s[ée]ance/.test(u) ? "sess" : null;
   return fam;
 }
-function defiFromLogs(made) {
-  const d = defi && defi.defi; if (!d || !made || !made.length) return;
+function defiFromLogs(made) { defiList().forEach(d => defiFromLogs1(d, made)); }
+function defiFromLogs1(d, made) {
+  if (!d || !made || !made.length) return;
   const fam = defiAutoEx(d); if (!fam) return;
   let n = 0;
   if (fam === "sess") n = made.some(l => l.entries && l.entries[state.me]) ? 1 : 0;
   else for (const l of made) for (const [id, ss] of Object.entries((l.entries || {})[state.me] || {})) { const E = EX[id]; if (!E || !(fam.test(id) || fam.test(E.n.toLowerCase()))) continue; for (const s of ss) n += Math.round(num(s.reps) || 0); }
-  if (n > 0) defiPost({ add: n }).then(ok => ok && toast(`🏆 +${fmtInt(n)} ${d.unit || ""} ajoutés au défi tout seuls`));
+  if (n > 0) defiPost({ add: n, id: d.id || undefined }).then(ok => ok && toast(`🏆 +${fmtInt(n)} ${d.unit || ""} ajoutés au défi tout seuls`));
 }
 function defiSheet(d) {
   const ex = [["Pompes", 300, "pompes"], ["Tractions", 100, "tractions"], ["Gainage", 600, "secondes"], ["Squats", 500, "squats"], ["Séances", 4, "séances"], ["Pas", 70000, "pas"]];
@@ -6251,9 +6280,10 @@ function defiSheet(d) {
     <p class="xs muted" style="margin-top:8px">« Tous ensemble » : on additionne ce que chacun fait, une seule barre pour le groupe. Les séries de tractions, pompes, squats, dips ou gainage notées en séance comptent toutes seules. Ça repart à zéro lundi.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="defigo">${d ? "Enregistrer" : "Lancer le défi"}</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
-async function defiAdd(n) { vib(10); const ok = await defiPost({ add: n }); if (ok) toast(`+${n} ajouté 💪`); }
-function defiOther() {
-  openSheet(`<h3 id="sheet-h">Combien tu ajoutes ?</h3><div class="field" style="margin-top:12px"><input id="df-n" inputmode="numeric" placeholder="Ex. 35"><span>${esc((defi && defi.defi && defi.defi.unit) || "")}</span></div><p class="xs muted" style="margin-top:6px">Mets un nombre négatif (ex. -10) pour corriger une erreur.</p>
+async function defiAdd(n, id) { vib(10); const ok = await defiPost({ add: n, id: id || undefined }); if (ok) toast(`+${n} ajouté 💪`); }
+function defiOther(id) {
+  defiCur = id || null;
+  openSheet(`<h3 id="sheet-h">Combien tu ajoutes ?</h3><div class="field" style="margin-top:12px"><input id="df-n" inputmode="numeric" placeholder="Ex. 35"><span>${esc((defiById(id) || {}).unit || "")}</span></div><p class="xs muted" style="margin-top:6px">Mets un nombre négatif (ex. -10) pour corriger une erreur.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="defiaddn">Ajouter</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
   setTimeout(() => { const i = document.getElementById("df-n"); i && i.focus(); }, 60);
 }
@@ -6263,26 +6293,28 @@ function toolsAct(act, b) {
   if (chronoAct(act, b) || photoAct(act) || profAct(act, b) || socialAct(act, b)) return true;
   if (act === "plates") { openSheet(platesSheet(+b.dataset.kg || 0)); setTimeout(() => { const i = document.getElementById("pl-kg"); if (i && !i.value) i.focus(); }, 60); return true; }
   if (act === "plbar") { plBar = +b.dataset.v; document.querySelectorAll('[data-act="plbar"]').forEach(x => x.setAttribute("aria-pressed", String(+x.dataset.v === plBar))); platesUpd(); return true; }
-  if (act === "gymin") { gymSet(true); toast("📍 L'équipe voit que tu es à la salle"); softRender(); return true; }
-  if (act === "gymout") { gymSet(false); toast("À la prochaine 👋"); softRender(); return true; }
+  if (act === "gymin") { gymArrive(); return true; }
+  if (act === "gymout") { gymLeave(); return true; }
   if (act === "fpqr") { if (!iAmHere()) gymSet(true); fpOpen(); return true; }
-  if (act === "defiset") { openSheet(defiSheet(null)); return true; }
+  if (act === "defiset") { defiCur = null; defiNew = false; openSheet(defiSheet(null)); return true; }
+  if (act === "defimore") { defiCur = null; defiNew = true; openSheet(defiSheet(null)); return true; }
   if (act === "defiidea") { const t = document.getElementById("df-t"), g = document.getElementById("df-g"), u = document.getElementById("df-u"); if (t) t.value = `${b.dataset.g} ${b.dataset.u}`.replace(/^(\d+)/, m => fmtInt(+m)); if (g) g.value = b.dataset.g; if (u) u.value = b.dataset.u; return true; }
   if (act === "defigo") {
     const t = (document.getElementById("df-t") || {}).value || "", g = num((document.getElementById("df-g") || {}).value), u = (document.getElementById("df-u") || {}).value || "";
     if (t.trim().length < 2) { toast("Écris le défi"); return true; } if (!(g > 0)) { toast("Mets un objectif"); return true; }
-    const mode = (document.getElementById("df-mode") || {}).dataset; defiPost({ set: { t: t.trim(), goal: g, unit: u.trim(), team: !!(mode && mode.v === "team") } }).then(ok => { if (ok) { closeSheet(null); toast("🏆 Défi lancé !"); hardRender(); } }); return true;
+    const mode = (document.getElementById("df-mode") || {}).dataset; defiPost({ set: { t: t.trim(), goal: g, unit: u.trim(), team: !!(mode && mode.v === "team"), id: defiNew ? undefined : defiCur || undefined, add: defiNew || undefined } }).then(ok => { if (ok) { closeSheet(null); toast("🏆 Défi lancé !"); hardRender(); } }); return true;
   }
-  if (act === "defiadd") { defiAdd(+b.dataset.v); return true; }
-  if (act === "defiother") { defiOther(); return true; }
-  if (act === "defiaddn") { const n = Math.round(num((document.getElementById("df-n") || {}).value) || 0); if (!n) { toast("Tape un nombre"); return true; } closeSheet(null); defiAdd(n); return true; }
+  if (act === "defiadd") { defiAdd(+b.dataset.v, b.dataset.id); return true; }
+  if (act === "defiother") { defiOther(b.dataset.id); return true; }
+  if (act === "defiaddn") { const n = Math.round(num((document.getElementById("df-n") || {}).value) || 0); if (!n) { toast("Tape un nombre"); return true; } closeSheet(null); defiAdd(n, defiCur); return true; }
   if (act === "defimenu") {
-    const d = defi && defi.defi, can = d && (d.by === state.me || isLeader());
+    defiCur = b.dataset.id || null;
+    const d = defiById(defiCur), can = d && (d.by === state.me || isLeader());
     openSheet(`<h3 id="sheet-h">🏆 ${esc(d ? d.t : "Défi")}</h3><div class="att-opts" style="margin-top:10px">${can ? `<button type="button" class="att-opt" data-act="defiedit"><span>✏️</span><b>Modifier le défi</b></button><button type="button" class="att-opt danger" data-act="defidel"><span>🗑️</span><b>Arrêter le défi</b></button>` : `<p class="small muted">Seul ${esc((member(d && d.by) || {}).name || "celui qui l'a lancé")} ou le chef peut le modifier.</p>`}</div><div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
     return true;
   }
-  if (act === "defiedit") { openSheet(defiSheet(defi && defi.defi)); return true; }
-  if (act === "defidel") { closeSheet(null); defiPost({ del: true }).then(ok => ok && toast("Défi arrêté")); return true; }
+  if (act === "defiedit") { defiNew = false; openSheet(defiSheet(defiById(defiCur))); return true; }
+  if (act === "defidel") { closeSheet(null); defiPost({ del: true, id: defiCur || undefined }).then(ok => ok && toast("Défi arrêté")); return true; }
   return false;
 }
 
@@ -7222,13 +7254,13 @@ function viewEquipe() {
     <div class="bigstats"><div class="tile"><div class="v" data-count="${new Set(all.map(l => l.date)).size}">0</div><div class="k">séances</div></div>
     <div class="tile"><div class="v" data-count="${prs}">0</div><div class="k">records</div></div>
     <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
-  h += teamStrip() + wrapCard();
+  h += teamStrip() + flameCard() + wrapCard();
   // 1. ce qui se passe maintenant
-  h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + planCard() + carCard() + mapCard();
+  h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + planCard() + mapCard();   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
   h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + rivalCard() + pronoCard() + seasonCard() + xpBoard() + leaderboard();
   // 3. la vie du groupe
-  h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + copyCard() + sortiesCard() + hallOfFame() + galleryCard() + playlistCard();
+  h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + nudgeCard() + copyCard() + recordsCard() + galleryCard() + playlistCard();
   const others = teamMembers().filter(m => m.id !== state.me);
   if (others.length) h += `<details class="acc"><summary><b>Les membres en détail</b><span class="small muted">objectifs, poids, records</span></summary><div class="body">${others.map(m => memberAcc(m, 1)).join("")}</div></details>`;
   return h;
@@ -7439,7 +7471,7 @@ const FAQ = [
     a: ["<b>Suivi › Poids</b> › <b>📸 Ajouter une photo</b>.", "La première et la dernière s'affichent côte à côte. Elles restent <b>seulement sur ton téléphone</b>."] },
   { q: "Mes rappels (créatine…)", k: "rappel alarme creatine proteine dormir notification heure", go: "moi",
     a: ["<b>Moi</b> › <b>⏰ Rappels</b> : choisis un rappel (ou écris le tien), l'heure et les jours.", "Tu reçois une notif à l'heure prévue (à 15 min près sur iPhone)."] },
-  { q: "Covoiturage pour la salle", k: "voiture covoiturage passer prendre chercher conduire", go: "equipe",
+  { hide: 1, q: "Covoiturage pour la salle", k: "voiture covoiturage passer prendre chercher conduire", go: "equipe",
     a: ["<b>Équipe</b> › <b>🚗 Covoiturage</b> › <b>Qui passe me prendre ?</b> et indique l'heure.", "L'équipe est prévenue. Celui qui conduit touche <b>Je passe le prendre</b>."] },
   { q: "Choisir l'heure de la salle", k: "heure sondage ce soir quelle heure on y va", go: "chat",
     a: ["Dans le tchat du groupe, touche <b>＋</b> › <b>⏰ Heure de la salle</b>.", "Chacun vote : dès 3 votes, le bot Discord annonce l'heure gagnante."] },
@@ -7457,6 +7489,18 @@ const FAQ = [
     a: ["Barre d'outils de Séance › <b>🏟️ Salle blindée</b> : les exercices aux machines sont remplacés par des versions aux haltères ou à la barre."] },
   { q: "S'entraîner à la maison", k: "maison domicile sans materiel ferme vacances home", go: "seance",
     a: ["Barre d'outils de Séance › <b>🏠 Maison</b> : Full body, Haut, Bas ou Cardio HIIT, sans matériel."] },
+  { q: "Noter ma séance en 1 tap", k: "seance rapide 1 tap fait sans noter valider vite express", go: "seance",
+    a: ["Onglet <b>Séance</b>, en haut : <b>J'ai fait ma séance</b>.", "Choisis ce que tu as fait et combien de temps : c'est enregistré, ça compte pour la flamme, le défi et les stats."] },
+  { q: "Relancer un pote", k: "relancer motiver pote inactif notif rappel", go: "equipe",
+    a: ["Onglet <b>Équipe</b>, carte <b>😴 Ça fait longtemps…</b> : touche <b>👋 Relancer</b>.", "Il reçoit une notif gentille (une fois par jour maximum)."] },
+  { q: "La flamme du groupe", k: "flamme groupe semaine 3 personnes serie", go: "equipe",
+    a: ["En haut de l'onglet <b>Équipe</b> : la flamme grandit chaque semaine où au moins 3 personnes vont à la salle.", "Ceux en mode vacances ne comptent pas."] },
+  { q: "Le mode vacances", k: "vacances pause serie partir voyage", go: "moi",
+    a: ["Onglet <b>Moi</b>, carte <b>🏖️ Mode vacances</b> › <b>Partir</b>, puis choisis quand tu rentres.", "Ta série de semaines et la flamme du groupe sont gardées."] },
+  { q: "Jouer pendant le repos", k: "jeu mini jeu quiz reflexe repos minuteur", go: "seance",
+    a: ["Pendant le repos, touche <b>🎮</b> dans la barre du minuteur : quiz muscu ou réflexe."] },
+  { q: "Plusieurs défis", k: "defi plusieurs choisir proposer autre", go: "equipe",
+    a: ["Onglet <b>Équipe</b>, sous le défi : <b>＋ Proposer un autre défi</b> (3 par semaine maximum).", "Chacun ajoute ses points au défi qu'il veut."] },
   { q: "Le salon vocal", k: "salon vocal discord vocal permanent parler groupe rejoindre", go: "chat",
     a: ["Dans le <b>Tchat</b> (ou l'onglet Équipe), la ligne <b>🔊 Salon vocal</b> montre qui y est.", "Touche <b>Rejoindre</b> : tu parles avec tous ceux qui sont dedans, sans appeler personne.", "<b>⌄ Réduire</b> pour continuer à utiliser l'appli, la pastille verte en haut pour revenir."] },
   { q: "Mon Wrapped de l'année", k: "wrapped annee bilan spotify recap 2026 story partager", go: "equipe",
@@ -7499,7 +7543,7 @@ const FAQ = [
     a: ["Chaque semaine, l'appli t'associe à quelqu'un de ton niveau (Équipe › ⚔️ Rival).", "Celui qui fait le plus de séances gagne. Les paires changent toutes les deux semaines."] },
   { q: "Les succès secrets", k: "succes secret cache badge mystere decouvrir", go: "moi",
     a: ["10 badges cachés se débloquent tout seuls quand tu fais quelque chose de spécial.", "On ne dit pas lesquels 🤫 Ils s'affichent sur ta carte de profil une fois débloqués."] },
-  { q: "Proposer une sortie", k: "sortie evenement agenda match resto soiree five foot", go: "equipe",
+  { hide: 1, q: "Proposer une sortie", k: "sortie evenement agenda match resto soiree five foot", go: "equipe",
     a: ["<b>Équipe</b> › <b>📅 Sorties</b> › <b>＋ Proposer</b> : quoi, quand, où.", "Chacun répond ✅ / 🤔 / ❌. Rappel la veille, et le bot l'annonce sur Discord."] },
   { q: "La galerie du groupe", k: "galerie photos videos album souvenirs", go: "equipe",
     a: ["<b>Équipe</b> › <b>🖼️ Galerie du groupe</b> : toutes les photos et vidéos du tchat, rangées par mois."] },
@@ -7535,7 +7579,7 @@ const FAQ = [
 const faqNorm = s => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/<[^>]+>/g, " ").replace(/[^a-z0-9@: ]+/g, " ");
 function faqFind(q) {
   const words = faqNorm(q).split(/\s+/).filter(w => w.length > 1 && !["le", "la", "les", "un", "une", "de", "des", "du", "je", "comment", "on", "ma", "mon", "mes", "ajouter", "faire", "est", "ce", "que", "quoi", "en", "et", "pour", "il", "sur"].includes(w));
-  if (!words.length) return FAQ.map((f, i) => ({ f, i, s: 0 }));
+  if (!words.length) return FAQ.map((f, i) => ({ f, i, s: 0 })).filter(x => !x.f.hide);
   return FAQ.map((f, i) => {
     const title = faqNorm(f.q), keys = faqNorm(f.k), body = faqNorm(f.a.join(" "));
     let s = 0;
@@ -7544,7 +7588,7 @@ function faqFind(q) {
       if (title.includes(st)) s += 5; if (keys.includes(st)) s += 4; if (body.includes(st)) s += 1;
     }
     return { f, i, s };
-  }).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
+  }).filter(x => x.s > 0 && !x.f.hide).sort((a, b) => b.s - a.s);
 }
 function faqItems(q) {
   const res = faqFind(q);
@@ -7691,10 +7735,12 @@ async function demoRun(f) {
     if (!demo || demo.stop) return;
     demo.skip = false;
     demoCap(steps[i], i, steps.length);
-    const labels = [...steps[i].matchAll(/<b>(.*?)<\/b>/g)].map(m => m[1].replace(/<[^>]+>/g, ""));
+    // tuto guidé : des sélecteurs précis à montrer (sinon on cherche les mots en gras)
+    const sels = f.sel && f.sel[i] ? [].concat(f.sel[i]) : null;
+    const labels = sels || [...steps[i].matchAll(/<b>(.*?)<\/b>/g)].map(m => m[1].replace(/<[^>]+>/g, ""));
     for (let j = 0; j < labels.length; j++) {
       if (!demo || demo.stop || demo.skip) break;
-      const el = demoFind(labels[j]);
+      const el = sels ? [...document.querySelectorAll(labels[j])].find(demoVisible) || null : demoFind(labels[j]);
       if (!el) { demoRing(null); continue; }
       const r0 = el.getBoundingClientRect();
       if (!el.closest(".tabs") && (r0.top < 70 || r0.bottom > innerHeight - 230)) el.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -7706,7 +7752,7 @@ async function demoRun(f) {
       await demoStable(el); r = el.getBoundingClientRect();
       demoRing(r); await demoSleep(900);
       const last = j === labels.length - 1 && i === steps.length - 1;
-      if (demoSafe(el) && !last) {
+      if (!sels && demoSafe(el) && !last) {
         demoTap(x, y); await demoSleep(250);
         try { const sub = DEMO_SUBS[demoNorm(labels[j])]; if (sub) go(sub); else if (el.tagName === "SUMMARY") el.parentElement.open = true; else el.click(); } catch (e) {}
         demoRing(null); demoHandTo(innerWidth - 60, innerHeight * .45); await demoSleep(700);
@@ -8806,7 +8852,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && is
 /* =================================================================
    Morceaux ajoutés dans les pages
    ================================================================= */
-function v49Moi() { return goalsCard() + progCard(); }
+function v49Moi() { return goalsCard() + vacCard() + progCard(); }
 
 /* =================================================================
    Actions
@@ -8839,6 +8885,358 @@ function v49Act(act, b) {
     case "locask": locAsk(); return true;
     case "locgo": locStart(b.dataset.v === "soir" ? "soir" : +b.dataset.v || 1); return true;
     case "locstop": locStop(false); return true;
+  }
+  return false;
+}
+
+/* =================================================================
+   v52 : faire noter les séances (1 tap, en partant, 1re séance guidée,
+   relance), flamme du groupe, aperçu des liens, « J'y suis » dans le
+   tchat, mode vacances, mini-jeux au repos, records de la salle,
+   sondage rapide.
+   ================================================================= */
+
+/* =================================================================
+   1. SÉANCE EN 1 TAP (sans noter les séries)
+   ================================================================= */
+function quickCard() {
+  if (!isMe() || doneToday()) return "";
+  const d = state.draft, started = d && d.date === todayKey() && Object.values(d.sets || {}).some(x => Object.values(x || {}).some(a => Array.isArray(a) && a.some(s => s && s.done)));
+  if (started) return "";
+  return `<button type="button" class="quick-card" data-act="quickopen"><span>✅</span><span><b>J'ai fait ma séance</b><small>Sans noter les séries : ça compte pour la flamme, le défi et les stats</small></span><i>›</i></button>`;
+}
+function quickSheet() {
+  const s = SESSIONS[planned()] || null, opts = [];
+  if (s) opts.push([planned(), s.name]);
+  ["pushA", "pullA", "legsA"].forEach(id => { if (SESSIONS[id] && !opts.some(o => o[0] === id)) opts.push([id, SESSIONS[id].name]); });
+  opts.push(["__cardio", "Cardio"], ["__autre", "Autre"]);
+  openSheet(`<p class="eyebrow">Séance express</p><h3 id="sheet-h" style="margin-top:6px">✅ Tu as fait quoi ?</h3>
+    <div class="chips" id="qk-type" style="margin-top:12px">${opts.map(([id, n], i) => `<button type="button" class="chip${i === 0 ? " on" : ""}" data-qk="${esc(id)}">${esc(n)}</button>`).join("")}</div>
+    <p class="lbl" style="margin-top:14px">Combien de temps ?</p>
+    <div class="chips" id="qk-dur">${[30, 45, 60, 90].map((m, i) => `<button type="button" class="chip${i === 2 ? " on" : ""}" data-qd="${m}">${m} min</button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn primary" data-act="quicksave">Enregistrer ma séance</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-qk],[data-qd]"); if (!b) return;
+  b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+});
+function quickSave() {
+  const me = meM(); if (!me) return;
+  const t = ($("#qk-type .chip.on") || {}).dataset || {}, du = +(($("#qk-dur .chip.on") || {}).dataset || {}).qd || 60;
+  const sid = t.qk && SESSIONS[t.qk] ? t.qk : null, name = sid ? SESSIONS[sid].name : t.qk === "__cardio" ? "Cardio" : "Séance";
+  const l = { id: uid(), grp: uid(), by: owner(), date: todayKey(), ts: Date.now(), sessionId: sid || "quick", name, entries: { [me.id]: {} }, prs: {}, quick: 1, dur: { [me.id]: du } };
+  state.logs.push(l); state.logs.sort((a, b) => a.ts - b.ts);
+  if (state.draft && state.draft.date === todayKey()) state.draft = null;
+  announceLog(l, []);
+  try { defiFromLogs([l]); } catch (e) {}
+  schedulePush(1200); save(true); closeSheet(null);
+  confetti(["#c6f19d", "#ffffff", "#8fd3ff"]); vib(80); toast(`✅ ${name} enregistrée (${du} min)`);
+  checkTrophies(me.id); hardRender();
+}
+
+/* =================================================================
+   2. EN PARTANT DE LA SALLE : on propose d'enregistrer
+   ================================================================= */
+function draftDoneCount() {
+  const d = state.draft; if (!d || d.date !== todayKey()) return 0;
+  let n = 0; for (const per of Object.values(d.sets || {})) for (const arr of Object.values(per || {})) if (Array.isArray(arr)) n += arr.filter(s => s && s.done).length;
+  return n;
+}
+async function gymLeave() {
+  gymSet(false);
+  const n = draftDoneCount();
+  if (n) {
+    const ok = await ask(`Tu pars de la salle 👋 On enregistre ta séance ? (${n} série${n > 1 ? "s" : ""} cochée${n > 1 ? "s" : ""})`, [{ label: "Enregistrer", value: true, cls: "primary" }, { label: "Pas maintenant", value: false }]);
+    if (ok) { finish(); return; }
+  } else if (!doneToday()) {
+    const ok = await ask("Tu pars de la salle 👋 Tu as fait ta séance ?", [{ label: "Oui, je la note en 1 tap", value: true, cls: "primary" }, { label: "Non", value: false }]);
+    if (ok) { quickSheet(); return; }
+  }
+  toast("À la prochaine 👋"); softRender();
+}
+// « J'y suis » : on prévient aussi dans le tchat (vous l'écriviez à la main)
+function gymArrive() {
+  gymSet(true);
+  if (!isInvisible(state.me)) teamSay("📍 Je suis à la salle 💪");
+  toast("📍 L'équipe voit que tu es à la salle"); softRender();
+}
+async function teamSay(text, extra) {
+  const prev = state.chatConv; state.chatConv = "team";
+  try { await chatSend(text, Object.assign({ re: null }, extra || {})); } catch (e) {}
+  state.chatConv = prev;
+}
+
+/* =================================================================
+   3. PREMIÈRE SÉANCE GUIDÉE (le doigt des tutos sur la vraie séance)
+   ================================================================= */
+const GUIDE_FIRST = {
+  q: "Ta première séance", go: "seance",
+  a: ["Chaque carte, c'est <b>un exercice</b>. Touche l'image pour voir la vidéo et les consignes.",
+    "La machine est prise ? Ce bouton te donne <b>un exercice qui fait travailler les mêmes muscles</b>.",
+    "Une ligne = une série. Tape le <b>poids</b> que tu as mis…",
+    "…puis le <b>nombre de répétitions</b> que tu as fait.",
+    "Touche <b>✓</b> : la série est validée et le minuteur de repos démarre tout seul.",
+    "À la fin, touche <b>Terminer la séance</b> : tes potes la voient et ta flamme grandit 🔥",
+    "Pas le temps de tout noter ? <b>J'ai fait ma séance</b> l'enregistre en 1 tap."],
+  sel: [[".ex .ex-thumb"], [".ex [data-act=\"swap\"]"], [".set [data-in=\"kg\"]"], [".set [data-in=\"reps\"]"], [".set .check"], ["[data-act=\"finish\"]"], [".quick-card"]]
+};
+function guideCard() {
+  if (!isMe() || state.guideSeen || myLogsY(new Date().getFullYear()).length || state.logs.some(l => l.entries && l.entries[state.me])) return "";
+  return `<div class="card guide-card"><h3>👋 Ta première séance ?</h3><p class="small muted" style="margin-top:4px">Je te montre en 30 secondes comment noter ta séance.</p>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="guidego">▶ Me montrer</button><button type="button" class="btn ghost sm" data-act="guideno">Plus tard</button></div></div>`;
+}
+
+/* =================================================================
+   4. RELANCE DES POTES (👋 une notif gentille, 1 fois par jour)
+   ================================================================= */
+function lastSess(mid) { let t = ""; for (const l of state.logs) if (l.entries && l.entries[mid] && l.date > t) t = l.date; return t; }
+function onVac(m, day) { day = day || todayKey(); const v = m && m.vac; return !!(v && v.to && v.to >= day && (!v.from || v.from <= day)); }
+function nudgeCard() {
+  if (!isMe()) return "";
+  const lim = dKey(addDays(new Date(), -7));
+  const L = teamMembers().filter(m => m.id !== state.me && !onVac(m)).map(m => ({ m, last: lastSess(m.id) })).filter(x => !x.last || x.last < lim);
+  if (!L.length) return "";
+  const sent = state.nudged || {};
+  return `<div class="card v-card"><h3>😴 Ça fait longtemps…</h3><p class="xs muted" style="margin-top:2px">Pas de séance notée depuis 7 jours. Un petit 👋 pour les motiver ?</p>
+    ${L.map(({ m, last }) => `<div class="cp-row"><span>${avatar(m)}</span><div style="flex:1;min-width:0"><b>${esc(m.name)}</b><p class="xs muted">${last ? `dernière séance ${relDay(last)}` : "jamais de séance notée"}</p></div>
+      ${sent[m.id] === todayKey() ? `<span class="xs muted">Relancé ✓</span>` : `<button type="button" class="btn ghost sm" data-act="nudge" data-id="${esc(m.id)}">👋 Relancer</button>`}</div>`).join("")}</div>`;
+}
+function relDay(d) { const n = Math.round((fromKey(todayKey()) - fromKey(d)) / 864e5); return n <= 1 ? "hier" : n < 30 ? `il y a ${n} jours` : "il y a plus d'un mois"; }
+async function nudge(id) {
+  const m = member(id); if (!m) return;
+  try {
+    const r = await fetch(PUSH_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify({ nudge: id }) });
+    if (!r.ok) throw new Error();
+  } catch (e) { toast("Pas envoyé, réessaie"); return; }
+  state.nudged = Object.assign({}, state.nudged || {}, { [id]: todayKey() }); save(true);
+  publish({ k: "nudge", to: id });
+  toast(`👋 ${m.name} a reçu ta relance`); hardRender();
+}
+function nudgeGot(d) {
+  if (d.to !== state.me || !inRoster(d.from) || Date.now() - (d.at || 0) > 6 * 36e5) return;
+  const n = (member(d.from) || {}).name || "Un pote";
+  toast(`👋 ${n} te relance : on y retourne ? 💪`, true);
+}
+
+/* =================================================================
+   5. FLAMME DU GROUPE (au moins 3 personnes à la salle chaque semaine)
+   ================================================================= */
+function flameNeed(wk) { const act = teamMembers().filter(m => !onVac(m, dKey(addDays(fromKey(wk), 3)))); return Math.max(1, Math.min(3, act.length)); }
+function flameWho(wk) { const end = dKey(addDays(fromKey(wk), 7)); return teamMembers().filter(m => state.logs.some(l => l.date >= wk && l.date < end && l.entries && l.entries[m.id])); }
+function groupFlame() {
+  let w = wkMon(), n = 0, guard = 0;
+  const cur = flameWho(w).length >= flameNeed(w);
+  if (cur) n = 1;
+  w = dKey(addDays(fromKey(w), -7));
+  while (guard++ < 104 && flameWho(w).length >= flameNeed(w)) { n++; w = dKey(addDays(fromKey(w), -7)); }
+  return { n, cur };
+}
+function flameCard() {
+  if (!isMe()) return "";
+  const f = groupFlame(), wk = wkMon(), who = flameWho(wk), need = flameNeed(wk);
+  return `<div class="card flame-card${f.cur ? " lit" : ""}"><div class="fl-ic">${f.n ? "🔥" : "🪵"}</div><div style="flex:1;min-width:0"><h3>${f.n ? `Flamme du groupe : ${f.n} semaine${f.n > 1 ? "s" : ""}` : "Allumez la flamme du groupe"}</h3>
+    <p class="small muted" style="margin-top:2px">${f.cur ? "Cette semaine est validée 💪" : `Cette semaine : ${who.length}/${need} personnes à la salle. ${need - who.length > 0 ? `Encore ${need - who.length} pour garder la flamme !` : ""}`}</p>
+    <div class="fl-avs">${who.map(m => avatar(m)).join("")}${Array.from({ length: Math.max(0, need - who.length) }, () => `<span class="fl-empty"></span>`).join("")}</div></div></div>`;
+}
+
+/* =================================================================
+   6. APERÇU DES LIENS DANS LE TCHAT
+   ================================================================= */
+const ogCache = {};
+function linkPrev(text) {
+  const m = String(text || "").match(/https?:\/\/[^\s<]+/); if (!m) return "";
+  const u = m[0].replace(/[),.!?]+$/, ""), c = ogCache[u];
+  if (c === undefined) { ogCache[u] = null; ogLoad(u); }
+  return `<a class="og${c ? " on" : ""}" data-og="${esc(u)}" href="${esc(u)}" target="_blank" rel="noopener noreferrer" data-act="noop">${c ? ogInner(c) : ""}</a>`;
+}
+function ogInner(c) {
+  if (!c || !c.title) return "";
+  return `${c.img ? `<img src="${esc(c.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ""}<span><small>${esc(c.site || "")}</small><b>${esc(c.title)}</b>${c.author ? `<small>${esc(c.author)}</small>` : c.desc ? `<small>${esc(c.desc)}</small>` : ""}</span>`;
+}
+async function ogLoad(u) {
+  try {
+    const r = await fetch(OFQ_API + "og?u=" + encodeURIComponent(u)); const j = await r.json();
+    ogCache[u] = j && j.title ? j : false;
+  } catch (e) { ogCache[u] = false; }
+  document.querySelectorAll(".og[data-og]").forEach(a => { if (a.dataset.og === u) { a.innerHTML = ogInner(ogCache[u]); a.classList.toggle("on", !!ogCache[u]); } });
+}
+
+/* =================================================================
+   7. MODE VACANCES (la flamme et la série sont gardées)
+   ================================================================= */
+function vacCard() {
+  const m = meM(); if (!m) return "";
+  const on = onVac(m);
+  return `<div class="card v-card"><div class="row between"><div><h3>🏖️ Mode vacances</h3><p class="xs muted" style="margin-top:2px">${on ? `En vacances jusqu'au ${fromKey(m.vac.to).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })} : ta série et la flamme du groupe t'attendent.` : "Tu pars ? Ta série de semaines et la flamme du groupe ne bougent pas pendant ce temps."}</p></div>
+    <button type="button" class="btn ${on ? "ghost" : "primary"} sm" data-act="${on ? "vacstop" : "vacask"}">${on ? "Je suis rentré" : "Partir"}</button></div></div>`;
+}
+function vacAsk() {
+  openSheet(`<p class="eyebrow">Mode vacances</p><h3 id="sheet-h" style="margin-top:6px">🏖️ Tu rentres quand ?</h3>
+    <div class="att-opts" style="margin-top:10px">${[[7, "1 semaine"], [14, "2 semaines"], [21, "3 semaines"], [30, "1 mois"]].map(([d, l]) => `<button type="button" class="att-opt" data-act="vacgo" data-v="${d}"><span>📅</span><b>${l}</b><small class="muted" style="margin-left:auto">${addDays(new Date(), d).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</small></button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+}
+function vacSet(days) {
+  const m = meM(); if (!m) return;
+  const vac = days ? { from: todayKey(), to: dKey(addDays(new Date(), days)) } : null;
+  const hist = (m.vacs || []).concat(m.vac && !days ? [{ from: m.vac.from, to: todayKey() }] : []).slice(-8);
+  profTouch({ vac, vacs: hist });
+  closeSheet(null); hardRender();
+  if (days) { toast("🏖️ Bonnes vacances ! Ta série est en pause"); if (!isInvisible(state.me)) publish({ k: "prof", n: `🏖️ ${m.name} part en vacances : sa série est en pause` }); }
+  else toast("Bon retour 💪");
+}
+// une semaine passée entièrement en vacances ne casse pas la série
+function vacWeek(mid, wkStart) {
+  const m = member(mid); if (!m) return false;
+  const a = wkStart, b = dKey(addDays(fromKey(wkStart), 6));
+  return [].concat(m.vac ? [m.vac] : [], m.vacs || []).some(v => v && v.from && v.to && v.from <= b && v.to >= a && (v.to >= b || v.from <= a) && dayDiff(v.from, v.to) >= 3);
+}
+function dayDiff(a, b) { return Math.round((fromKey(b) - fromKey(a)) / 864e5); }
+
+/* =================================================================
+   8. MINI-JEUX PENDANT LE REPOS
+   ================================================================= */
+const QUIZ = [
+  ["Combien de protéines dans 100 g de blanc de poulet cuit ?", ["~10 g", "~30 g", "~60 g"], 1],
+  ["Le muscle le plus gros du corps ?", ["Les pecs", "Les fessiers", "Les biceps"], 1],
+  ["Pour prendre du muscle, il faut surtout…", ["Changer d'exercices tout le temps", "Augmenter petit à petit poids ou reps", "S'entraîner tous les jours"], 1],
+  ["Les tractions travaillent surtout…", ["Le dos", "Les pecs", "Les jambes"], 0],
+  ["Combien de temps de repos entre 2 séries lourdes ?", ["20 s", "2 à 3 min", "10 min"], 1],
+  ["Un œuf, c'est combien de protéines ?", ["~6 g", "~20 g", "~1 g"], 0],
+  ["Le squat travaille surtout…", ["Quadriceps et fessiers", "Biceps", "Mollets seulement"], 0],
+  ["Combien d'heures de sommeil pour bien récupérer ?", ["4 à 5 h", "7 à 9 h", "12 h"], 1],
+  ["« RIR 2 » veut dire…", ["Il te reste 2 reps en réserve", "2 séries de plus", "2 min de repos"], 0],
+  ["Le développé couché travaille surtout…", ["Les pecs", "Le dos", "Les ischios"], 0],
+  ["Pour sécher, le plus important c'est…", ["Les abdos tous les jours", "Manger un peu moins que ce qu'on dépense", "Ne plus manger de pain"], 1],
+  ["Le soulevé de terre travaille surtout…", ["La chaîne arrière (dos, fessiers, ischios)", "Les pecs", "Les épaules seulement"], 0],
+  ["Combien de séries par muscle et par semaine pour progresser ?", ["1 à 2", "10 à 20", "50"], 1],
+  ["La créatine, ça sert à…", ["Gagner un peu de force et de volume", "Perdre du gras", "Dormir mieux"], 0],
+  ["Les dips travaillent surtout…", ["Triceps et pecs", "Les mollets", "Le dos"], 0],
+  ["Avant une séance lourde, on fait…", ["Rien", "Un échauffement progressif", "Des étirements longs"], 1],
+  ["1 L d'eau, c'est combien de calories ?", ["0", "100", "400"], 0],
+  ["Le gainage travaille surtout…", ["Les abdos et la sangle du tronc", "Les biceps", "Les mollets"], 0],
+  ["Pour les biceps, quel mouvement ?", ["Curl", "Extension à la poulie", "Leg press"], 0],
+  ["Combien de calories dans 1 g de gras ?", ["4", "9", "1"], 1]
+];
+let game = null;
+function gameOpen() {
+  openSheet(`<p class="eyebrow">Pendant le repos</p><h3 id="sheet-h" style="margin-top:6px">🎮 Un petit jeu ?</h3>
+    <div class="att-opts" style="margin-top:10px"><button type="button" class="att-opt" data-act="gamequiz"><span>🧠</span><b>Quiz muscu</b><small class="muted" style="margin-left:auto">3 questions</small></button>
+    <button type="button" class="att-opt" data-act="gamereflex"><span>⚡</span><b>Réflexe</b><small class="muted" style="margin-left:auto">record : ${state.reflexBest ? state.reflexBest + " ms" : "—"}</small></button></div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+}
+function quizStart() {
+  const pool = QUIZ.map((q, i) => i).sort(() => Math.random() - .5).slice(0, 3);
+  game = { kind: "quiz", pool, i: 0, ok: 0 };
+  quizDraw();
+}
+function quizDraw(res) {
+  const g = game; if (!g || g.kind !== "quiz") return;
+  if (g.i >= g.pool.length) {
+    state.quizBest = Math.max(state.quizBest || 0, g.ok); save(true);
+    openSheet(`<h3 id="sheet-h">🧠 ${g.ok}/3</h3><p class="small muted" style="margin-top:6px">${g.ok === 3 ? "Parfait, t'es un vrai coach 💪" : g.ok === 2 ? "Pas mal du tout !" : "On révise pendant le prochain repos 😄"}</p>
+      <div class="acts"><button type="button" class="btn primary" data-act="gamequiz">Rejouer</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+    return;
+  }
+  const [q, opts, ans] = QUIZ[g.pool[g.i]];
+  openSheet(`<p class="eyebrow">Question ${g.i + 1}/3</p><h3 id="sheet-h" style="margin-top:6px">${esc(q)}</h3>
+    <div class="att-opts" style="margin-top:10px">${opts.map((o, k) => `<button type="button" class="att-opt${res ? (k === ans ? " good" : k === res.pick ? " bad" : "") : ""}" data-act="gameans" data-v="${k}" ${res ? "disabled" : ""}><b>${esc(o)}</b></button>`).join("")}</div>
+    ${res ? `<div class="acts"><button type="button" class="btn primary" data-act="gamenext">${g.i + 1 < 3 ? "Suivante" : "Résultat"}</button></div>` : ""}`);
+}
+function quizAns(k) { const g = game; if (!g) return; const ok = k === QUIZ[g.pool[g.i]][2]; if (ok) { g.ok++; vib(20); } else vib([40, 40, 40]); quizDraw({ pick: k }); }
+function reflexStart() {
+  game = { kind: "reflex", state: "wait" };
+  openSheet(`<p class="eyebrow">Réflexe</p><h3 id="sheet-h" style="margin-top:6px">⚡ Touche dès que c'est vert</h3>
+    <button type="button" class="reflex" id="rx" data-act="gametap">Attends…</button><p class="small muted" id="rx-msg" style="margin-top:8px;text-align:center">Record : ${state.reflexBest ? state.reflexBest + " ms" : "—"}</p>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+  game.t = setTimeout(() => { if (!game || game.kind !== "reflex") return; game.state = "go"; game.at = performance.now(); const b = $("#rx"); if (b) { b.classList.add("go"); b.textContent = "MAINTENANT !"; } }, 1200 + Math.random() * 2800);
+}
+function reflexTap() {
+  const g = game; if (!g || g.kind !== "reflex") return;
+  const b = $("#rx"), msg = $("#rx-msg");
+  if (g.state === "wait") { clearTimeout(g.t); g.state = "done"; if (b) { b.textContent = "Trop tôt 😅 Touche pour rejouer"; b.classList.add("early"); } return; }
+  if (g.state === "done") { reflexStart(); return; }
+  const ms = Math.round(performance.now() - g.at); g.state = "done";
+  const best = !state.reflexBest || ms < state.reflexBest; if (best) { state.reflexBest = ms; save(true); }
+  if (b) { b.classList.remove("go"); b.classList.add("res"); b.textContent = `${ms} ms · touche pour rejouer`; }
+  if (msg) msg.textContent = best ? "🏆 Nouveau record !" : `Record : ${state.reflexBest} ms`;
+}
+
+/* =================================================================
+   9. RECORDS DE LA SALLE (+ notif quand quelqu'un en prend un)
+   ================================================================= */
+function salleBest(skipId) {
+  const best = {};
+  for (const l of state.logs) {
+    if (l.id === skipId) continue;
+    for (const [mid, ex] of Object.entries(l.entries || {})) {
+      if (!member(mid)) continue;
+      for (const [id, sets] of Object.entries(ex || {})) {
+        const e = EX[id]; if (!e || !Array.isArray(sets) || e.k === "bw" || e.k === "assist") continue;
+        for (const s of sets) { if (!s) continue; const v = e.k === "time" ? num(s.reps) : num(s.kg), r = num(s.reps) || 0; if (!(v > 0)) continue; const sc = e.k === "time" ? v : v * (1 + r / 30); if (!best[id] || sc > best[id].sc) best[id] = { mid, v, r, sc, date: l.date }; }
+      }
+    }
+  }
+  return best;
+}
+function recordsCard() {
+  if (!isMe()) return "";
+  const best = salleBest(), pop = {};
+  for (const l of state.logs) for (const ex of Object.values(l.entries || {})) for (const id of Object.keys(ex || {})) pop[id] = (pop[id] || 0) + 1;
+  const rows = Object.entries(best).sort((a, b) => (pop[b[0]] || 0) - (pop[a[0]] || 0));
+  if (!rows.length) return "";
+  const line = ([id, x]) => { const m = member(x.mid), e = EX[id]; return `<div class="rec-r"><span class="rec-ex">${esc(e.n)}</span><span class="rec-who" data-act="prof" data-id="${esc(x.mid)}" role="button">${avatar(m)}<b>${esc(x.mid === state.me ? "Toi" : m.name)}</b></span><span class="rec-v">${e.k === "time" ? `${fmtInt(x.v)} s` : `${fmt(x.v, 1)} kg${x.r ? ` × ${x.r}` : ""}`}</span></div>`; };
+  const mine = rows.filter(r => r[1].mid === state.me).length;
+  return `<div class="card v-card"><div class="row between"><h3>👑 Records de la salle</h3><span class="xs muted">${mine ? `${mine} à toi` : ""}</span></div><p class="xs muted" style="margin-top:2px">Le meilleur du groupe sur chaque exercice. Bats-en un : tout le monde est prévenu.</p>
+    <div class="rec-list">${rows.slice(0, 6).map(line).join("")}</div>
+    ${rows.length > 6 ? `<details class="rec-more"><summary class="small">Voir les ${rows.length} exercices</summary><div class="rec-list">${rows.slice(6).map(line).join("")}</div></details>` : ""}</div>`;
+}
+// à la fin d'une séance : un record de la salle tombe ? on prévient tout le monde
+function salleCheck(made) {
+  if (!made || !made.length || isInvisible(state.me)) return;
+  const me = meM(); if (!me) return;
+  const got = [];
+  for (const l of made) {
+    const before = salleBest(l.id);
+    for (const [id, sets] of Object.entries((l.entries || {})[state.me] || {})) {
+      const e = EX[id], prev = before[id]; if (!e || !prev || prev.mid === state.me || e.k === "bw" || e.k === "assist") continue;
+      const b = bestSet(sets, e); if (!b) continue;
+      const v = e.k === "time" ? num(b.reps) : num(b.kg), sc = e.k === "time" ? v : v * (1 + (num(b.reps) || 0) / 30);
+      if (sc > prev.sc + .01) got.push({ id, v, r: num(b.reps) || 0, from: prev.mid });
+    }
+  }
+  if (!got.length) return;
+  const g = got[0], e = EX[g.id], from = (member(g.from) || {}).name || "?";
+  const n = `👑 ${me.name} prend le record de la salle au ${e.n} (${e.k === "time" ? g.v + " s" : fmt(g.v, 1) + " kg × " + g.r}) à ${from}${got.length > 1 ? ` (+${got.length - 1} autre${got.length > 2 ? "s" : ""})` : ""}`;
+  setTimeout(() => { publish({ k: "evt", n: n.slice(0, 180) }).then(() => relayPush()); toast(n, true); }, 2500);
+}
+
+/* =================================================================
+   10. SONDAGE RAPIDE (« Qui est chaud ce soir ? » en un tap)
+   ================================================================= */
+// le bouton 🎮 est dans la barre du minuteur, hors de la page
+{ const t = document.getElementById("timer"); if (t) t.addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) handleAct(b); }); }
+function quickPoll() { chatSend("", { poll: { q: "Qui est chaud ce soir ? 💪", o: ["✅ Oui", "❌ Non", "⏰ Plus tard"], multi: false }, re: null }); }
+
+/* =================================================================
+   Actions
+   ================================================================= */
+function v52Act(act, b) {
+  switch (act) {
+    case "quickopen": quickSheet(); return true;
+    case "quicksave": quickSave(); return true;
+    case "guidego": state.guideSeen = true; save(true); demoRun(GUIDE_FIRST); return true;
+    case "guideno": state.guideSeen = true; save(true); hardRender(); return true;
+    case "nudge": nudge(b.dataset.id); return true;
+    case "vacask": vacAsk(); return true;
+    case "vacgo": vacSet(+b.dataset.v || 7); return true;
+    case "vacstop": vacSet(0); return true;
+    case "gameopen": gameOpen(); return true;
+    case "gamequiz": quizStart(); return true;
+    case "gameans": quizAns(+b.dataset.v); return true;
+    case "gamenext": game.i++; quizDraw(); return true;
+    case "gamereflex": reflexStart(); return true;
+    case "gametap": reflexTap(); return true;
+    case "quickpoll": quickPoll(); return true;
   }
   return false;
 }
@@ -9010,7 +9408,7 @@ async function handleAct(b) {
   else if (act === "mealagain") mealAgain(b.dataset.id);
   else if (act === "quickmeal") quickMeal();
   else if (act === "chatsend") { const i = $("#chat-in"); if (b.classList.contains("mic") && !(i && i.value.trim())) { recStart(); return; } chatSend(i ? i.value : chatDraft); if (i) i.focus(); }
-  else if (act === "chatq") chatSend(b.dataset.v);
+  else if (act === "chatq") { const v = b.dataset.v; if (/chaud ce soir/.test(v)) quickPoll(); else if (v === "Je suis à la salle" && !iAmHere()) gymArrive(); else chatSend(v); }
   else if (act === "chatretry") chatRetry(b.dataset.id);
   else if (act === "chatattach") openSheet(attachSheet());
   else if (act === "chatimg") openSheet(imgViewer(b.dataset.src));
@@ -9238,7 +9636,7 @@ async function finish() {
   }
   state.logs.sort((a, b) => a.ts - b.ts);
   made.forEach(l => announceLog(l, prs[Object.keys(l.entries)[0]] || []));
-  try { defiFromLogs(made); } catch (e) {}
+  try { defiFromLogs(made); salleCheck(made); } catch (e) {}
   try { liveEnd(); if (state.voice) speak(Object.values(prs).some(x => x.length) ? "Séance terminée, avec un nouveau record. Bravo !" : "Séance terminée. Bien joué !"); } catch (e) {}
   schedulePush(1500);
   state.draft = null; if (d.date === todayKey()) state.extra = null;
@@ -9305,6 +9703,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:51-->
+<!--ofq-end:52-->
 </body>
 </html>
