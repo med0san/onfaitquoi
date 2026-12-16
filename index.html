@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:57-->
+<!--ofq-build:58-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1120,7 +1120,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 57;
+const BUILD = 58;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -3667,12 +3667,14 @@ function saveRun(mid) {
 }
 
 /* ---------- trophées ---------- */
+// séances faites avant l'appli (passages Fitness Park) : comptent dans les totaux, pas dans l'historique
+function preOf(mid) { const m = member(mid); return Math.max(0, Math.round(+(m && m.pre) || 0)); }
 function trophyStats(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]), days = new Set(ls.map(l => l.date));
   const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid), m = member(mid);
   const byWeek = {}; ls.forEach(l => { const k = dKey(monday(fromKey(l.date))); (byWeek[k] = byWeek[k] || new Set()).add(l.date); });
   const mealDays = new Set((state.meals || []).filter(x => x.mid === mid).map(x => x.day)).size;
-  return { n: days.size, prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
+  return { n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
 }
 const TROPHIES = [
   ["first", "🏁", "Première séance", "Faire sa première séance", s => s.n >= 1],
@@ -4460,6 +4462,7 @@ const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamer
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 58, d: "16 déc.", t: "Les séances d'avant l'appli comptent", items: ["Vos passages à la salle d'avant l'appli (d'après Fitness Park) sont ajoutés à vos totaux : séances, niveau, trophées, stats du groupe et /profil sur Discord", "Vos séances notées dans l'appli ne changent pas"] },
   { v: 57, d: "16 déc.", t: "Fini les notifs « 3 »", items: ["Corrigé : quand quelqu'un validait une série en direct, une notif « 3 » partait sur les téléphones et sur Discord"] },
   { v: 56, d: "16 déc.", t: "Défi : fini le double comptage", items: ["Les tractions (même assistées), pompes, squats… notées en séance comptent déjà toutes seules : si tu ajoutes à la main juste après, l'appli te demande si c'est en plus", "Nouveau bouton ✎ Corriger pour remettre ton vrai total"] },
   { v: 55, d: "16 déc.", t: "Connexion avec Discord", items: ["🎮 Moi › Discord › Connecter : relie ton compte Discord, le bot te donne le rôle « On fait quoi » tout seul"] },
@@ -6642,7 +6645,7 @@ function xpOf(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]);
   const days = new Set(ls.map(l => l.date)).size, prs = ls.reduce((a, l) => a + (((l.prs || {})[mid] || []).length), 0);
   const m = member(mid), cardio = ((m && m.cardio) || []).length, st = streakWeeks(mid);
-  return days * 100 + prs * 40 + cardio * 40 + st * 30 + (((defi && defi.defi && defi.defi.prog) || {})[mid] >= ((defi && defi.defi && defi.defi.goal) || Infinity) ? 150 : 0);
+  return (days + preOf(mid)) * 100 + prs * 40 + cardio * 40 + st * 30 + (((defi && defi.defi && defi.defi.prog) || {})[mid] >= ((defi && defi.defi && defi.defi.goal) || Infinity) ? 150 : 0);
 }
 function levelOf(mid) {
   const xp = xpOf(mid); let n = 1; while (xpNeed(n) <= xp && n < 60) n++;
@@ -7276,7 +7279,7 @@ function seanceTools() {
 function viewEquipe() {
   const g = curGroup(), all = state.logs, prs = all.reduce((a, l) => a + Object.values(l.prs || {}).reduce((x, y) => x + y.length, 0), 0);
   let h = `<p class="eyebrow" style="margin-top:12px">Groupe · ${esc(g.name)}</p><h1 style="margin-top:6px">Équipe</h1>
-    <div class="bigstats"><div class="tile"><div class="v" data-count="${new Set(all.map(l => l.date)).size}">0</div><div class="k">séances</div></div>
+    <div class="bigstats"><div class="tile"><div class="v" data-count="${new Set(all.map(l => l.date + Object.keys(l.entries || {}).join())).size + teamMembers().reduce((a, m) => a + preOf(m.id), 0)}">0</div><div class="k">séances</div></div>
     <div class="tile"><div class="v" data-count="${prs}">0</div><div class="k">records</div></div>
     <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
   h += teamStrip() + flameCard() + wrapCard();
@@ -9781,6 +9784,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:57-->
+<!--ofq-end:58-->
 </body>
 </html>

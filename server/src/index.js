@@ -25,6 +25,9 @@ function mergeBackup(old, neu) {
   out.runs = byId(old.runs, neu.runs, x => x.id);
   const since = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
   out.meals = byId(old.meals, neu.meals, x => x.id).filter(x => !x.day || x.day >= since);
+  // séances d'avant l'appli (réglées par le serveur) : jamais perdues par un téléphone pas encore à jour
+  if (Array.isArray(neu.members) && neu.members[0] && Array.isArray(old.members) && old.members[0] && old.members[0].pre != null && neu.members[0].pre == null)
+    neu.members[0] = Object.assign({}, neu.members[0], { pre: old.members[0].pre });
   // poids : on garde toutes les pesées des deux téléphones
   if (Array.isArray(neu.members) && neu.members[0] && Array.isArray(old.members) && old.members[0]) {
     const a = old.members[0].weights, b = neu.members[0].weights;
@@ -978,6 +981,14 @@ export class DB extends DurableObject {
       this.kset("discord/upd", up.id);
       return json({ ok: true, id: up.id });
     }
+    // séances faites avant l'appli : total de passages Fitness Park − séances déjà notées dans l'appli
+    if (step === "setpre") {
+      const grp = this.dGroup(), mid = u.searchParams.get("mid") || "", tot = Math.round(+u.searchParams.get("total") || 0);
+      if (!ID.test(mid) || !(tot >= 0)) return json({ error: "bad" }, 400);
+      const { logs } = this.dTeam(), n = new Set(logs.filter(l => l.entries[mid]).map(l => l.date)).size, pre = Math.max(0, tot - n);
+      const ok = this.bkEdit(grp, mid, b => { const m = (b.members || []).find(x => x && x.id === mid); if (m) { m.pre = pre; m.upd = Date.now(); } });
+      return json({ ok, mid, app: n, total: tot, pre });
+    }
     if (step === "upd" && req.method === "POST") {
       const ch = this.kget("discord/upd"); if (!ch) return json({ error: "mkupd first" }, 400);
       const b = await req.json().catch(() => ({})), t = String(b.t || "").slice(0, 1990); if (!t) return json({ error: "t" }, 400);
@@ -1082,7 +1093,7 @@ export class DB extends DurableObject {
       return { embeds: [{ color: 0xF97316, title: `${f.n ? "🔥" : "🪵"} Flamme du groupe : ${f.n} semaine${f.n > 1 ? "s" : ""}`, description: `Cette semaine : **${f.cur.length}/${f.need}** personnes à la salle${f.cur.length >= f.need ? " ✅ validée" : ""}\n${f.cur.length ? "Déjà venus : " + f.cur.map(nm).join(", ") : ""}${f.cur.length < f.need && missing.length ? `\nOn attend : ${missing.join(", ")}` : ""}` }] };
     }
     if (cmd === "stats") {
-      const all = new Set(logs.map(l => l.date + Object.keys(l.entries).join())).size, t = list.reduce((a, p) => a + tonnes(p.id, "2000-01-01"), 0), r = list.reduce((a, p) => a + prs(p.id, "2000-01-01"), 0);
+      const all = new Set(logs.map(l => l.date + Object.keys(l.entries).join())).size + list.reduce((a, p) => a + (p.pre || 0), 0), t = list.reduce((a, p) => a + tonnes(p.id, "2000-01-01"), 0), r = list.reduce((a, p) => a + prs(p.id, "2000-01-01"), 0);
       return { embeds: [{ color: C, title: "📊 Le groupe en chiffres", fields: [{ name: "Séances notées", value: String(all), inline: true }, { name: "Tonnes soulevées", value: t.toFixed(1).replace(".", ","), inline: true }, { name: "Records battus", value: String(r), inline: true }, { name: "Membres", value: String(list.length), inline: true }] }] };
     }
     if (cmd === "qui") {
@@ -1214,7 +1225,7 @@ export class DB extends DurableObject {
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
       const me = (p.members || []).find(m => m && m.id === r.mid);
-      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null };
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0 };
       for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
     }
     const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1252,6 +1263,7 @@ export class DB extends DurableObject {
         { name: "Cette semaine", value: `${new Set(mine.filter(inWeek).map(l => l.date)).size} séance(s)`, inline: true },
         { name: "Ce mois-ci", value: `${new Set(mine.filter(l => l.date.startsWith(month)).map(l => l.date)).size} séance(s)`, inline: true },
         { name: "Records battus", value: String(prs), inline: true },
+        { name: "Depuis le début", value: `${new Set(mine.map(l => l.date)).size + (p.pre || 0)} séances (avec celles d'avant l'appli)`, inline: false },
         { name: "Dernière séance", value: last ? `${last.name || "Séance"} · ${last.date.split("-").reverse().slice(0, 2).join("/")}` : "aucune", inline: false }] }] };
     }
     if (cmd === "disques") {
