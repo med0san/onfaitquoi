@@ -87,7 +87,26 @@ export class DB extends DurableObject {
     if (key.length < 20) return "key";
     const r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
     if (!r || !r.kh) return "nobackup";
-    return r.kh === await sha(key) ? "" : "locked";
+    // anti-devinette : après 10 mauvais codes en 15 min, ce profil est bloqué 15 min
+    const fk = `af/${grp}/${mid}`, f = this.kjson(fk), now = Date.now();
+    if (f && f.n >= 10 && now - f.t < 15 * 60000) return "wait";
+    if (r.kh === await sha(key)) { if (f) this.kset(fk, ""); return ""; }
+    const n = f && now - f.t < 15 * 60000 ? f.n + 1 : 1;
+    this.kset(fk, { n, t: n === 1 ? now : f.t });
+    return "locked";
+  }
+  // ce qu'on montre à quelqu'un qui n'est pas connecté : juste de quoi choisir son prénom
+  lightBody(b) {
+    if (!b || typeof b !== "object") return b;
+    const ms = (Array.isArray(b.members) ? b.members : []).slice(0, 3).map(m => m && typeof m === "object" ? {
+      id: m.id, name: m.name, color: m.color, photo: m.photo, av: m.av, place: m.place, upd: m.upd,
+      pin: m.pin && typeof m.pin === "object" ? { v: m.pin.v, at: m.pin.at, set: !!m.pin.hash && !m.pin.reset, reset: m.pin.reset } : m.pin
+    } : m);
+    return { v: b.v, owner: b.owner, at: b.at, group: b.group, members: ms, roster: b.roster || null, light: 1 };
+  }
+  noPin(b, keep) {
+    if (!b || !Array.isArray(b.members)) return b;
+    return Object.assign({}, b, { members: b.members.map(m => m && m.id !== keep && m.pin && typeof m.pin === "object" ? Object.assign({}, m, { pin: { v: m.pin.v, at: m.pin.at, set: !!m.pin.hash && !m.pin.reset, reset: m.pin.reset } }) : m) });
   }
   async need(grp, mid, req) { const a = await this.authed(grp, mid, req); return a ? json({ error: a }, a === "locked" ? 403 : 401) : null; }
   isLeader(grp, mid) { const p = this.backup(grp, mid); return !!(p && p.roster); }
@@ -98,7 +117,8 @@ export class DB extends DurableObject {
     if (u.pathname === "/discord") return this.discordInteraction(req);
     try {
       if (what === "discord") return await this.discordAdmin(req, u);
-      if (what === "backup") return await this.backupApi(req, a, b);
+      if (what === "backup") return await this.backupApi(req, a, b, u);
+      if (what === "login") return await this.loginApi(req, a, b);
       if (what === "chat") return await this.chatApi(req, u, a, b);
       if (what === "media") return await this.mediaApi(req, u, a, b);
       if (what === "push") return await this.pushApi(req, a, b);
@@ -119,13 +139,33 @@ export class DB extends DurableObject {
   }
 
   // ---------- sauvegardes ----------
-  async backupApi(req, grp, mid) {
+  // vérifier un code sur le serveur (le code n'est plus lisible par tout le monde)
+  async loginApi(req, grp, mid) {
+    if (!grp || !mid || !ID.test(grp) || !ID.test(mid) || req.method !== "POST") return json({ error: "bad" }, 400);
+    const r = this.one("SELECT kh, body FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    if (!r) return json({ error: "nobackup" }, 404);
+    if (!r.kh) {
+      // ancien profil sans clé enregistrée : on donne son code chiffré à vérifier sur le téléphone, 5 fois / 15 min max
+      const fk = `lh/${grp}/${mid}`, f = this.kjson(fk), now = Date.now(), n = f && now - f.t < 15 * 60000 ? f.n + 1 : 1;
+      if (n > 5) return json({ error: "wait" }, 429);
+      this.kset(fk, { n, t: n === 1 ? now : f.t });
+      let pin = null; try { const m = (JSON.parse(r.body).members || []).find(x => x && x.id === mid); pin = m && m.pin || null; } catch (e) {}
+      return json({ ok: false, nokh: true, pin });
+    }
+    const a = await this.authed(grp, mid, req);
+    if (a === "wait") return json({ error: "wait" }, 429);
+    return a ? json({ ok: false, error: a }, 403) : json({ ok: true });
+  }
+  async backupApi(req, grp, mid, u) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
     if (req.method === "GET") {
-      if (mid) { const e = this.backup(grp, mid); return e ? json(e) : json({ error: "not found" }, 404); }
+      // connecté (x-ofq-key + ?me=) : tout le groupe, sans les codes des autres ; sinon : juste les prénoms
+      const me = u.searchParams.get("me") || (mid || "");
+      const ok = me && ID.test(me) && !(await this.authed(grp, me, req));
+      if (mid) { const e = this.backup(grp, mid); if (!e) return json({ error: "not found" }, 404); return json(ok && me === mid ? e : ok ? this.noPin(e, me) : this.lightBody(e)); }
       const items = {};
-      for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ? LIMIT 80", grp)) { try { items[r.mid] = JSON.parse(r.body); } catch (e) {} }
-      return json({ items, at: Date.now() });
+      for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ? LIMIT 80", grp)) { try { const b = JSON.parse(r.body); items[r.mid] = ok ? this.noPin(b, me) : this.lightBody(b); } catch (e) {} }
+      return json({ items, at: Date.now(), full: !!ok });
     }
     if (req.method === "PUT") {
       if (!mid) return json({ error: "mid" }, 400);
@@ -164,6 +204,10 @@ export class DB extends DurableObject {
         for (const [x, v] of Object.entries(sm)) if (x !== mid && v && v.d && v.d[mid]) seen[x] = v.d[mid];
         return json({ msgs, seen, at: Date.now() });
       }
+      // le tchat de l'équipe n'est lisible que par les membres connectés
+      const me = mid || u.searchParams.get("me") || "";
+      if (!me || !ID.test(me)) return json({ error: "key" }, 401);
+      { const bad = await this.need(grp, me, req); if (bad) return bad; }
       const rows = this.all("SELECT body FROM msgs WHERE grp = ? AND pair = '' AND ts > ? ORDER BY ts DESC LIMIT 200", grp, since).reverse();
       const sm = this.kjson("seen/" + grp) || {}, seen = {};
       for (const [x, v] of Object.entries(sm)) if (v && v.t) seen[x] = v.t;
@@ -942,14 +986,16 @@ export class DB extends DurableObject {
       if (d && d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "exists" }, 409);
       const t = String(body.set.t || "").trim().slice(0, 60), goal = Math.round(+body.set.goal || 0), unit = String(body.set.unit || "").trim().slice(0, 20);
       if (t.length < 2 || !(goal > 0 && goal <= 100000)) return json({ error: "bad" }, 400);
-      d = Object.assign(d || { prog: {} }, { wk, t, goal, unit, by: mid, at: Date.now() });
-      this.ctx.waitUntil(this.discordFeed(grp, `🏆 Nouveau défi de la semaine lancé par ${this.nameOf(grp, mid)} : **${t}** (${goal} ${unit} chacun avant dimanche)`).catch(() => null));
+      const team = !!body.set.team;   // défi « ensemble » : on additionne les scores de tout le monde
+      d = Object.assign(d || { prog: {} }, { wk, t, goal, unit, team, by: mid, at: Date.now() });
+      this.ctx.waitUntil(this.discordFeed(grp, `🏆 Nouveau défi de la semaine lancé par ${this.nameOf(grp, mid)} : **${t}** (${goal} ${unit} ${team ? "à tous ensemble" : "chacun"} avant dimanche)`).catch(() => null));
     } else if (body && body.add != null) {
       if (!d) return json({ error: "none" }, 404);
       const n = Math.round(+body.add || 0); if (!n || Math.abs(n) > 10000) return json({ error: "bad" }, 400);
       const before = d.prog[mid] || 0;
       d.prog[mid] = Math.max(0, before + n);
-      if (before < d.goal && d.prog[mid] >= d.goal) this.ctx.waitUntil(this.discordFeed(grp, `✅ ${this.nameOf(grp, mid)} a réussi le défi « ${d.t} » !`).catch(() => null));
+      if (d.team) { const tot = Object.values(d.prog).reduce((x, y) => x + y, 0); if (tot >= d.goal && tot - n < d.goal) this.ctx.waitUntil(this.discordFeed(grp, `🎉 Défi d'équipe réussi : « ${d.t} » (${tot} ${d.unit}) ! Bravo à tous`).catch(() => null)); }
+      else if (before < d.goal && d.prog[mid] >= d.goal) this.ctx.waitUntil(this.discordFeed(grp, `✅ ${this.nameOf(grp, mid)} a réussi le défi « ${d.t} » !`).catch(() => null));
     } else if (body && body.del) {
       if (!d) return out();
       if (d.by !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
