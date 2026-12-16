@@ -908,6 +908,21 @@ export class DB extends DurableObject {
       let pin = "ok"; try { await this.dApi(`/channels/${ch}/messages/pins/${m.id}`, "PUT"); } catch (e) { try { await this.dApi(`/channels/${ch}/pins/${m.id}`, "PUT"); } catch (e2) { pin = String(e2.message).slice(0, 160); } }
       return json({ ok: true, id: m.id, pin });
     }
+    // salon « update-log » : créé une fois, puis chaque nouvelle version y est postée
+    if (step === "mkupd") {
+      const ch = await this.dChannel(), info = await this.dApi(`/channels/${ch}`), g = info.guild_id;
+      const all = await this.dApi(`/guilds/${g}/channels`);
+      let up = (all || []).find(c => c && c.type === 0 && /^update-?log$/.test(c.name));
+      if (!up) up = await this.dApi(`/guilds/${g}/channels`, "POST", { name: "update-log", type: 0, parent_id: info.parent_id || undefined, topic: "Les nouveautés de l'appli On fait quoi ?, à chaque mise à jour" });
+      this.kset("discord/upd", up.id);
+      return json({ ok: true, id: up.id });
+    }
+    if (step === "upd" && req.method === "POST") {
+      const ch = this.kget("discord/upd"); if (!ch) return json({ error: "mkupd first" }, 400);
+      const b = await req.json().catch(() => ({})), t = String(b.t || "").slice(0, 1990); if (!t) return json({ error: "t" }, 400);
+      const m = await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } });
+      return json({ ok: true, id: m && m.id });
+    }
     if (step === "say") { const t = (u.searchParams.get("t") || "").slice(0, 1500); if (!t) return json({ error: "t" }, 400); const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } }); return json({ ok: true }); }
     return json({ error: "step" }, 400);
   }
