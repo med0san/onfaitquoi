@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:50-->
+<!--ofq-build:51-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1102,7 +1102,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 50;
+const BUILD = 51;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1500,7 +1500,7 @@ function memberToday(mid) {
 }
 function chips() {
   return `<div class="chips" role="group" aria-label="Qui s'entraîne sur ce téléphone ?">${state.members.map(m => { const st = m.id !== state.me ? memberToday(m.id) : null; return `
-    <button type="button" class="chip" data-act="present" data-id="${esc(m.id)}" aria-pressed="${state.present.includes(m.id)}">${avatar(m)}${esc(m.name)} ${st ? `<span class="st ${st.c}">${st.t}</span>` : `<small>${esc(GOALS[m.goal].label)}</small>`}</button>`; }).join("")}</div>
+    <button type="button" class="chip" data-act="present" data-id="${esc(m.id)}" aria-pressed="${state.present.includes(m.id)}">${avatar(m)}${esc(m.name)} ${st ? `<span class="st ${st.c}">${st.t}</span>` : `<small>${esc((GOALS[m.goal] || { label: "" }).label)}</small>`}</button>`; }).join("")}</div>
     <p class="xs dim" style="margin-top:6px">${state.me && state.me !== "all" ? "Tes potes notent sur leur téléphone. Touche un prénom seulement s'il n'a pas le sien." : "Touche les prénoms de ceux qui sont là."}</p>`;
 }
 function feedHTML(n) {
@@ -1531,7 +1531,7 @@ function onboarding() {
     <button type="button" class="btn primary block" style="margin-top:14px" data-act="wizard" data-mode="me">✨ Je suis nouveau : créer mon profil</button>
     <p class="xs dim" style="margin-top:8px">En salle ou sans salle (street, maison), avec ton propre groupe de potes.</p>
     ${teamMembers().length ? `<p class="lbl" style="margin-top:16px">Déjà dans « ${esc(curGroup().name)} » ? C'est qui ?</p>` : ""}
-    <div style="display:grid;gap:8px;margin-top:8px">${teamMembers().map(m => `<button type="button" class="btn ghost block" data-act="login" data-id="${esc(m.id)}" style="justify-content:flex-start">${avatar(m)} ${esc(m.name)} <span class="small muted" style="margin-left:auto">${pinSet(m) ? "🔒 " : ""}${esc(GOALS[m.goal].label)}</span></button>`).join("")}</div>
+    <div style="display:grid;gap:8px;margin-top:8px">${teamMembers().map(m => `<button type="button" class="btn ghost block" data-act="login" data-id="${esc(m.id)}" style="justify-content:flex-start">${avatar(m)} ${esc(m.name)} <span class="small muted" style="margin-left:auto">${pinSet(m) ? "🔒 " : ""}${esc((GOALS[m.goal] || { label: "" }).label)}</span></button>`).join("")}</div>
     ${(setTimeout(() => peek(), 50), "")}
     <details class="acc" style="background:rgba(0,0,0,.2)"><summary><b>J'ai déjà un profil dans un autre groupe</b></summary><div class="body"><p class="small muted">Entre le code de ton groupe : tes potes et ton profil apparaissent après la synchro.</p><div class="row" style="margin-top:10px"><input class="input" id="grp-code" maxlength="12" placeholder="Code du groupe" style="flex:1;text-transform:uppercase"><button type="button" class="btn ghost sm" data-act="grpjoin">Rejoindre</button></div></div></details></div>`;
 }
@@ -1849,7 +1849,7 @@ function viewRepas() {
   let h = `
     <section class="hero" style="border-color:${m.goal === "pdm" ? "rgba(255,207,92,.3)" : "rgba(198,241,157,.22)"}"><div class="kring">
       <div class="ring" style="width:110px;height:110px"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="${263.9 * (1 - Math.min(pct, 1))}" style="${pct > 1 ? "stroke:var(--red)" : m.goal === "pdm" ? "stroke:var(--amber)" : ""}"/></svg><div class="lab"><div><span data-count="${Math.round(tot.kcal)}">0</span><small>sur ${fmtInt(t.kcal)}</small></div></div></div>
-      <div style="min-width:0;flex:1"><p class="eyebrow">${esc(m.name)} · ${esc(GOALS[m.goal].label)}</p>
+      <div style="min-width:0;flex:1"><p class="eyebrow">${esc(m.name)} · ${esc((GOALS[m.goal] || { label: "" }).label)}</p>
         <h3 style="font-size:26px;margin-top:6px">${left >= 0 ? `Il reste ${fmtInt(left)} kcal` : `${fmtInt(-left)} kcal de trop`}</h3>
         <p class="small muted" style="margin-top:4px">${kcalCap(m) && targetKcal(m) === kcalCap(m) - 50 ? `Plafond fixé : <b style="color:var(--ink)">${fmtInt(kcalCap(m))} kcal max</b> par jour, cible ${fmtInt(t.kcal)}. Garde bien tes ${t.p} g de protéines pour ne pas perdre de muscle.${tot.kcal > kcalCap(m) ? ` <b style="color:var(--red)">Plafond dépassé.</b>` : ""}` : m.kcalOverride ? "Cible réglée par le Labo d'après ta dépense réelle (tes pesées + tes repas)." : m.goal === "pdm" ? "Objectif : manger au moins la cible, tous les jours." : `Cible = maintien − ${deficitFor(m)} kcal, soit environ −${fmt(curWeight(m) * .007)} kg par semaine (0,7 % de ton poids : le rythme qui garde le muscle).`}</p></div></div>
       ${protDoses(m, tk)}${[["Protéines", tot.p, t.p, "#8fd3ff"], ["Glucides", tot.c, t.c, "#ffcf5c"], ["Lipides", tot.f, t.f, "#f9a8d4"]].map(([n, v, g, c]) => `<div class="macro"><span class="muted">${n}</span><div class="bar"><i style="width:${clamp(v / g, 0, 1) * 100}%;background:${c}"></i></div><span class="xs muted">${Math.round(v)} / ${g} g</span></div>`).join("")}
@@ -1981,7 +1981,7 @@ function goalsFor(m) {
 function memberAcc(m, idx) {
   let h = "";
     const t = macros(m), w = curWeight(m), b = bmi({ ...m, weight: w });
-    h += `<details class="acc"${idx === 0 ? " open" : ""}><summary><span class="row">${avatar(m, true)}<span><b style="font-size:19px;font-family:var(--display)">${esc(m.name)}</b><br><span class="small muted">${esc(GOALS[m.goal].label)} · ${m.height} cm · ${fmt(w)} kg</span></span></span></summary><div class="body">
+    h += `<details class="acc"${idx === 0 ? " open" : ""}><summary><span class="row">${avatar(m, true)}<span><b style="font-size:19px;font-family:var(--display)">${esc(m.name)}</b><br><span class="small muted">${esc((GOALS[m.goal] || { label: "" }).label)} · ${m.height} cm · ${fmt(w)} kg</span></span></span></summary><div class="body">
       <div class="grid2"><div class="tile"><div class="v">${fmt(b)}</div><div class="k">IMC${b < 18.5 ? " · sous le normal" : b >= 25 ? " · surpoids léger" : " · normal"}</div></div>
         <div class="tile"><div class="v">${fmtInt(maintenance({ ...m, weight: w }))}<small>kcal</small></div><div class="k">pour garder ton poids</div></div>
         <div class="tile"><div class="v" style="color:${m.goal === "pdm" ? "var(--amber)" : "var(--lime)"}">${fmtInt(t.kcal)}<small>kcal</small></div><div class="k">ta cible par jour</div></div>
@@ -3487,7 +3487,7 @@ function weekReport() {
     x.fillStyle = "rgba(255,255,255,.05)"; x.beginPath(); x.roundRect(72, y, W - 144, step - 24, 30); x.fill();
     x.fillStyle = m.color; x.beginPath(); x.arc(140, y + 70, 36, 0, Math.PI * 2); x.fill();
     T(m.name.charAt(0).toUpperCase(), 140, y + 84, 40, "#10200d", 800, "center");
-    T(m.name, 200, y + 66, 44, "#f4f7f1", 800); T(GOALS[m.goal].label, 200, y + 104, 26, "#9aa494", 600);
+    T(m.name, 200, y + 66, 44, "#f4f7f1", 800); T((GOALS[m.goal] || { label: "" }).label, 200, y + 104, 26, "#9aa494", 600);
     T(`${ml.length} séance${ml.length > 1 ? "s" : ""}`, W - 110, y + 66, 34, "#f4f7f1", 700, "right");
     T(`${mp} record${mp > 1 ? "s" : ""}`, W - 110, y + 104, 28, mp ? "#c4b5fd" : "#646d5f", 700, "right");
     const best = []; ml.forEach(l => ((l.prs && l.prs[m.id]) || []).forEach(id => { const s = l.entries[m.id][id]; if (s) best.push(`${EX[id].n} ${setTxt(bestSet(s, EX[id]), EX[id])}`); }));
@@ -4408,7 +4408,7 @@ function requestsCard() {
   const reqs = Object.values(state.joinReq || {}).filter(r => r && r.m && !inRoster(r.m.id));
   const g = curGroup(), team = teamMembers();
   let h = `<h2>Ton groupe · tu es le leader 👑</h2><div class="card">`;
-  if (reqs.length) h += reqs.map(r => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row">${avatar(r.m)}<div><b>${esc(r.m.name)}</b><p class="xs muted">${esc(GOALS[r.m.goal] ? GOALS[r.m.goal].label : "")} · ${isStreet(r.m) ? "sans salle" : "en salle"} · demandé ${new Date(r.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</p></div></div>
+  if (reqs.length) h += reqs.map(r => `<div class="row between" style="padding:8px 0;border-bottom:1px solid var(--line)"><div class="row">${avatar(r.m)}<div><b>${esc(r.m.name)}</b><p class="xs muted">${esc(GOALS[r.m.goal] ? (GOALS[r.m.goal] || { label: "" }).label : "")} · ${isStreet(r.m) ? "sans salle" : "en salle"} · demandé ${new Date(r.at).toLocaleDateString("fr-FR", { day: "numeric", month: "short" })}</p></div></div>
       <div class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="jacc" data-id="${esc(r.m.id)}">Accepter</button><button type="button" class="btn ghost sm" data-act="jrej" data-id="${esc(r.m.id)}" aria-label="Refuser ${esc(r.m.name)}">✕</button></div></div>`).join("");
   else h += `<p class="small muted">Pas de demande en attente. Partage le code <b class="mono" style="color:var(--lime)">${esc(g.code)}</b> : tu valides chaque nouvelle personne ici.</p>`;
   h += `<div class="toggle" style="margin:10px 0 12px;padding:12px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)"><div><b>👻 Mode invisible autorisé</b><p class="xs muted">${g.noInvis ? "Désactivé : tout le monde est visible à la salle." : "Chacun peut se cacher quand il est à la salle."}</p></div>
@@ -4424,7 +4424,7 @@ function noLeaderCard() {
 function teamBar() {
   const others = teamMembers().filter(m => m.id !== state.me);
   if (!others.length) return "";
-  return `<div class="chips" aria-label="L'équipe aujourd'hui">${others.map(m => { const st = memberToday(m.id); return `<span class="chip ro">${avatar(m)}${esc(m.name)} ${st ? `<span class="st ${st.c}">${st.t}</span>` : `<small>${esc(GOALS[m.goal].label)}</small>`}</span>`; }).join("")}</div>`;
+  return `<div class="chips" aria-label="L'équipe aujourd'hui">${others.map(m => { const st = memberToday(m.id); return `<span class="chip ro">${avatar(m)}${esc(m.name)} ${st ? `<span class="st ${st.c}">${st.t}</span>` : `<small>${esc((GOALS[m.goal] || { label: "" }).label)}</small>`}</span>`; }).join("")}</div>`;
 }
 
 // actions qui modifient un profil : seulement le sien
@@ -4438,7 +4438,7 @@ const KEEP_SHEET = new Set(["scanlook", "techgo", "goalsave", "advdone", "advund
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
-  { v: 50, d: "16 déc.", t: "Interface rangée + sécurité", items: ["Équipe rangée en 3 parties : Maintenant, Défis, Le groupe", "Barre d'outils de Séance en grille régulière (+ 🧠 Programme)", "Planning de la semaine en une ligne de 7 jours", "🤝 Défi « tous ensemble » : on additionne les scores de tout le monde, une seule barre", "Les tractions, pompes, squats, dips et gainage notés en séance comptent tout seuls pour le défi", "Bannière : tu peux maintenant la cadrer et zoomer", "Sécurité : ton code et le tchat de l'équipe ne sont plus lisibles depuis l'extérieur, et un code deviné trop de fois bloque le profil 15 min", "Petites corrections : protéines en double dans Repas, un « } » qui traînait dans Compte, l'en-tête des conversations"] },
+  { v: 51, d: "16 déc.", t: "Interface rangée + sécurité", items: ["Équipe rangée en 3 parties : Maintenant, Défis, Le groupe", "Barre d'outils de Séance en grille régulière (+ 🧠 Programme)", "Planning de la semaine en une ligne de 7 jours", "🤝 Défi « tous ensemble » : on additionne les scores de tout le monde, une seule barre", "Les tractions, pompes, squats, dips et gainage notés en séance comptent tout seuls pour le défi", "Bannière : tu peux maintenant la cadrer et zoomer", "Sécurité : ton code et le tchat de l'équipe ne sont plus lisibles depuis l'extérieur, et un code deviné trop de fois bloque le profil 15 min", "Petites corrections : protéines en double dans Repas, un « } » qui traînait dans Compte, l'en-tête des conversations"] },
   { v: 49, d: "15 déc.", t: "17 nouveautés", items: ["🎁 Ton Wrapped 2026 (Équipe ou Moi) : ton année en écrans, à partager en story", "🎄 Calendrier de l'avent : un défi par jour jusqu'au 24, badge Lutin d'acier à 20 cases", "🎯 Résolutions 2027 dans Moi, avec la date estimée pour y arriver", "🔮 Pronostics : qui fera le plus de séances (des points, pas d'argent)", "🗣️ Coach vocal dans Séance : il annonce tes séries et tes repos", "🔴 Séance en direct : les potes voient où tu en es et t'envoient des 💪", "📋 Fais la séance d'un pote en un tap (Équipe)", "🫀 Carte des muscles de la semaine (Suivi › Jours)", "🔊 Salon vocal permanent (Tchat et Équipe)", "📅 Qui va à la salle ? Le planning de la semaine", "Aa Transcrire les vocaux avec l'IA", "🏆 Records en direct avec animation", "📷 Scanner les produits (Suivi › Repas)", "🥚 Jauge de protéines + rappel à 20 h 30", "🧠 Programme IA sur 8 semaines (Moi)", "📸 Juge ma technique (Séance)", "🗺️ Carte des potes : partage ta position si tu veux, et coupe quand tu veux"] },
   { v: 48, d: "15 déc.", t: "Fini les APK à télécharger", items: ["Plus aucune nouvelle APK à installer : toutes les nouveautés arrivent toutes seules dans l'appli que tu as déjà", "Si ta caméra n'est pas dispo, l'appel vidéo passe en vocal au lieu d'échouer"] },
   { v: 47, d: "15 déc.", t: "Appels vocaux et vidéo", items: ["📞 et 🎥 en haut de chaque conversation : appel à deux en privé, ou appel de groupe dans le tchat de l'équipe (jusqu'à 6)", "Aussi depuis la carte de profil d'un pote : 📞 Appeler / 🎥 Vidéo", "Si l'appli est fermée, ton téléphone reçoit une notif « Med t'appelle » : touche-la pour décrocher", "Pendant l'appel : couper le micro, couper ou retourner la caméra"] },
@@ -6390,7 +6390,7 @@ function profCard(mid) {
   const me = mid === state.me, st = memberToday(mid), act = activityOf(m), bad = badgesOf(m);
   const ban = bannerUrl(m), banCol = m.banner || m.color || "#5865f2";
   const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : isInvisible(mid) ? "inv" : "";
-  const goal = GOALS[m.goal] ? GOALS[m.goal].label : "";
+  const goal = GOALS[m.goal] ? (GOALS[m.goal] || { label: "" }).label : "";
   return `<div class="pc">
     <div class="pc-ban" style="background:${esc(banCol)}${ban ? `;background-image:url('${esc(ban)}')` : ""}"></div>
     <div class="pc-head"><div class="pc-av">${avatar(m, true)}${dot ? `<i class="pc-dot ${dot}" title="${esc(st ? st.t : "invisible")}"></i>` : ""}</div>
@@ -6956,7 +6956,7 @@ async function coachAsk() {
     const prev = history(state.me, id, 2).find(h => h.date !== l.date);
     lines.push(`- ${e.n} : ${now}${prev ? ` (la fois d'avant, ${prev.date} : ${prev.sets.map(s => e.k === "time" ? `${s.reps}s` : `${s.kg || 0}kg×${s.reps || 0}`).join(", ")})` : ""}`);
   }
-  const goal = GOALS[me.goal] ? GOALS[me.goal].label : "";
+  const goal = GOALS[me.goal] ? (GOALS[me.goal] || { label: "" }).label : "";
   const prompt = `Tu es un coach de musculation francophone, direct et bienveillant. Tu tutoies. Voici la séance « ${l.name || "séance"} » de ${me.name} (objectif : ${goal}, ${curWeight(me)} kg).\n${lines.join("\n")}\nRecords battus aujourd'hui : ${(((l.prs || {})[state.me]) || []).length}.\nRéponds en 4 phrases courtes maximum, sans titre ni liste à puces, sans markdown : 1) ce qui est bien, 2) l'exercice où monter la charge la prochaine fois et de combien, 3) un point à surveiller (technique, récupération ou volume).`;
   const btn = document.querySelector('[data-act="aicoach"]'); if (btn) { btn.disabled = true; btn.textContent = "Le coach réfléchit…"; }
   try {
@@ -7284,7 +7284,7 @@ function meCardTop(m) {
   const ban = bannerUrl(m), lv = levelOf(m.id);
   return `<div class="me-top" data-act="prof" data-id="${esc(m.id)}" role="button" aria-label="Voir ma carte de profil">
     <div class="me-ban" style="background:${esc(m.banner || m.color)}${ban ? `;background-image:url('${esc(ban)}')` : ""}"></div>
-    <div class="me-row">${avatar(m, true)}<div class="me-txt"><b>${esc(m.name)}</b><small>${esc(m.note || (GOALS[m.goal] ? GOALS[m.goal].label : ""))}</small></div><span class="me-lv">${lv.ic} Niv. ${lv.n}</span></div>
+    <div class="me-row">${avatar(m, true)}<div class="me-txt"><b>${esc(m.name)}</b><small>${esc(m.note || (GOALS[m.goal] ? (GOALS[m.goal] || { label: "" }).label : ""))}</small></div><span class="me-lv">${lv.ic} Niv. ${lv.n}</span></div>
     <div class="me-xp"><i style="width:${(lv.p * 100).toFixed(0)}%"></i></div><p class="xs muted" style="margin-top:4px">${esc(lv.name)} · ${fmtInt(lv.xp)} XP · encore ${fmtInt(lv.next - lv.xp)} XP</p></div>
     <div class="tool-row me-acts"><button type="button" data-act="profedit">✏️ Modifier</button><button type="button" data-act="story">📸 Ma story</button><button type="button" data-act="reminders">⏰ Rappels</button></div>`;
 }
@@ -8949,7 +8949,7 @@ $("#app").addEventListener("change", async e => {
   } else if (k === "mf") {
     const m = myMember(t.dataset.id); if (!m) return;
     if (t.type === "checkbox") m[t.dataset.k] = t.checked;
-    else if (t.dataset.k === "goal") { m.goal = t.value; toast(`${m.name} : ${GOALS[m.goal].label.toLowerCase()}`); }
+    else if (t.dataset.k === "goal") { m.goal = t.value; toast(`${m.name} : ${(GOALS[m.goal] || { label: "" }).label.toLowerCase()}`); }
     touch(m); profDirty(m); save(true); render(true);
   } else if (k === "mfx") {
     const m = myMember(t.dataset.id); if (!m) return;
@@ -9305,6 +9305,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:50-->
+<!--ofq-end:51-->
 </body>
 </html>
