@@ -132,6 +132,7 @@ export class DB extends DurableObject {
       if (what === "rtc") return await this.rtcApi(req, u, a, b, c);
       if (what === "loc") return await this.locApi(req, a, b);
       if (what === "og") return await this.ogApi(u);
+      if (what === "dlink") return await this.dlinkApi(req, a, b);
       if (what === "recap" && req.method === "GET") return json(a === this.dGroup() ? (this.kjson("recap/" + a) || {}) : {});
       if (what === "feedrx" && req.method === "GET") return json(a === this.dGroup() ? await this.feedReacts() : { items: [] }, 200, { "cache-control": "public, max-age=60" });
       if (what === "import") return await this.importApi(req, u);
@@ -644,6 +645,34 @@ export class DB extends DurableObject {
     try { const t = (this.ctx.getTags(ws) || [])[0] || "", [g, m] = t.split("|"); if (g && m && (this.kjson("room/" + g) || []).includes(m) && this.rtcSockets(g, m).filter(w => w !== ws).length === 0) this.roomSet(g, m, false); } catch (e) {}
     try { ws.close(code === 1005 ? 1000 : code, "bye"); } catch (e) {} }
   async webSocketError(ws) { try { ws.close(1011, "err"); } catch (e) {} }
+
+  // ---------- connexion avec Discord : le bot donne le rôle « On fait quoi » tout seul ----------
+  async dlinkApi(req, grp, mid) {
+    if (req.method === "POST" && grp === "finish") {
+      const b = await req.json().catch(() => ({})), code = String(b.code || ""), tok = String(b.token || "");
+      if (!/^[a-z0-9]{16,40}$/.test(code) || tok.length < 10 || tok.length > 200) return json({ error: "bad" }, 400);
+      const c = this.kjson("dlc/" + code); this.kset("dlc/" + code, "");
+      if (!c || c.exp < Date.now()) return json({ error: "expired" }, 410);
+      const r = await fetch("https://discord.com/api/v10/users/@me", { headers: { Authorization: "Bearer " + tok } });
+      if (!r.ok) return json({ error: "discord" }, 401);
+      const du = await r.json(), name = String(du.global_name || du.username || "").slice(0, 40);
+      this.kset(`dlink/${c.grp}/${c.mid}`, { id: du.id, name, at: Date.now() });
+      let role = false, why = "";
+      try {
+        const ch = await this.dChannel(), gid = (await this.dApi(`/channels/${ch}`)).guild_id;
+        const rl = (await this.dApi(`/guilds/${gid}/roles`)).find(x => x.name === "On fait quoi");
+        if (rl) { await this.dApi(`/guilds/${gid}/members/${du.id}/roles/${rl.id}`, "PUT"); role = true; }
+      } catch (e) { why = e.status === 404 ? "notmember" : "perm"; }
+      return json({ ok: true, name, role, why, mid: c.mid, member: this.nameOf(c.grp, c.mid) });
+    }
+    if (!grp || !mid || !ID.test(grp) || !ID.test(mid)) return json({ error: "bad id" }, 400);
+    if (req.method === "GET") { const l = this.kjson(`dlink/${grp}/${mid}`); return json({ name: l ? l.name : null }); }
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;
+    const code = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(36).padStart(2, "0")).join("").slice(0, 24);
+    this.kset("dlc/" + code, { grp, mid, exp: Date.now() + 15 * 60000 });
+    return json({ code, app: this.env.DISCORD_APP_ID });
+  }
 
   // ---------- aperçu des liens du tchat (TikTok, YouTube, Instagram, sites) ----------
   async ogApi(u) {

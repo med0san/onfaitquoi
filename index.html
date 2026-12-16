@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:54-->
+<!--ofq-build:55-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1087,6 +1087,8 @@ body.in-call { overflow: hidden; }
 .reflex { display: block; width: 100%; height: 160px; margin-top: 14px; border-radius: 20px; border: 0; background: #7f1d1d; color: #fff; font: inherit; font-size: 20px; font-weight: 800; } .reflex.go { background: #16a34a; } .reflex.early, .reflex.res { background: #2a2f25; }
 .att-opt.good { border-color: #22c55e; background: rgba(34,197,94,.18); } .att-opt.bad { border-color: #ef4444; background: rgba(239,68,68,.16); }
 .defi-more { width: 100%; margin-top: 10px; }
+.dl-done { position: fixed; inset: 0; z-index: 140; display: flex; align-items: center; justify-content: center; padding: 24px; background: rgba(5,6,4,.88); }
+.dl-done > div { max-width: 360px; width: 100%; padding: 20px; border-radius: 20px; background: var(--surface, #171a14); border: 1px solid var(--line-2, #333); text-align: center; }
 </style>
 </head>
 <body>
@@ -1118,7 +1120,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 54;
+const BUILD = 55;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4457,6 +4459,7 @@ const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamer
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 55, d: "16 déc.", t: "Connexion avec Discord", items: ["🎮 Moi › Discord › Connecter : relie ton compte Discord, le bot te donne le rôle « On fait quoi » tout seul"] },
   { v: 54, d: "16 déc.", t: "Mises à jour invisibles", items: ["Plus de bannière « mettre à jour » : l'appli se met à jour toute seule dès que tu ne fais rien", "Barre d'onglets bien répartie sur toute la largeur", "Les nouveautés sont postées dans le salon Discord #update-log"] },
   { v: 52, d: "16 déc.", t: "Tout le monde note ses séances", items: ["✅ « J'ai fait ma séance » : une séance en 1 tap, sans noter les séries", "👋 En partant de la salle, l'appli propose d'enregistrer ta séance", "📍 « J'y suis » prévient aussi dans le tchat", "Première séance guidée pour les nouveaux, avec le doigt des tutos", "😴 Relance un pote qui n'est pas venu depuis 7 jours (Équipe)", "🏆 Jusqu'à 3 défis par semaine : chacun fait celui qu'il veut", "🔥 Flamme du groupe : elle grandit tant qu'au moins 3 personnes vont à la salle chaque semaine", "🔗 Aperçu des liens TikTok, YouTube et autres dans le tchat", "🏖️ Mode vacances (Moi) : ta série est en pause", "🎮 Mini-jeux pendant le repos (bouton dans le minuteur)", "👑 Records de la salle : tout le monde est prévenu quand un record tombe", "📊 « Qui est chaud ce soir ? » devient un sondage en 1 tap", "Course/marathon, sorties et covoiturage sont cachés (ils peuvent revenir)"] },
   { v: 51, d: "16 déc.", t: "Interface rangée + sécurité", items: ["Équipe rangée en 3 parties : Maintenant, Défis, Le groupe", "Barre d'outils de Séance en grille régulière (+ 🧠 Programme)", "Planning de la semaine en une ligne de 7 jours", "🤝 Défi « tous ensemble » : on additionne les scores de tout le monde, une seule barre", "Les tractions, pompes, squats, dips et gainage notés en séance comptent tout seuls pour le défi", "Bannière : tu peux maintenant la cadrer et zoomer", "Sécurité : ton code et le tchat de l'équipe ne sont plus lisibles depuis l'extérieur, et un code deviné trop de fois bloque le profil 15 min", "Petites corrections : protéines en double dans Repas, un « } » qui traînait dans Compte, l'en-tête des conversations"] },
@@ -8861,7 +8864,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && is
 /* =================================================================
    Morceaux ajoutés dans les pages
    ================================================================= */
-function v49Moi() { return goalsCard() + vacCard() + progCard(); }
+function v49Moi() { return goalsCard() + vacCard() + dlinkCard() + progCard(); }
 
 /* =================================================================
    Actions
@@ -9246,9 +9249,54 @@ function v52Act(act, b) {
     case "gamereflex": reflexStart(); return true;
     case "gametap": reflexTap(); return true;
     case "quickpoll": quickPoll(); return true;
+    case "dlink": dlinkStart(); return true;
   }
   return false;
 }
+
+/* =================================================================
+   11. CONNEXION AVEC DISCORD (le bot donne le rôle « On fait quoi »)
+   ================================================================= */
+const DL_REDIRECT = "https://med0san.github.io/onfaitquoi/";
+let dlName;
+async function dlinkFetch() {
+  if (!isMe() || dlName !== undefined) return;
+  dlName = null;
+  try { const j = await (await fetch(OFQ_API + "dlink/" + grpKey() + "/" + encodeURIComponent(state.me))).json(); dlName = j.name || null; if (dlName) { const c = $("#dl-card"); if (c) c.outerHTML = dlinkCard(); } } catch (e) {}
+}
+function dlinkCard() {
+  if (!isMe()) return "";
+  dlinkFetch();
+  return `<div class="card v-card" id="dl-card"><div class="row between"><div><h3>🎮 Discord</h3><p class="xs muted" style="margin-top:2px">${dlName ? `Connecté : <b>${esc(dlName)}</b> · rôle « On fait quoi » sur le serveur` : "Connecte ton compte : le bot te donne le rôle « On fait quoi » tout seul."}</p></div>
+    <button type="button" class="btn ${dlName ? "ghost" : "primary"} sm" data-act="dlink">${dlName ? "Refaire" : "Connecter"}</button></div></div>`;
+}
+async function dlinkStart() {
+  try {
+    const r = await fetch(OFQ_API + "dlink/" + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "x-ofq-key": state.wkey || "" } });
+    const j = await r.json(); if (!j.code || !j.app) throw new Error();
+    location.href = `https://discord.com/oauth2/authorize?client_id=${j.app}&response_type=token&scope=identify&redirect_uri=${encodeURIComponent(DL_REDIRECT)}&state=${j.code}`;
+  } catch (e) { toast("Pas de connexion, réessaie"); }
+}
+// retour de Discord (peut arriver dans le navigateur, même sans être connecté à l'appli)
+(async () => {
+  const h = new URLSearchParams((location.hash || "").slice(1));
+  if (!h.get("state") || !(h.get("access_token") || h.get("error"))) return;
+  location.hash = "";   // (la fonction history() de l'appli cache window.history)
+  const box = document.createElement("div"); box.className = "dl-done"; box.innerHTML = `<div><p class="small">Connexion à Discord…</p></div>`; document.body.appendChild(box);
+  let msg;
+  if (h.get("error")) msg = "Connexion annulée.";
+  else try {
+    const r = await fetch(OFQ_API + "dlink/finish", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ token: h.get("access_token"), code: h.get("state") }) });
+    const j = await r.json();
+    msg = !j.ok ? (j.error === "expired" ? "Le lien a expiré : recommence depuis l'appli (Moi › Discord)." : "Ça n'a pas marché, recommence depuis l'appli.")
+      : j.role ? `✅ ${esc(j.name)} est relié à ${esc(j.member)}. Le rôle « On fait quoi » t'a été donné sur le serveur.`
+      : j.why === "notmember" ? `✅ ${esc(j.name)} est relié à ${esc(j.member)}, mais tu n'es pas encore sur le serveur Discord : rejoins-le, puis refais la connexion pour avoir le rôle.`
+      : `✅ ${esc(j.name)} est relié à ${esc(j.member)}. Le rôle sera ajouté par Med.`;
+    dlName = j.ok ? j.name : dlName;
+  } catch (e) { msg = "Pas de connexion, réessaie."; }
+  box.innerHTML = `<div><h3>🎮 Discord</h3><p class="small" style="margin-top:8px">${msg}</p><p class="xs muted" style="margin-top:8px">Tu peux revenir dans l'appli.</p><button type="button" class="btn primary sm" style="margin-top:12px">OK</button></div>`;
+  box.querySelector("button").onclick = () => { box.remove(); if (typeof hardRender === "function") hardRender(); };
+})();
 
 /* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
@@ -9712,6 +9760,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:54-->
+<!--ofq-end:55-->
 </body>
 </html>
