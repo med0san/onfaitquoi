@@ -650,7 +650,7 @@ export class DB extends DurableObject {
     const url = String(u.searchParams.get("u") || "");
     let x; try { x = new URL(url); } catch (e) { return json({ error: "url" }, 400); }
     if (!/^https?:$/.test(x.protocol) || /^(localhost|127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(x.hostname) || x.hostname.endsWith(".local") || url.length > 600) return json({ error: "url" }, 400);
-    const ck = "og/" + await sha(url), c = this.kjson(ck);
+    const ck = "og2/" + await sha(url), c = this.kjson(ck);
     if (c && Date.now() - c.at < 7 * 864e5) return json(c);
     const clean = v => String(v || "").replace(/&amp;/g, "&").replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").trim().slice(0, 200);
     let out = { at: Date.now(), url, site: x.hostname.replace(/^www\./, "") };
@@ -673,6 +673,7 @@ export class DB extends DurableObject {
         }
       }
     } catch (e) {}
+    out.img = String(out.img || "").replace(/&amp;/g, "&");
     if (out.img && !/^https:\/\//.test(out.img)) out.img = "";
     this.kset(ck, out);
     return json(out);
