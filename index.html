@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:56-->
+<!--ofq-build:57-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1120,7 +1120,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 56;
+const BUILD = 57;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -2711,7 +2711,7 @@ const touch = m => { if (m) m.upd = Date.now(); };
 /* ---------- ntfy ---------- */
 const duoSeen = new Set();
 async function publish(o) {
-  o.from = owner(); o.at = Date.now(); publish.lastN = o.n || "";
+  o.from = owner(); o.at = Date.now(); if (typeof o.n === "string" && /\p{L}/u.test(o.n)) publish.lastN = o.n;
   if (o.k === "prof" && o.m) o.m = Object.assign({}, o.m, { weights: (o.m.weights || []).slice(-45), meas: (o.m.meas || []).slice(-8) });
   const body = JSON.stringify(o);
   if (body.length > 3900) return false;
@@ -3055,8 +3055,9 @@ function setupNative() {
 }
 // réveille les téléphones des potes (notifications) via notre serveur
 function relayPush() {
-  if (!state.me || !state.wkey || isPending()) return;
+  if (!state.me || !state.wkey || isPending() || !publish.lastN) return;
   fetch(PUSH_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "x-ofq-key": state.wkey, "Content-Type": "application/json" }, body: JSON.stringify({ n: String(publish.lastN || "").slice(0, 160) }) }).catch(() => {});
+  publish.lastN = "";
 }
 function timerNotif(sec, name) { if (NATIVE && state.notif.on) try { NATIVE.schedule(1, Date.now() + sec * 1000, "Repos terminé", `${name} : série suivante !`); } catch (e) {} }
 function timerNotifCancel() { if (NATIVE) try { NATIVE.cancel(1); } catch (e) {} }
@@ -4459,6 +4460,7 @@ const KEEP_SHEET = new Set(["gametap", "gameans", "gamenext", "gamequiz", "gamer
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 57, d: "16 déc.", t: "Fini les notifs « 3 »", items: ["Corrigé : quand quelqu'un validait une série en direct, une notif « 3 » partait sur les téléphones et sur Discord"] },
   { v: 56, d: "16 déc.", t: "Défi : fini le double comptage", items: ["Les tractions (même assistées), pompes, squats… notées en séance comptent déjà toutes seules : si tu ajoutes à la main juste après, l'appli te demande si c'est en plus", "Nouveau bouton ✎ Corriger pour remettre ton vrai total"] },
   { v: 55, d: "16 déc.", t: "Connexion avec Discord", items: ["🎮 Moi › Discord › Connecter : relie ton compte Discord, le bot te donne le rôle « On fait quoi » tout seul"] },
   { v: 54, d: "16 déc.", t: "Mises à jour invisibles", items: ["Plus de bannière « mettre à jour » : l'appli se met à jour toute seule dès que tu ne fais rien", "Barre d'onglets bien répartie sur toute la largeur", "Les nouveautés sont postées dans le salon Discord #update-log"] },
@@ -8486,7 +8488,7 @@ const liveMap = {};
 function liveSet(exId, slot, setIdx, total, kg, reps) {
   if (!isMe() || isInvisible(state.me) || !state.draft || state.draft.date !== todayKey()) return;
   const d = state.draft, s = SESSIONS[d.sessionId]; if (!s || !EX[exId]) return;
-  publish({ k: "live", s: s.name, ex: EX[exId].n, i: setIdx, n: total, kg: kg || 0, reps: reps || 0, x: slot + 1, nx: s.items.length });
+  publish({ k: "live", s: s.name, ex: EX[exId].n, i: setIdx, nt: total, kg: kg || 0, reps: reps || 0, x: slot + 1, nx: s.items.length });
 }
 function liveEnd() { if (isMe() && !isInvisible(state.me)) publish({ k: "live", end: 1 }); }
 function liveGot(d) {
@@ -8502,7 +8504,7 @@ function cheerGot(d) {
 function liveCard() {
   const now = Date.now(), L = Object.values(liveMap).filter(d => now - d.at < 25 * 60000 && member(d.from));
   if (!L.length) return `<div id="live-card"></div>`;
-  return `<div class="card live-card" id="live-card"><h3><span class="live-dot"></span> En direct à la salle</h3>${L.map(d => `<div class="live-row"><span>${avatar(member(d.from))}</span><div><b>${esc(member(d.from).name)}</b> · ${esc(d.ex)}<p class="xs muted">${esc(d.s)} · exo ${d.x}/${d.nx} · série ${d.i}/${d.n}${d.reps ? ` · ${d.kg ? fmt(d.kg, 1) + " kg × " : ""}${d.reps}` : ""} · ${relTime(d.at)}</p></div><button type="button" class="btn ghost sm" data-act="cheer" data-id="${esc(d.from)}" aria-label="Encourager ${esc(member(d.from).name)}">💪</button></div>`).join("")}</div>`;
+  return `<div class="card live-card" id="live-card"><h3><span class="live-dot"></span> En direct à la salle</h3>${L.map(d => `<div class="live-row"><span>${avatar(member(d.from))}</span><div><b>${esc(member(d.from).name)}</b> · ${esc(d.ex)}<p class="xs muted">${esc(d.s)} · exo ${d.x}/${d.nx} · série ${d.i}/${d.nt || d.n}${d.reps ? ` · ${d.kg ? fmt(d.kg, 1) + " kg × " : ""}${d.reps}` : ""} · ${relTime(d.at)}</p></div><button type="button" class="btn ghost sm" data-act="cheer" data-id="${esc(d.from)}" aria-label="Encourager ${esc(member(d.from).name)}">💪</button></div>`).join("")}</div>`;
 }
 setInterval(() => { const c = $("#live-card"); if (c && tab === "equipe") c.outerHTML = liveCard(); }, 60000);
 
@@ -9779,6 +9781,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:56-->
+<!--ofq-end:57-->
 </body>
 </html>

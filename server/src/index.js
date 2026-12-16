@@ -450,6 +450,8 @@ export class DB extends DurableObject {
       this.kset(nk, String(Date.now()));
       return json(Object.assign({ ok: true }, await this.pushGroup(grp, mid, [body.nudge], { text: `👋 ${this.nameOf(grp, mid)} te relance : on y retourne cette semaine ? 💪`, test: true })));
     }
+    // un texte sans lettres (ex. « 3 ») n'est pas une vraie nouvelle : ni Discord ni notif
+    if (body && typeof body.n === "string" && !/\p{L}/u.test(body.n)) return json({ ok: true, skipped: "empty" });
     if (body && typeof body.n === "string" && body.n.trim()) this.ctx.waitUntil(this.discordFeed(grp, body.n.slice(0, 200)).catch(() => null));
     const k = `rl/${grp}/${mid}`;
     if (Date.now() - (+this.kget(k) || 0) < 20000) return json({ ok: true, skipped: true });
