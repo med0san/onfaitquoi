@@ -36,6 +36,12 @@ function mergeBackup(old, neu) {
   return out;
 }
 const SITE = "https://med0san.github.io/onfaitquoi/";
+const DEX = { dc_barre: "Développé couché", squat_barre: "Squat", sdt: "Soulevé de terre", tractions: "Tractions", dev_mil: "Développé militaire", rowing_barre: "Rowing barre", presse: "Presse à cuisses", curl_barre: "Curl barre", leg_ext: "Leg extension", leg_curl: "Leg curl", tirage: "Tirage vertical", dc_halt: "Développé haltères", dips: "Dips" };
+const DQUIZ = [["Combien de protéines dans 100 g de poulet cuit ?", ["~10 g", "~30 g", "~60 g"], 1], ["Le plus gros muscle du corps ?", ["Les pecs", "Les fessiers", "Les biceps"], 1], ["Pour progresser il faut surtout…", ["Changer d'exo tout le temps", "Ajouter poids ou reps petit à petit", "S'entraîner tous les jours"], 1], ["Les tractions travaillent surtout…", ["Le dos", "Les pecs", "Les mollets"], 0], ["Repos entre 2 séries lourdes ?", ["20 s", "2 à 3 min", "10 min"], 1], ["« RIR 2 » veut dire…", ["2 reps en réserve", "2 séries de plus", "2 min de repos"], 0], ["Combien de calories dans 1 g de gras ?", ["4", "9", "1"], 1], ["Le soulevé de terre travaille surtout…", ["La chaîne arrière", "Les pecs", "Les biceps"], 0], ["Séries par muscle et par semaine pour progresser ?", ["1 à 2", "10 à 20", "50"], 1], ["La créatine sert à…", ["Gagner un peu de force", "Perdre du gras", "Mieux dormir"], 0], ["Combien d'heures de sommeil pour bien récupérer ?", ["4 à 5 h", "7 à 9 h", "12 h"], 1], ["Les dips travaillent surtout…", ["Triceps et pecs", "Dos", "Mollets"], 0], ["Un œuf, c'est combien de protéines ?", ["~6 g", "~20 g", "~1 g"], 0], ["Pour sécher, le plus important ?", ["Abdos tous les jours", "Manger un peu moins que ce qu'on dépense", "Arrêter le pain"], 1], ["Le face pull travaille…", ["L'arrière des épaules", "Les quadriceps", "Les abdos"], 0]];
+const DSEANCES = { salle: [["Push (pecs, épaules, triceps)", ["Développé couché 4×6-8", "Développé incliné haltères 3×8-10", "Développé militaire 3×8", "Élévations latérales 3×12-15", "Dips 3×max", "Extension triceps poulie 3×12"]], ["Pull (dos, biceps)", ["Tractions 4×max", "Rowing barre 4×8", "Tirage vertical 3×10", "Face pull 3×15", "Curl barre 3×10", "Curl marteau 3×12"]], ["Jambes", ["Squat 4×6-8", "Presse à cuisses 3×10", "Soulevé de terre roumain 3×8", "Leg curl 3×12", "Fentes marchées 3×10/jambe", "Mollets debout 4×15"]], ["Full body", ["Squat 3×8", "Développé couché 3×8", "Rowing haltère 3×10", "Développé militaire 3×10", "Gainage 3×45 s"]]],
+  street: [["Street full body", ["Tractions 5×max", "Dips 5×max", "Pompes 4×20", "Squats sautés 4×15", "Relevés de jambes 4×12"]], ["Street haut du corps", ["Tractions 6×5", "Pompes diamant 4×12", "Dips 4×10", "Australian rows 4×12", "Gainage 3×1 min"]]],
+  maison: [["Maison sans matériel", ["Pompes 4×15", "Squats 4×20", "Fentes 3×12/jambe", "Pompes déclinées 3×10", "Gainage 3×45 s", "Burpees 3×10"]], ["HIIT 20 min", ["40 s burpees / 20 s repos", "40 s squats sautés / 20 s repos", "40 s mountain climbers / 20 s repos", "40 s pompes / 20 s repos", "Recommence 5 fois"]]] };
+const DMOTIV = ["💪 La séance que tu ne veux pas faire, c'est celle qui compte le plus.", "🔥 Personne ne s'est jamais regretté d'être allé à la salle.", "🏋️ Pas besoin d'être motivé, juste d'y aller.", "⏰ Dans un an, tu seras content d'avoir commencé aujourd'hui.", "🦍 Le canapé ne t'a jamais rendu plus fort.", "🧠 La discipline bat la motivation tous les jours.", "📈 1 rep de plus que la dernière fois. C'est tout.", "🥶 Il fait froid ? La salle est chauffée.", "👑 Les records ne se battent pas tout seuls.", "😤 Fais-le pour la photo de l'été."];
 
 const json = (o, status = 200, extra = {}) => new Response(JSON.stringify(o), { status, headers: { ...CORS, "content-type": "application/json", "cache-control": "no-store", ...extra } });
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
@@ -836,6 +842,11 @@ export class DB extends DurableObject {
   // rappels perso (toutes les 15 min) et rappel du défi le vendredi
   async cronRun(cron) {
     const grp = this.dGroup(), now = Date.now();
+    // annonce auto : la flamme du groupe est validée pour la semaine
+    if (cron === "*/15 * * * *" && this.env.DISCORD_TOKEN) try {
+      const fk = "flamepost/" + grp + "/" + weekKey();
+      if (!this.kget(fk)) { const { people, logs } = this.dTeam(), f = this.dFlame(people, logs); if (f.cur.length >= f.need) { this.kset(fk, "1"); await this.discordFeed(grp, `🔥 La flamme du groupe est validée cette semaine (${f.n} semaine${f.n > 1 ? "s" : ""} d'affilée) grâce à ${f.cur.map(id => people[id].name).join(", ")} !`); } }
+    } catch (e) {}
     if (cron === "0 18 * * 5") {
       const d = this.kjson("defi/" + grp); if (!d || d.wk !== weekKey()) return;
       for (const r of this.all("SELECT mid FROM backups WHERE grp = ?", grp)) {
@@ -919,6 +930,25 @@ export class DB extends DurableObject {
         { name: "disques", description: "Quels disques mettre de chaque côté de la barre", options: [{ type: 10, name: "charge", description: "Charge totale en kg (barre comprise)", required: true }, { type: 10, name: "barre", description: "Poids de la barre (20 par défaut)", required: false, choices: [{ name: "Olympique 20 kg", value: 20 }, { name: "15 kg", value: 15 }, { name: "EZ 10 kg", value: 10 }, { name: "Courte 7 kg", value: 7 }] }] },
         { name: "appli", description: "Le lien de l'appli On fait quoi ?" },
         { name: "code", description: "Le code pour rejoindre le groupe dans l'appli" },
+        { name: "commandes", description: "Toutes les commandes du bot, par catégorie" },
+        { name: "records", description: "Les records de la salle" },
+        { name: "classement", description: "Le top du groupe", options: [{ type: 3, name: "periode", description: "Semaine, mois ou année", choices: [{ name: "Semaine", value: "semaine" }, { name: "Mois", value: "mois" }, { name: "Année", value: "annee" }] }] },
+        { name: "compare", description: "Toi contre un pote", options: [{ type: 6, name: "membre", description: "Le pote", required: true }] },
+        { name: "flamme", description: "La flamme du groupe cette semaine" },
+        { name: "stats", description: "Le groupe en chiffres" },
+        { name: "qui", description: "Qui est à la salle et qui a prévu d'y aller aujourd'hui" },
+        { name: "jyvais", description: "Dire quand tu vas à la salle", options: [{ type: 3, name: "heure", description: "ex. 18h30", required: true }, { type: 3, name: "jour", description: "Aujourd'hui ou demain", choices: [{ name: "Aujourd'hui", value: "auj" }, { name: "Demain", value: "demain" }] }] },
+        { name: "chaud", description: "Sondage : qui est chaud ce soir ?" },
+        { name: "relance", description: "Envoyer un 👋 sur le téléphone d'un pote", options: [{ type: 6, name: "membre", description: "Le pote", required: true }] },
+        { name: "quiz", description: "Une question muscu, le plus rapide gagne" },
+        { name: "roast", description: "Une petite vanne gentille sur les stats d'un pote", options: [{ type: 6, name: "membre", description: "Le pote", required: true }] },
+        { name: "pari", description: "Parier sur qui fera le plus de séances cette semaine", options: [{ type: 6, name: "membre", description: "Ton favori", required: true }] },
+        { name: "seance", description: "Une séance au hasard", options: [{ type: 3, name: "type", description: "Salle, street ou maison", choices: [{ name: "Salle", value: "salle" }, { name: "Street", value: "street" }, { name: "Maison", value: "maison" }] }] },
+        { name: "motivation", description: "Une phrase pour se bouger" },
+        { name: "pileouface", description: "Pile ou face" },
+        { name: "fait", description: "Valider ta séance en 1 tap (compte relié)", options: [{ type: 4, name: "duree", description: "Durée en minutes" }] },
+        { name: "ajoute", description: "Ajouter des points au défi de la semaine (compte relié)", options: [{ type: 4, name: "nombre", description: "Combien", required: true }] },
+        { name: "max", description: "Ton max théorique et le tableau des charges", options: [{ type: 3, name: "exercice", description: "ex. DC", required: true }, { type: 10, name: "charge", description: "kg", required: true }, { type: 4, name: "reps", description: "répétitions", required: true }] },
       ];
       return json(await this.dApi(`/applications/${app}/commands`, "PUT", cmds));
     }
@@ -966,11 +996,187 @@ export class DB extends DurableObject {
     } catch (e) { return new Response("bad signature", { status: 401 }); }
     const it = JSON.parse(body);
     if (it.type === 1) return Response.json({ type: 1 });
+    if (it.type === 3) { try { return Response.json(await this.dComponent(it)); } catch (e) { return Response.json({ type: 4, data: { content: "Oups : " + String(e.message || e).slice(0, 100), flags: 64 } }); } }
     if (it.type !== 2) return Response.json({ type: 4, data: { content: "?", flags: 64 } });
     const opt = n => ((it.data.options || []).find(o => o.name === n) || {}).value;
     let data;
-    try { data = this.dAnswer(it.data.name, opt); } catch (e) { data = { content: "Oups, je n'ai pas réussi : " + String(e.message || e).slice(0, 100), flags: 64 }; }
+    try { data = (await this.dAnswer2(it)) || this.dAnswer(it.data.name, opt); } catch (e) { data = { content: "Oups, je n'ai pas réussi : " + String(e.message || e).slice(0, 100), flags: 64 }; }
     return Response.json({ type: 4, data: Object.assign({ allowed_mentions: { parse: [] } }, data) });
+  }
+  // =================================================================
+  // Commandes Discord v2 : stats, orga, fun, liées à l'appli (+ boutons)
+  // =================================================================
+  dLinks() {
+    // comptes Discord reliés (Moi › Discord) + ceux connus depuis le début
+    const map = { "962758844734402650": "med", "1503791004585820180": "ilyes", "1159511746730545234": "riri", "995400093752643664": "umxj965h60g6kz", "1507712102935167126": "umxm37ba3c702k", "1237417931537907724": "umxm3ih51qsaje" };
+    const grp = this.dGroup();
+    for (const r of this.all("SELECT k, v FROM kv WHERE k LIKE ?", `dlink/${grp}/%`)) { try { const j = JSON.parse(r.v); if (j && j.id) map[j.id] = r.k.split("/")[2]; } catch (e) {} }
+    return map;
+  }
+  dToday() { return new Date(Date.now() + 3600e3).toISOString().slice(0, 10); }
+  bkEdit(grp, mid, fn) {
+    const r = this.one("SELECT body, kh FROM backups WHERE grp = ? AND mid = ?", grp, mid); if (!r) return false;
+    let b; try { b = JSON.parse(r.body); } catch (e) { return false; }
+    fn(b); b.at = Date.now();
+    this.sql.exec("UPDATE backups SET body = ?, at = ? WHERE grp = ? AND mid = ?", JSON.stringify(b), Date.now(), grp, mid);
+    return true;
+  }
+  dBest(logs, people) {
+    const best = {};
+    for (const l of logs) for (const [mid, ex] of Object.entries(l.entries || {})) {
+      if (!people[mid]) continue;
+      for (const [id, sets] of Object.entries(ex || {})) for (const s of (Array.isArray(sets) ? sets : [])) {
+        const kg = +s.kg || 0, r = +s.reps || 0; if (!(kg > 0) || !r || /tractions|assist/.test(id) && kg < 40) continue;
+        const sc = kg * (1 + r / 30); if (!best[id] || sc > best[id].sc) best[id] = { mid, kg, r, sc, n: 0 };
+      }
+    }
+    for (const l of logs) for (const ex of Object.values(l.entries || {})) for (const id of Object.keys(ex || {})) if (best[id]) best[id].n++;
+    return best;
+  }
+  dFlame(people, logs) {
+    const ids = Object.keys(people), need = Math.max(1, Math.min(3, ids.length));
+    const who = wk => { const end = new Date(Date.parse(wk + "T12:00:00Z") + 7 * 864e5).toISOString().slice(0, 10); return ids.filter(id => logs.some(l => l.date >= wk && l.date < end && l.entries[id])); };
+    let wk = weekKey(), n = 0; const cur = who(wk);
+    if (cur.length >= need) n = 1;
+    for (let g = 0; g < 104; g++) { wk = new Date(Date.parse(wk + "T12:00:00Z") - 7 * 864e5).toISOString().slice(0, 10); if (who(wk).length >= need) n++; else break; }
+    return { n, cur, need };
+  }
+  dExName(id) { return DEX[id] || id.replace(/_/g, " ").replace(/^./, c => c.toUpperCase()); }
+  async dAnswer2(it) {
+    const C = 0xC7F29A, cmd = it.data.name, opt = n => ((it.data.options || []).find(o => o.name === n) || {}).value;
+    const uid = (it.member && it.member.user || it.user || {}).id, grp = this.dGroup(), links = this.dLinks(), me = links[uid] || null;
+    const { people, logs } = this.dTeam(), list = Object.values(people), wk = weekKey(), today = this.dToday();
+    const nm = id => (people[id] || {}).name || "?";
+    const who = o => { const v = opt(o); return links[v] || null; };
+    const needMe = () => ({ content: "Relie d'abord ton compte : dans l'appli, Moi › 🎮 Discord › Connecter.", flags: 64 });
+    const sess = (id, from, to) => new Set(logs.filter(l => l.entries[id] && l.date >= from && (!to || l.date < to)).map(l => l.date)).size;
+    const tonnes = (id, from) => logs.filter(l => l.entries[id] && l.date >= from).reduce((a, l) => a + Object.values(l.entries[id] || {}).reduce((b, ss) => b + (Array.isArray(ss) ? ss.reduce((c, s) => c + (+s.kg || 0) * (+s.reps || 0), 0) : 0), 0), 0) / 1000;
+    const prs = (id, from) => logs.filter(l => l.date >= from).reduce((a, l) => a + (((l.prs || {})[id] || []).length), 0);
+    const medal = i => ["🥇", "🥈", "🥉"][i] || "▫️";
+
+    if (cmd === "commandes") return { embeds: [{ color: C, title: "🤖 Toutes les commandes", fields: [
+      { name: "📊 Stats", value: "`/records` records de la salle\n`/classement` top semaine, mois ou année\n`/compare @pote` toi contre un pote\n`/flamme` flamme du groupe\n`/semaine` séances de la semaine\n`/profil` stats d'un membre\n`/stats` les chiffres du groupe" },
+      { name: "📅 Orga", value: "`/salle` qui est à la salle\n`/qui` à la salle + prévu aujourd'hui\n`/jyvais 18h30` dire quand tu y vas\n`/chaud` sondage « qui est chaud ce soir ? »\n`/relance @pote` un 👋 sur son téléphone" },
+      { name: "🎮 Fun", value: "`/quiz` question muscu, le plus rapide gagne\n`/roast @pote` une petite vanne\n`/pari @pote` qui fera le plus de séances\n`/seance` une séance au hasard\n`/motivation` une phrase pour se bouger\n`/pileouface`" },
+      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi\n`/defi` le défi de la semaine\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/appli` le lien · `/code` le code du groupe" }],
+      footer: { text: "/fait, /ajoute, /jyvais et /relance demandent d'avoir relié ton compte (Moi › Discord dans l'appli)" } }] };
+
+    if (cmd === "records") {
+      const b = Object.entries(this.dBest(logs, people)).sort((a, c) => c[1].n - a[1].n).slice(0, 15);
+      return { embeds: [{ color: 0xF5C542, title: "👑 Records de la salle", description: b.length ? b.map(([id, x]) => `**${this.dExName(id)}** · ${nm(x.mid)} · ${String(x.kg).replace(".", ",")} kg × ${x.r}`).join("\n") : "Pas encore de record." }] };
+    }
+    if (cmd === "classement") {
+      const per = opt("periode") || "semaine", from = per === "mois" ? today.slice(0, 7) + "-01" : per === "annee" ? today.slice(0, 4) + "-01-01" : wk;
+      const rows = list.map(p => ({ p, n: sess(p.id, from), t: tonnes(p.id, from), r: prs(p.id, from) })).sort((a, c) => c.n - a.n || c.t - a.t);
+      return { embeds: [{ color: C, title: `🏅 Classement ${per === "annee" ? "de l'année" : per === "mois" ? "du mois" : "de la semaine"}`, description: rows.map((x, i) => `${x.n ? medal(i) : "▫️"} **${x.p.name}** · ${x.n} séance${x.n > 1 ? "s" : ""} · ${x.t.toFixed(1).replace(".", ",")} t${x.r ? ` · ${x.r} record${x.r > 1 ? "s" : ""}` : ""}`).join("\n") }] };
+    }
+    if (cmd === "compare") {
+      const a = me, b = who("membre"); if (!a) return needMe(); if (!b) return { content: "Ce pote n'a pas relié son compte Discord dans l'appli.", flags: 64 };
+      const m0 = today.slice(0, 7) + "-01", y0 = today.slice(0, 4) + "-01-01";
+      const lines = [["Séances cette semaine", sess(a, wk), sess(b, wk)], ["Séances ce mois", sess(a, m0), sess(b, m0)], ["Séances cette année", sess(a, y0), sess(b, y0)], ["Tonnes cette année", +tonnes(a, y0).toFixed(1), +tonnes(b, y0).toFixed(1)], ["Records cette année", prs(a, y0), prs(b, y0)]];
+      let sa = 0, sb = 0; const desc = lines.map(([l, x, y]) => { if (x > y) sa++; else if (y > x) sb++; return `${x > y ? "🟢" : x < y ? "🔴" : "⚪"} **${l}** : ${String(x).replace(".", ",")} — ${String(y).replace(".", ",")}`; }).join("\n");
+      return { embeds: [{ color: C, title: `⚔️ ${nm(a)} vs ${nm(b)}`, description: desc + `\n\n**${sa > sb ? nm(a) : sb > sa ? nm(b) : "Égalité"}** ${sa === sb ? "" : `gagne ${Math.max(sa, sb)} à ${Math.min(sa, sb)}`}` }] };
+    }
+    if (cmd === "flamme") {
+      const f = this.dFlame(people, logs), missing = list.filter(p => !f.cur.includes(p.id)).map(p => p.name);
+      return { embeds: [{ color: 0xF97316, title: `${f.n ? "🔥" : "🪵"} Flamme du groupe : ${f.n} semaine${f.n > 1 ? "s" : ""}`, description: `Cette semaine : **${f.cur.length}/${f.need}** personnes à la salle${f.cur.length >= f.need ? " ✅ validée" : ""}\n${f.cur.length ? "Déjà venus : " + f.cur.map(nm).join(", ") : ""}${f.cur.length < f.need && missing.length ? `\nOn attend : ${missing.join(", ")}` : ""}` }] };
+    }
+    if (cmd === "stats") {
+      const all = new Set(logs.map(l => l.date + Object.keys(l.entries).join())).size, t = list.reduce((a, p) => a + tonnes(p.id, "2000-01-01"), 0), r = list.reduce((a, p) => a + prs(p.id, "2000-01-01"), 0);
+      return { embeds: [{ color: C, title: "📊 Le groupe en chiffres", fields: [{ name: "Séances notées", value: String(all), inline: true }, { name: "Tonnes soulevées", value: t.toFixed(1).replace(".", ","), inline: true }, { name: "Records battus", value: String(r), inline: true }, { name: "Membres", value: String(list.length), inline: true }] }] };
+    }
+    if (cmd === "qui") {
+      const now = Date.now(), here = list.filter(p => p.gym && p.gym.at > now - 3 * 36e5 && !(p.gym.out > p.gym.at)).map(p => p.name);
+      const plan = []; for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) { try { const m = (JSON.parse(r.body).members || []).find(x => x && x.id === r.mid); if (m && m.plan && m.plan[today]) plan.push(`${m.name} ${m.plan[today].replace(":", "h")}`); } catch (e) {} }
+      return { embeds: [{ color: C, title: "📍 Qui est là ?", fields: [{ name: "À la salle maintenant", value: here.join(", ") || "personne" }, { name: "Prévu aujourd'hui", value: plan.join(", ") || "personne (`/jyvais 18h30` pour le dire)" }] }] };
+    }
+    if (cmd === "jyvais") {
+      if (!me) return needMe();
+      const m = String(opt("heure") || "").trim().toLowerCase().replace("h", ":").match(/^(\d{1,2})(?::(\d{0,2}))?$/); if (!m || +m[1] > 23) return { content: "Écris une heure, par exemple 18h30.", flags: 64 };
+      const hh = `${m[1].padStart(2, "0")}:${(m[2] || "00").padEnd(2, "0")}`, day = opt("jour") === "demain" ? new Date(Date.now() + 3600e3 + 864e5).toISOString().slice(0, 10) : today;
+      this.bkEdit(grp, me, b => { const mm = (b.members || []).find(x => x && x.id === me); if (mm) { mm.plan = Object.assign({}, mm.plan || {}, { [day]: hh }); mm.upd = Date.now(); } });
+      return { content: `📅 **${nm(me)}** va à la salle ${day === today ? "aujourd'hui" : "demain"} à **${hh.replace(":", "h")}**. Qui vient ? 💪` };
+    }
+    if (cmd === "chaud") return { embeds: [{ color: C, title: "🔥 Qui est chaud ce soir ?", description: "Personne n'a répondu pour l'instant." }], components: [{ type: 1, components: [{ type: 2, style: 3, label: "Oui 💪", custom_id: "chaud:yes" }, { type: 2, style: 4, label: "Non", custom_id: "chaud:no" }, { type: 2, style: 2, label: "Plus tard ⏰", custom_id: "chaud:later" }] }] };
+    if (cmd === "relance") {
+      if (!me) return needMe(); const t = who("membre"); if (!t) return { content: "Ce pote n'a pas relié son compte Discord dans l'appli.", flags: 64 };
+      const nk = `nudge/${grp}/${me}/${t}`; if (Date.now() - (+this.kget(nk) || 0) < 20 * 36e5) return { content: "Tu l'as déjà relancé aujourd'hui 😄", flags: 64 };
+      this.kset(nk, String(Date.now())); await this.pushGroup(grp, me, [t], { text: `👋 ${nm(me)} te relance : on y retourne cette semaine ? 💪`, test: true }).catch(() => null);
+      return { content: `👋 **${nm(me)}** relance <@${opt("membre")}> : on y retourne cette semaine ? 💪`, allowed_mentions: { users: [String(opt("membre"))] } };
+    }
+    if (cmd === "quiz") {
+      const i = Math.floor(Math.random() * DQUIZ.length), [q, o] = DQUIZ[i];
+      return { embeds: [{ color: 0x8B5CF6, title: "🧠 Quiz muscu", description: `**${q}**\n\nLe premier qui trouve gagne 1 point.` }], components: [{ type: 1, components: o.map((x, k) => ({ type: 2, style: 1, label: x.slice(0, 78), custom_id: `quiz:${i}:${k}` })) }] };
+    }
+    if (cmd === "roast") {
+      const t = who("membre"), name = t ? nm(t) : "Ce mystérieux inconnu";
+      if (!t) return { content: `${name} n'a même pas relié son compte… c'est déjà un roast 💀` };
+      const w = sess(t, wk), y = sess(t, today.slice(0, 4) + "-01-01"), last = logs.filter(l => l.entries[t]).map(l => l.date).sort().pop();
+      const days = last ? Math.round((Date.parse(today) - Date.parse(last)) / 864e5) : 999;
+      const R = days > 14 ? [`${name}, ta dernière séance date d'il y a ${days} jours. La salle a mis ta photo sur le mur des disparus 🕯️`, `${name}, à ce rythme ta carte Fitness Park va servir de marque-page 📖`]
+        : w === 0 ? [`${name} : 0 séance cette semaine. Même le banc de muscu s'ennuie de toi 🪑`, `${name} s'entraîne en mode avion cette semaine ✈️`]
+        : w >= 4 ? [`${name}, ${w} séances cette semaine… t'as un lit à la salle ou quoi ? 🛏️`, `${name} est à la salle plus souvent que le personnel 🧹`]
+        : [`${name}, ${y} séances cette année. Pas mal… pour un débutant 😏`, `${name} fait ${w} séance${w > 1 ? "s" : ""} et pense déjà à son shooting photo 📸`];
+      return { content: R[Math.floor(Math.random() * R.length)] + " *(c'est pour rire 😄)*" };
+    }
+    if (cmd === "pari") {
+      if (!uid) return { content: "?", flags: 64 };
+      const t = who("membre"); if (!t) return { content: "Ce pote n'a pas relié son compte Discord dans l'appli.", flags: 64 };
+      const k = "dpari/" + grp + "/" + wk, p = this.kjson(k) || {}; p[uid] = t; this.kset(k, p);
+      const tally = {}; Object.values(p).forEach(x => tally[x] = (tally[x] || 0) + 1);
+      return { content: `🔮 <@${uid}> parie que **${nm(t)}** fera le plus de séances cette semaine.\nLes paris : ${Object.entries(tally).map(([id, n]) => `${nm(id)} ×${n}`).join(" · ")}` };
+    }
+    if (cmd === "seance") {
+      const ty = opt("type") || ["salle", "street", "maison"][Math.floor(Math.random() * 3)], L = DSEANCES[ty] || DSEANCES.salle, s = L[Math.floor(Math.random() * L.length)];
+      return { embeds: [{ color: C, title: `🎲 ${s[0]}`, description: s[1].map((x, i) => `**${i + 1}.** ${x}`).join("\n") + "\n\nÉchauffe-toi 5 min avant. Bonne séance 💪" }] };
+    }
+    if (cmd === "motivation") return { content: DMOTIV[Math.floor(Math.random() * DMOTIV.length)] };
+    if (cmd === "pileouface") return { content: Math.random() < .5 ? "🪙 **Pile !**" : "🪙 **Face !**" };
+    if (cmd === "fait") {
+      if (!me) return needMe();
+      if (logs.some(l => l.entries[me] && l.date === today)) return { content: "Ta séance d'aujourd'hui est déjà enregistrée ✅", flags: 64 };
+      const du = Math.max(10, Math.min(240, +opt("duree") || 60));
+      this.bkEdit(grp, me, b => { b.logs = (b.logs || []).concat({ id: "dc" + Date.now().toString(36), grp: "dc" + Date.now().toString(36), by: me, date: today, ts: Date.now(), sessionId: "quick", name: "Séance", entries: { [me]: {} }, prs: {}, quick: 1, dur: { [me]: du } }); });
+      return { content: `✅ **${nm(me)}** a fait sa séance (${du} min) ! La flamme du groupe le remercie 🔥` };
+    }
+    if (cmd === "ajoute") {
+      if (!me) return needMe();
+      const n = Math.round(+opt("nombre") || 0), d = this.kjson("defi/" + grp); if (!d || d.wk !== wk) return { content: "Pas de défi cette semaine.", flags: 64 };
+      if (!n || Math.abs(n) > 5000) return { content: "Donne un nombre.", flags: 64 };
+      d.prog = d.prog || {}; d.prog[me] = Math.max(0, (d.prog[me] || 0) + n); this.kset("defi/" + grp, d);
+      const tot = Object.values(d.prog).reduce((a, b) => a + b, 0);
+      return { content: `🏆 **${nm(me)}** ${n > 0 ? "+" : ""}${n} ${d.unit} au défi « ${d.t} » · ${d.team ? `total du groupe ${tot}/${d.goal}` : `son total : ${d.prog[me]}/${d.goal}`}` };
+    }
+    if (cmd === "max") {
+      const kg = +opt("charge") || 0, r = Math.round(+opt("reps") || 1), ex = String(opt("exercice") || "").slice(0, 40);
+      if (!(kg > 0) || r < 1 || r > 30) return { content: "Exemple : `/max exercice:dc charge:80 reps:5`", flags: 64 };
+      const one = kg * (1 + r / 30), f = x => (Math.round(x * 2) / 2).toString().replace(".", ",");
+      return { embeds: [{ color: C, title: `📈 ${ex || "Ton max"} : ~${f(one)} kg`, description: `D'après ${f(kg)} kg × ${r}.\n\n` + [[95, 2], [90, 3], [85, 5], [80, 6], [75, 8], [70, 10], [60, 15]].map(([p, n]) => `**${p} %** · ${f(one * p / 100)} kg · ~${n} reps`).join("\n") }] };
+    }
+    return null;
+  }
+  async dComponent(it) {
+    const id = String(it.data && it.data.custom_id || ""), uid = (it.member && it.member.user || it.user || {}).id, name = ((it.member && it.member.nick) || (it.member && it.member.user && (it.member.user.global_name || it.member.user.username)) || "Quelqu'un"), mid = it.message && it.message.id;
+    if (id.startsWith("chaud:")) {
+      const k = "chaud/" + mid, v = this.kjson(k) || {}; v[uid] = { v: id.split(":")[1], n: name }; this.kset(k, v);
+      const g = t => Object.values(v).filter(x => x.v === t).map(x => x.n);
+      const emb = Object.assign({}, (it.message.embeds || [])[0] || {}, { description: [["yes", "💪 Chauds"], ["later", "⏰ Plus tard"], ["no", "❌ Pas ce soir"]].map(([t, l]) => g(t).length ? `**${l}** (${g(t).length}) : ${g(t).join(", ")}` : "").filter(Boolean).join("\n") || "Personne n'a répondu." });
+      return { type: 7, data: { embeds: [emb], components: it.message.components } };
+    }
+    if (id.startsWith("quiz:")) {
+      const [, qi, k] = id.split(":"), Q = DQUIZ[+qi]; if (!Q) return { type: 4, data: { content: "?", flags: 64 } };
+      const wk = "quizw/" + mid, won = this.kjson(wk);
+      if (won) return { type: 4, data: { content: `Trop tard, ${won} a déjà trouvé 😄`, flags: 64 } };
+      const tk = "quizt/" + mid, tried = this.kjson(tk) || [];
+      if (tried.includes(uid)) return { type: 4, data: { content: "Une seule réponse par personne 😉", flags: 64 } };
+      if (+k !== Q[2]) { tried.push(uid); this.kset(tk, tried); return { type: 4, data: { content: "❌ Raté !", flags: 64 } }; }
+      this.kset(wk, name);
+      const sk = "quizscore/" + this.dGroup(), sc = this.kjson(sk) || {}; sc[uid] = { n: (sc[uid] ? sc[uid].n : 0) + 1, name }; this.kset(sk, sc);
+      const top = Object.values(sc).sort((a, b) => b.n - a.n).slice(0, 3).map((x, i) => `${["🥇", "🥈", "🥉"][i]} ${x.name} ${x.n}`).join(" · ");
+      const emb = Object.assign({}, (it.message.embeds || [])[0] || {}, { description: `**${Q[0]}**\n\n✅ **${name}** a trouvé : ${Q[1][Q[2]]}\n\nScores : ${top}` });
+      return { type: 7, data: { embeds: [emb], components: [] } };
+    }
+    return { type: 4, data: { content: "?", flags: 64 } };
   }
   async feedReacts() {
     const c = this.kjson("discord/rxcache");
