@@ -938,6 +938,8 @@ export class DB extends DurableObject {
         { name: "appli", description: "Le lien de l'appli On fait quoi ?" },
         { name: "code", description: "Le code pour rejoindre le groupe dans l'appli" },
         { name: "commandes", description: "Toutes les commandes du bot, par catégorie" },
+        { name: "android", description: "Installer l'appli sur Android (lien + tuto)" },
+        { name: "iphone", description: "Installer l'appli sur iPhone (lien + tuto)" },
         { name: "records", description: "Les records de la salle" },
         { name: "classement", description: "Le top du groupe", options: [{ type: 3, name: "periode", description: "Semaine, mois ou année", choices: [{ name: "Semaine", value: "semaine" }, { name: "Mois", value: "mois" }, { name: "Année", value: "annee" }] }] },
         { name: "compare", description: "Toi contre un pote", options: [{ type: 6, name: "membre", description: "Le pote", required: true }] },
@@ -1072,11 +1074,13 @@ export class DB extends DurableObject {
     const prs = (id, from) => logs.filter(l => l.date >= from).reduce((a, l) => a + (((l.prs || {})[id] || []).length), 0);
     const medal = i => ["🥇", "🥈", "🥉"][i] || "▫️";
 
+    if (cmd === "android") return { embeds: [{ color: 0x3DDC84, title: "🤖 Installer l'appli sur Android", url: SITE + "OnFaitQuoi.apk", description: `**1.** Télécharge l'appli : [OnFaitQuoi.apk](${SITE}OnFaitQuoi.apk)\n**2.** Ouvre le fichier téléchargé (notification ou dossier Téléchargements).\n**3.** Si Android demande, autorise « Installer des applis inconnues » pour ton navigateur, puis reviens et touche **Installer**.\n**4.** Ouvre l'appli, touche **Je suis nouveau**, puis entre le code du groupe (\`/code\`).\n\nUne seule installation : ensuite les nouveautés arrivent toutes seules.\nTu préfères sans installer ? Ouvre ${SITE} dans Chrome › ⋮ › **Ajouter à l'écran d'accueil**.` }] };
+    if (cmd === "iphone") return { embeds: [{ color: 0x0A84FF, title: "🍎 Installer l'appli sur iPhone", url: SITE, description: `**1.** Ouvre ce lien **dans Safari** (pas Chrome) : ${SITE}\n**2.** Touche le bouton **Partager** (le carré avec la flèche, en bas).\n**3.** Descends et touche **Sur l'écran d'accueil**, puis **Ajouter**.\n**4.** Ouvre l'appli depuis l'icône sur ton écran d'accueil, touche **Je suis nouveau**, puis entre le code du groupe (\`/code\`).\n**5.** Accepte les notifications pour savoir quand les potes sont à la salle.\n\nPas besoin de l'App Store, et les mises à jour sont automatiques.` }] };
     if (cmd === "commandes") return { embeds: [{ color: C, title: "🤖 Toutes les commandes", fields: [
       { name: "📊 Stats", value: "`/records` records de la salle\n`/classement` top semaine, mois ou année\n`/compare @pote` toi contre un pote\n`/flamme` flamme du groupe\n`/semaine` séances de la semaine\n`/profil` stats d'un membre\n`/stats` les chiffres du groupe" },
       { name: "📅 Orga", value: "`/salle` qui est à la salle\n`/qui` à la salle + prévu aujourd'hui\n`/jyvais 18h30` dire quand tu y vas\n`/chaud` sondage « qui est chaud ce soir ? »\n`/relance @pote` un 👋 sur son téléphone" },
       { name: "🎮 Fun", value: "`/quiz` question muscu, le plus rapide gagne\n`/roast @pote` une petite vanne\n`/pari @pote` qui fera le plus de séances\n`/seance` une séance au hasard\n`/motivation` une phrase pour se bouger\n`/pileouface`" },
-      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi\n`/defi` le défi de la semaine\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/appli` le lien · `/code` le code du groupe" }],
+      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi\n`/defi` le défi de la semaine\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
       footer: { text: "/fait, /ajoute, /jyvais et /relance demandent d'avoir relié ton compte (Moi › Discord dans l'appli)" } }] };
 
     if (cmd === "records") {

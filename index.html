@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:60-->
+<!--ofq-build:61-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1136,7 +1136,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 60;
+const BUILD = 61;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4481,6 +4481,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 61, d: "17 déc.", t: "Relie ton Discord", items: ["Une fenêtre te propose de relier ton compte Discord si ce n'est pas fait (rôles automatiques, /fait, /ajoute…)", "Sur Discord : /android et /iphone donnent le lien de l'appli avec le tuto d'installation"] },
   { v: 60, d: "16 déc.", t: "16 nouveautés", items: ["🏟️ Affluence : dis en 1 tap si la salle est vide ou blindée, l'appli apprend les créneaux calmes (Équipe)", "🔧 Machines en panne : signale-les, le groupe le voit avant d'y aller", "📝 Réglages des potes : dans ＋ Réglage machine, tu vois aussi ceux des autres", "📸 Photo du jour : le mur du groupe façon BeReal", "📊 Bilan du mois, 📈 courbe de force et ⚠️ alerte plateau (Suivi et Séance)", "↔️ Avant / après : compare 2 photos avec un curseur (privé)", "🎖️ Badges d'équipe à débloquer ensemble", "🎂 Anniversaires (à remplir dans Moi)", "📜 Mur des légendes : appui long sur un message › ⭐ Légende", "🏅 Vote du MVP de la semaine (dimanche et lundi)", "Discord : rôles par niveau, rôle 🏋️ À la salle, récap du mois le 1er, et « Qui va à la salle ce soir ? » à 17 h"] },
   { v: 59, d: "16 déc.", t: "Séances d'avant l'appli : partout dans 2026", items: ["Elles comptent aussi dans Suivi › Jours (total de l'année), le Wrapped 2026, /compare et /classement année sur Discord"] },
   { v: 58, d: "16 déc.", t: "Les séances d'avant l'appli comptent", items: ["Vos passages à la salle d'avant l'appli (d'après Fitness Park) sont ajoutés à vos totaux : séances, niveau, trophées, stats du groupe et /profil sur Discord", "Vos séances notées dans l'appli ne changent pas"] },
@@ -9298,6 +9299,7 @@ function v52Act(act, b) {
     case "gametap": reflexTap(); return true;
     case "quickpoll": quickPoll(); return true;
     case "dlink": dlinkStart(); return true;
+    case "dlater": state.dlSnooze = Date.now() + 864e5; save(true); closeSheet(null); return true;
   }
   return false;
 }
@@ -9307,11 +9309,23 @@ function v52Act(act, b) {
    ================================================================= */
 const DL_REDIRECT = "https://med0san.github.io/onfaitquoi/";
 let dlName;
+let dlChecked = false;
 async function dlinkFetch() {
   if (!isMe() || dlName !== undefined) return;
   dlName = null;
-  try { const j = await (await fetch(OFQ_API + "dlink/" + grpKey() + "/" + encodeURIComponent(state.me))).json(); dlName = j.name || null; if (dlName) { const c = $("#dl-card"); if (c) c.outerHTML = dlinkCard(); } } catch (e) {}
+  try { const j = await (await fetch(OFQ_API + "dlink/" + grpKey() + "/" + encodeURIComponent(state.me))).json(); dlName = j.name || null; dlChecked = true; if (dlName) { const c = $("#dl-card"); if (c) c.outerHTML = dlinkCard(); } } catch (e) {}
 }
+// fenêtre pour ceux qui n'ont pas encore relié leur Discord (revient tous les jours avec « Plus tard »)
+async function dlinkNag() {
+  if (!isMe() || Date.now() < (state.dlSnooze || 0)) return;
+  await dlinkFetch();
+  if (!dlChecked || dlName) return;
+  if (document.querySelector("#sheet.on") || document.getElementById("call") || document.getElementById("wrapped") || document.body.classList.contains("demo-on")) { setTimeout(dlinkNag, 20000); return; }
+  openSheet(`<div style="text-align:center"><div style="font-size:46px">🎮</div><h3 id="sheet-h" style="margin-top:6px">Relie ton compte Discord</h3>
+    <p class="small muted" style="margin-top:8px">En 2 touches : le bot te donne le rôle « On fait quoi », ton rôle de niveau, le rôle 🏋️ À la salle quand tu y es, et tu peux utiliser /fait, /ajoute ou /relance sur le serveur.</p></div>
+    <div class="acts"><button type="button" class="btn primary" data-act="dlink">Connecter mon Discord</button><button type="button" class="btn ghost" data-act="dlater">Plus tard</button></div>`);
+}
+setTimeout(dlinkNag, 6000);
 function dlinkCard() {
   if (!isMe()) return "";
   dlinkFetch();
@@ -10046,6 +10060,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:60-->
+<!--ofq-end:61-->
 </body>
 </html>
