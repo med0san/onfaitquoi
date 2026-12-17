@@ -987,6 +987,7 @@ export class DB extends DurableObject {
     }
     // séances faites avant l'appli : total de passages Fitness Park − séances déjà notées dans l'appli
     if (step === "roles") { await this.roleSync(true); return json({ ok: true, cache: this.kjson("rolecache") }); }
+    if (step === "links") { const grp = this.dGroup(), out = {}; for (const r of this.all("SELECT k, v FROM kv WHERE k LIKE ?", `dlink/${grp}/%`)) { try { const j = JSON.parse(r.v); out[this.nameOf(grp, r.k.split("/")[2])] = { discord: j.name, at: new Date(j.at).toISOString() }; } catch (e) {} } return json(out); }
     if (step === "pre") { const { people } = this.dTeam(); return json(Object.fromEntries(Object.values(people).map(p => [p.name, p.pre]))); }
     if (step === "setpre") {
       const grp = this.dGroup(), mid = u.searchParams.get("mid") || "", tot = Math.round(+u.searchParams.get("total") || 0);
