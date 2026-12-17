@@ -1004,6 +1004,8 @@ export class DB extends DurableObject {
       const m = await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } });
       return json({ ok: true, id: m && m.id });
     }
+    if (step === "members") { const ch = await this.dChannel(), gid = (await this.dApi(`/channels/${ch}`)).guild_id; const ms = await this.dApi(`/guilds/${gid}/members?limit=1000`); return json(ms.filter(m => !m.user.bot).map(m => ({ id: m.user.id, n: m.nick || m.user.global_name || m.user.username, sent: !!this.kget("dmsent/" + m.user.id) }))); }
+    if (step === "dm" && req.method === "POST") { const b = await req.json(); if (!/^\d{15,25}$/.test(b.id || "") || !b.t) return json({ error: "args" }, 400); if (this.kget("dmsent/" + b.id)) return json({ skip: true }); const c = await this.dApi("/users/@me/channels", "POST", { recipient_id: b.id }); try { await this.dApi(`/channels/${c.id}/messages`, "POST", { content: String(b.t).slice(0, 1900), allowed_mentions: { parse: [] } }); } catch (e) { return json({ error: String(e.message).slice(0, 120) }); } this.kset("dmsent/" + b.id, String(Date.now())); return json({ ok: true }); }
     if (step === "say") { const t = (u.searchParams.get("t") || "").slice(0, 1500); if (!t) return json({ error: "t" }, 400); const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: t, allowed_mentions: { parse: [] } }); return json({ ok: true }); }
     return json({ error: "step" }, 400);
   }
