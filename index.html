@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:61-->
+<!--ofq-build:62-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1136,7 +1136,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 61;
+const BUILD = 62;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4481,6 +4481,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 62, d: "17 déc.", t: "Défis à la main", items: ["Les défis ne se remplissent plus tout seuls avec tes séances : chacun ajoute ses tractions, pompes… avec le bouton +"] },
   { v: 61, d: "17 déc.", t: "Relie ton Discord", items: ["Une fenêtre te propose de relier ton compte Discord si ce n'est pas fait (rôles automatiques, /fait, /ajoute…)", "Sur Discord : /android et /iphone donnent le lien de l'appli avec le tuto d'installation"] },
   { v: 60, d: "16 déc.", t: "16 nouveautés", items: ["🏟️ Affluence : dis en 1 tap si la salle est vide ou blindée, l'appli apprend les créneaux calmes (Équipe)", "🔧 Machines en panne : signale-les, le groupe le voit avant d'y aller", "📝 Réglages des potes : dans ＋ Réglage machine, tu vois aussi ceux des autres", "📸 Photo du jour : le mur du groupe façon BeReal", "📊 Bilan du mois, 📈 courbe de force et ⚠️ alerte plateau (Suivi et Séance)", "↔️ Avant / après : compare 2 photos avec un curseur (privé)", "🎖️ Badges d'équipe à débloquer ensemble", "🎂 Anniversaires (à remplir dans Moi)", "📜 Mur des légendes : appui long sur un message › ⭐ Légende", "🏅 Vote du MVP de la semaine (dimanche et lundi)", "Discord : rôles par niveau, rôle 🏋️ À la salle, récap du mois le 1er, et « Qui va à la salle ce soir ? » à 17 h"] },
   { v: 59, d: "16 déc.", t: "Séances d'avant l'appli : partout dans 2026", items: ["Elles comptent aussi dans Suivi › Jours (total de l'année), le Wrapped 2026, /compare et /classement année sur Discord"] },
@@ -6291,6 +6292,7 @@ function defiOne(d) {
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#df-mode [data-dm]"); if (!b) return; const seg = b.parentElement; seg.dataset.v = b.dataset.dm; seg.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); });
 // quels exercices comptent tout seuls pour le défi (d'après l'unité)
 function defiAutoEx(d) {
+  return null; // désactivé (v62) : chacun ajoute ses scores à la main
   const u = String((d && (d.unit + " " + d.t)) || "").toLowerCase();
   const fam = /traction/.test(u) ? /traction|chin/ : /pompe/.test(u) ? /pompe/ : /squat/.test(u) ? /squat/ : /dip/.test(u) ? /dip/ : /gainage|seconde/.test(u) ? /gainage|planche|plank/ : /s[ée]ance/.test(u) ? "sess" : null;
   return fam;
@@ -6312,7 +6314,7 @@ function defiSheet(d) {
     <label class="lbl" for="df-t" style="margin-top:12px">Le défi</label><input class="input" id="df-t" maxlength="60" placeholder="Ex. 300 pompes" value="${esc(d ? d.t : "")}">
     <div class="grid2" style="margin-top:10px"><div><label class="lbl" for="df-g">Objectif (chacun)</label><input class="input" id="df-g" inputmode="numeric" placeholder="300" value="${d ? d.goal : ""}"></div><div><label class="lbl" for="df-u">Unité</label><input class="input" id="df-u" maxlength="20" placeholder="pompes" value="${esc(d ? d.unit : "")}"></div></div>
     <div class="seg" id="df-mode" style="margin-top:12px" data-v="${d && d.team ? "team" : "solo"}"><button type="button" aria-pressed="${!(d && d.team)}" data-dm="solo">Chacun son score</button><button type="button" aria-pressed="${!!(d && d.team)}" data-dm="team">🤝 Tous ensemble</button></div>
-    <p class="xs muted" style="margin-top:8px">« Tous ensemble » : on additionne ce que chacun fait, une seule barre pour le groupe. Les séries de tractions, pompes, squats, dips ou gainage notées en séance comptent toutes seules. Ça repart à zéro lundi.</p>
+    <p class="xs muted" style="margin-top:8px">« Tous ensemble » : on additionne ce que chacun fait, une seule barre pour le groupe. Chacun ajoute ce qu'il fait avec le bouton +. Ça repart à zéro lundi.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="defigo">${d ? "Enregistrer" : "Lancer le défi"}</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
 async function defiAdd(n, id) {
@@ -10060,6 +10062,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:61-->
+<!--ofq-end:62-->
 </body>
 </html>
