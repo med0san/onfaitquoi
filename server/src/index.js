@@ -965,6 +965,12 @@ export class DB extends DurableObject {
         { name: "pileouface", description: "Pile ou face" },
         { name: "fait", description: "Valider ta séance en 1 tap (compte relié)", options: [{ type: 4, name: "duree", description: "Durée en minutes" }] },
         { name: "ajoute", description: "Ajouter des points au défi de la semaine (compte relié)", options: [{ type: 4, name: "nombre", description: "Combien (100 max, validé par un pote au-delà de 50)", required: true }] },
+        { name: "pfc", description: "Pierre-feuille-ciseaux contre le bot", options: [{ type: 3, name: "coup", description: "Ton coup", required: false, choices: [{ name: "Pierre ✊", value: "pierre" }, { name: "Feuille ✋", value: "feuille" }, { name: "Ciseaux ✌️", value: "ciseaux" }] }] },
+        { name: "boule", description: "La boule magique muscu répond à ta question", options: [{ type: 3, name: "question", description: "Ta question", required: false }] },
+        { name: "1rm", description: "Calcule ton max estimé", options: [{ type: 10, name: "poids", description: "Poids soulevé (kg)", required: true }, { type: 4, name: "reps", description: "Nombre de reps", required: true }] },
+        { name: "blague", description: "Une blague de salle" },
+        { name: "auhasard", description: "Tire quelqu'un du groupe au sort", options: [{ type: 3, name: "pour", description: "Pour quoi ? (ex. payer les shakers)", required: false }] },
+        { name: "jeux", description: "Les champions de la salle de jeux de l'appli" },
         { name: "defi-ajoute", description: "Ajouter tes reps au défi (100 max, validé par un pote au-delà de 50)", options: [{ type: 4, name: "nombre", description: "Combien", required: true }] },
         { name: "duel", description: "Duel 1 contre 1 : le plus de séances en 7 jours (sans pote : tes duels)", options: [{ type: 6, name: "membre", description: "Le pote à défier", required: false }] },
         { name: "seance-du-jour", description: "Une séance prête pour aujourd'hui", options: [{ type: 3, name: "lieu", description: "Où", required: false, choices: [{ name: "Salle", value: "salle" }, { name: "Maison", value: "maison" }, { name: "Street", value: "street" }] }] },
@@ -1088,13 +1094,42 @@ export class DB extends DurableObject {
     const prs = (id, from) => logs.filter(l => l.date >= from).reduce((a, l) => a + (((l.prs || {})[id] || []).length), 0);
     const medal = i => ["🥇", "🥈", "🥉"][i] || "▫️";
 
+    if (cmd === "pfc") {
+      const H = { pierre: "✊", feuille: "✋", ciseaux: "✌️" }, ks = Object.keys(H), mine = opt("coup") || ks[Math.floor(Math.random() * 3)], bot = ks[Math.floor(Math.random() * 3)], r = (ks.indexOf(mine) - ks.indexOf(bot) + 3) % 3;
+      return { content: `${H[mine]} contre ${H[bot]} : ${r === 0 ? "égalité 🤝" : r === 1 ? "tu gagnes 🔥" : "le bot gagne 🤖"}` };
+    }
+    if (cmd === "boule") {
+      const R = ["Oui, et rajoute 2,5 kg 💪", "Non. Va dormir 😴", "Demande à Riri", "Seulement après 50 pompes", "Les astres disent : jour des jambes 🦵", "Clairement oui", "Mmh… repose la question après ta séance", "Non, mais fais-le quand même", "C'est écrit : nouveau record aujourd'hui 🏆", "Bois de l'eau d'abord 💧", "Oui si tu ne sautes pas l'échauffement", "Aucune chance 😂"];
+      const q = (opt("question") || "").slice(0, 200);
+      return { content: `🎱 ${q ? `*${q}*\n` : ""}**${R[Math.floor(Math.random() * R.length)]}**` };
+    }
+    if (cmd === "1rm") {
+      const kg = +opt("poids") || 0, reps = Math.round(+opt("reps") || 0);
+      if (!(kg > 0) || !(reps > 0) || reps > 20) return { content: "Donne un poids et un nombre de reps (1 à 20).", flags: 64 };
+      const m = reps === 1 ? kg : kg * (1 + reps / 30), f = x => (Math.round(x * 2) / 2).toString().replace(".", ",");
+      return { embeds: [{ color: 0xFF8A3D, title: `📈 Ton max estimé : ${f(m)} kg`, description: `Avec ${f(kg)} kg × ${reps}\n\n• 5 reps : ~${f(m * .87)} kg\n• 8 reps : ~${f(m * .8)} kg\n• 10 reps : ~${f(m * .75)} kg\n• 12 reps : ~${f(m * .7)} kg\n\n_Estimation (formule d'Epley), sans garantie : échauffe-toi et prends un pareur._` }] };
+    }
+    if (cmd === "blague") {
+      const B = ["Pourquoi le squelette ne va jamais à la salle ? Il n'a pas de tripes… ni de muscles 💀", "Mon coach m'a dit de faire des pompes. J'ai appelé les pompiers.", "J'ai fait une séance de jambes hier. Aujourd'hui je descends les escaliers comme un pingouin 🐧", "Le jour des jambes, c'est comme les épinards : personne n'aime, mais ça rend fort.", "Qu'est-ce qu'un haltère dit à l'autre ? « On se soulève ce soir ? »", "Je ne transpire pas, je pleure des muscles.", "Mon programme du lundi : prendre de la masse… au petit-déj 🥐", "Pourquoi les culturistes sont nuls aux cartes ? Ils gardent toujours les poids lourds.", "Mon shaker et moi, c'est une histoire de secousses.", "J'ai voulu faire du cardio, mais mon canapé a fait un meilleur argument."];
+      return { content: "😂 " + B[Math.floor(Math.random() * B.length)] };
+    }
+    if (cmd === "auhasard") {
+      const { people } = this.dTeam(), L = Object.values(people); if (!L.length) return { content: "Personne dans le groupe.", flags: 64 };
+      const p = L[Math.floor(Math.random() * L.length)], why = (opt("pour") || "").slice(0, 100);
+      return { content: `🎲 ${why ? `Pour **${why}** : ` : "Tiré au sort : "}**${p.name}** !` };
+    }
+    if (cmd === "jeux") {
+      const { people } = this.dTeam(), G = [["g2048", "🧱 2048", 1], ["snake", "🐍 Snake", 1], ["aim", "🎯 Cible", 1], ["plates", "🏋️ Disques", 1], ["simon", "🎨 Simon", 1], ["pfc", "✊ Pierre-feuille-ciseaux", 1], ["ana", "🔤 Exo mélangé", 1], ["tf", "✅ Vrai ou faux", 1], ["who", "🕵️ Qui a fait ce record ?", 1], ["memo", "🃏 Memory (coups)", 0], ["stop", "⏱️ Stop à 5 s (ms)", 0], ["pm", "🔢 Plus ou moins (essais)", 0]];
+      const lines = G.map(([id, n, hi]) => { const r = Object.values(people).filter(p => p.gb && p.gb[id] != null).sort((a, b) => hi ? b.gb[id] - a.gb[id] : a.gb[id] - b.gb[id])[0]; return r ? `${n} : **${r.name}** (${r.gb[id]})` : null; }).filter(Boolean);
+      return { embeds: [{ color: 0xC7F29A, title: "🕹️ Les champions de la salle de jeux", description: (lines.length ? lines.join("\n") : "Personne n'a encore joué.") + "\n\n_Les jeux sont dans l'appli : Séance › 🕹️ Jeux, ou le 🎮 pendant le repos._" }] };
+    }
     if (cmd === "android") return { embeds: [{ color: 0x3DDC84, title: "🤖 Installer l'appli sur Android", url: SITE + "OnFaitQuoi.apk", description: `**1.** Télécharge l'appli : [OnFaitQuoi.apk](${SITE}OnFaitQuoi.apk)\n**2.** Ouvre le fichier téléchargé (notification ou dossier Téléchargements).\n**3.** Si Android demande, autorise « Installer des applis inconnues » pour ton navigateur, puis reviens et touche **Installer**.\n**4.** Ouvre l'appli, touche **Je suis nouveau**, puis entre le code du groupe (\`/code\`).\n\nUne seule installation : ensuite les nouveautés arrivent toutes seules.\nTu préfères sans installer ? Ouvre ${SITE} dans Chrome › ⋮ › **Ajouter à l'écran d'accueil**.` }] };
     if (cmd === "iphone") return { embeds: [{ color: 0x0A84FF, title: "🍎 Installer l'appli sur iPhone", url: SITE, description: `**1.** Ouvre ce lien **dans Safari** (pas Chrome) : ${SITE}\n**2.** Touche le bouton **Partager** (le carré avec la flèche, en bas).\n**3.** Descends et touche **Sur l'écran d'accueil**, puis **Ajouter**.\n**4.** Ouvre l'appli depuis l'icône sur ton écran d'accueil, touche **Je suis nouveau**, puis entre le code du groupe (\`/code\`).\n**5.** Accepte les notifications pour savoir quand les potes sont à la salle.\n\nPas besoin de l'App Store, et les mises à jour sont automatiques.` }] };
     if (cmd === "commandes") return { embeds: [{ color: C, title: "🤖 Toutes les commandes", fields: [
       { name: "📊 Stats", value: "`/records` records de la salle\n`/classement` top semaine, mois ou année\n`/compare @pote` toi contre un pote\n`/flamme` flamme du groupe\n`/semaine` séances de la semaine\n`/profil` stats d'un membre\n`/stats` les chiffres du groupe" },
       { name: "📅 Orga", value: "`/salle` qui est à la salle\n`/qui` à la salle + prévu aujourd'hui\n`/jyvais 18h30` dire quand tu y vas\n`/chaud` sondage « qui est chaud ce soir ? »\n`/relance @pote` un 👋 sur son téléphone" },
       { name: "🎮 Fun", value: "`/quiz` question muscu, le plus rapide gagne\n`/roast @pote` une petite vanne\n`/pari @pote` qui fera le plus de séances\n`/seance` une séance au hasard\n`/motivation` une phrase pour se bouger\n`/pileouface`" },
-      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi (100 max)\n`/defi` le défi de la semaine\n`/duel @pote` duel de séances sur 7 jours\n`/seance-du-jour` une séance prête\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
+      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi (100 max)\n`/defi` le défi de la semaine\n`/duel @pote` duel de séances sur 7 jours\n`/seance-du-jour` une séance prête\n`/1rm` ton max estimé · `/jeux` champions des jeux\n`/pfc` `/boule` `/blague` `/auhasard` pour rigoler\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
       footer: { text: "/fait, /ajoute, /jyvais et /relance demandent d'avoir relié ton compte (Moi › Discord dans l'appli)" } }] };
 
     if (cmd === "records") {
@@ -1380,7 +1415,7 @@ export class DB extends DurableObject {
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
       const me = (p.members || []).find(m => m && m.id === r.mid);
-      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0 };
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null };
       for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
     }
     const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });

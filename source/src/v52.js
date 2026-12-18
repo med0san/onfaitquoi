@@ -227,7 +227,8 @@ const QUIZ = [
   ["Combien de calories dans 1 g de gras ?", ["4", "9", "1"], 1]
 ];
 let game = null;
-function gameOpen() {
+function gameOpen() { arcOpen(); }
+function gameOpenOld() {
   openSheet(`<p class="eyebrow">Pendant le repos</p><h3 id="sheet-h" style="margin-top:6px">🎮 Un petit jeu ?</h3>
     <div class="att-opts" style="margin-top:10px"><button type="button" class="att-opt" data-act="gamequiz"><span>🧠</span><b>Quiz muscu</b><small class="muted" style="margin-left:auto">3 questions</small></button>
     <button type="button" class="att-opt" data-act="gamereflex"><span>⚡</span><b>Réflexe</b><small class="muted" style="margin-left:auto">record : ${state.reflexBest ? state.reflexBest + " ms" : "—"}</small></button></div>

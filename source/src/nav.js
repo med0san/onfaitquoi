@@ -20,7 +20,7 @@ function seanceTools() {
     T("fpqr", "🎫", "Mon QR"), T("chrono", "⏱️", "Chrono", false, 'data-t="0"'), T("plates", "🏋️", "Disques"),
     duoOn() ? "" : T("duo", "🤝", "Duo"), T("orm", "📈", "Mon max"),
     state.draft && state.draft.date === todayKey() && !doneToday() ? T("crowd", "🏟️", "Salle pleine") : "",
-    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"),
+    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"),
     T("streetopen", "🏙️", "Street"), T("home", "🏠", "Maison"), T("progview", "🧠", "Programme")
   ].filter(Boolean);
   return `<div class="card tools-card"><div class="tool-grid">${tiles.join("")}</div></div>`;
@@ -37,7 +37,7 @@ function viewEquipe() {
   // 1. ce qui se passe maintenant
   h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard();   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
-  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
+  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + arcTeamCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
   // 3. la vie du groupe
   h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard();
   const others = teamMembers().filter(m => m.id !== state.me);
