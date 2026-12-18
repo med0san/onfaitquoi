@@ -33,7 +33,7 @@ function viewEquipe() {
     <div class="bigstats"><div class="tile"><div class="v" data-count="${new Set(all.map(l => l.date + Object.keys(l.entries || {}).join())).size + teamMembers().reduce((a, m) => a + preOf(m.id), 0)}">0</div><div class="k">séances</div></div>
     <div class="tile"><div class="v" data-count="${prs}">0</div><div class="k">records</div></div>
     <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
-  h += teamStrip() + storyRow() + bdayCard() + flameCard() + wrapCard();
+  h += teamStrip() + befitCard() + storyRow() + bdayCard() + flameCard() + wrapCard();
   // 1. ce qui se passe maintenant
   h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard();   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux

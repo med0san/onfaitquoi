@@ -233,4 +233,4 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamenext", "gamequiz", "gamereflex", "quicksave", "vacgo", "scanlook", "techgo", "goalsave", "advdone", "advundo", "locgo", "scanadd", "pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego", "dfpgo", "stsend", "bansave", "chefzero", "chefpre", "chefsay", "strnext"]);
+const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamenext", "gamequiz", "gamereflex", "quicksave", "vacgo", "scanlook", "techgo", "goalsave", "advdone", "advundo", "locgo", "scanadd", "pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego", "dfpgo", "stsend", "bansave", "chefzero", "chefpre", "chefsay", "strnext", "vidstory"]);

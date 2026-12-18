@@ -67,13 +67,13 @@ const STORY_API = () => OFQ_API + "story/" + grpKey();
 async function storyFetch(force) {
   if (!isMe() || (!force && Date.now() - storyAt < 60000)) return;
   storyAt = Date.now();
-  try { const r = await fetch(STORY_API()); if (r.ok) { stories = (await r.json()).list || []; const el = document.getElementById("st-row"); if (el) el.outerHTML = storyRow(); } } catch (e) {}
+  try { const r = await fetch(STORY_API()); if (r.ok) { const j = await r.json(); stories = j.list || []; if (j.befit !== undefined) befit = j.befit; const el = document.getElementById("st-row"); if (el) el.outerHTML = storyRow(); } } catch (e) {}
 }
 async function storyPost(body) {
   const r = await fetch(STORY_API() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify(body) });
   if (r.status === 409) throw Object.assign(new Error("full"), { full: true });
   if (!r.ok) throw new Error("story");
-  stories = (await r.json()).list || []; return stories;
+  const j = await r.json(); stories = j.list || []; if (j.befit !== undefined) befit = j.befit; return stories;
 }
 const storySeen = id => !!(state.storySeen || {})[id];
 function storyByMember() {
@@ -137,7 +137,7 @@ function storyShow() {
   if (!mine && !(x.views || []).includes(state.me)) storyPost({ view: x.id }).catch(() => {});
   const rx = Object.entries(x.rx || {});
   el.innerHTML = `<div class="stv-bars">${peers.map((_, j) => `<i><b style="width:${j < k ? 100 : 0}%"></b></i>`).join("")}</div>
-    <div class="stv-head"><span>${avatar(m)}</span><b>${esc(mine ? "Toi" : m.name)}</b><small>${esc(relTime(x.at))}</small><button type="button" class="stv-x" data-stv="close" aria-label="Fermer">✕</button></div>
+    <div class="stv-head"><span>${avatar(m)}</span><b>${esc(mine ? "Toi" : m.name)}</b><small>${esc(relTime(x.at))}${x.befit === "ontime" ? " · ⏱️ BeFit à l'heure" : x.befit === "late" ? " · BeFit en retard" : ""}</small><button type="button" class="stv-x" data-stv="close" aria-label="Fermer">✕</button></div>
     <div class="stv-media">${x.kind === "video" ? `<video id="stv-vid" src="${esc(src)}" playsinline autoplay></video>` : `<img src="${esc(src)}" alt="">`}</div>
     <button type="button" class="stv-tap l" data-stv="prev" aria-label="Précédente"></button><button type="button" class="stv-tap r" data-stv="next" aria-label="Suivante"></button>
     ${x.cap ? `<p class="stv-cap">${esc(x.cap)}</p>` : ""}

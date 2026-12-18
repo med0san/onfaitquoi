@@ -857,6 +857,7 @@ export class DB extends DurableObject {
   async cronRun(cron) {
     const grp = this.dGroup(), now = Date.now();
     if (cron === "*/15 * * * *") try { await this.v60Cron(); } catch (e) {}
+    if (cron === "*/15 * * * *") try { await this.befitCron(); } catch (e) {}
     // annonce auto : la flamme du groupe est validée pour la semaine
     if (cron === "*/15 * * * *" && this.env.DISCORD_TOKEN) try {
       const fk = "flamepost/" + grp + "/" + weekKey();
@@ -1502,12 +1503,23 @@ export class DB extends DurableObject {
     }
     return json({ error: "do" }, 400);
   }
+  // ---------- 📸 BeFit : une heure surprise par jour, 5 min pour poster sa photo ----------
+  async befitCron() {
+    const grp = this.dGroup(), p = new Date(Date.now() + 3600e3), day = p.toISOString().slice(0, 10), hm = p.getUTCHours() * 60 + p.getUTCMinutes();
+    let plan = this.kjson("befitplan/" + grp);
+    if (!plan || plan.day !== day) { plan = { day, hm: 11 * 60 + 15 * Math.floor(Math.random() * 40), done: false }; this.kset("befitplan/" + grp, plan); }
+    if (plan.done || hm < plan.hm || hm > plan.hm + 40) return;
+    plan.done = true; this.kset("befitplan/" + grp, plan); this.kset("befit/" + grp, { day, at: Date.now() });
+    await this.pushGroup(grp, null, null, { text: "📸 C'est l'heure du BeFit ! 5 minutes pour montrer ce que tu fais, sans filtre" }).catch(() => null);
+    await this.discordFeed(grp, "📸 **C'est l'heure du BeFit !** Vous avez 5 minutes pour poster votre photo dans l'appli (Équipe, en haut). Pas de pose, pas de filtre 😄").catch(() => null);
+  }
   // ---------- 📸 stories : photos et vidéos qui restent 24 h ----------
   async storyApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
     const kk = "story/" + grp, now = Date.now();
     let list = (this.kjson(kk) || []).filter(x => now - x.at < 864e5);
-    if (req.method === "GET") return json({ list });
+    const bf = this.kjson("befit/" + grp), pd = new Date(now + 3600e3).toISOString().slice(0, 10), bfo = bf && bf.day === pd ? bf : null;
+    if (req.method === "GET") return json({ list, befit: bfo });
     if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
     const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
     if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
@@ -1515,14 +1527,14 @@ export class DB extends DurableObject {
     if (b.add) {
       const a = b.add; if (!MED.test(a.media || "") || !/^(image|video)$/.test(a.kind || "")) return json({ error: "bad" }, 400);
       if (list.filter(x => x.mid === mid).length >= 10) return json({ error: "full" }, 409);
-      list.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), mid, media: a.media, kind: a.kind, cap: String(a.cap || "").slice(0, 120), w: +a.w || 0, h: +a.h || 0, at: now, views: [], rx: {} });
+      list.push({ id: now.toString(36) + Math.random().toString(36).slice(2, 6), mid, media: a.media, kind: a.kind, cap: String(a.cap || "").slice(0, 120), w: +a.w || 0, h: +a.h || 0, at: now, views: [], rx: {}, befit: a.befit && bfo ? (now - bfo.at < 6 * 6e4 ? "ontime" : "late") : undefined });
       this.ctx.waitUntil(this.pushGroup(grp, mid, null, { text: `📸 ${this.nameOf(grp, mid)} a posté une story` }).catch(() => null));
     } else if (b.view) { const x = list.find(y => y.id === b.view); if (x && x.mid !== mid && !x.views.includes(mid)) x.views.push(mid); }
     else if (b.rx) { const x = list.find(y => y.id === b.rx.id); if (x && x.mid !== mid) { x.rx[mid] = String(b.rx.e || "💪").slice(0, 8); this.ctx.waitUntil(this.pushGroup(grp, null, [x.mid], { text: `${this.nameOf(grp, mid)} a réagi ${x.rx[mid]} à ta story` }).catch(() => null)); } }
     else if (b.del) { const x = list.find(y => y.id === b.del); if (!x || (x.mid !== mid && !this.isLeader(grp, mid))) return json({ error: "not yours" }, 403); list = list.filter(y => y !== x); }
     else return json({ error: "bad" }, 400);
     this.kset(kk, list);
-    return json({ list });
+    return json({ list, befit: bfo });
   }
   // ---------- défi : ajouts plafonnés, gros ajouts validés par le groupe, historique ----------
   defiAddCore(grp, mid, x, add, proof) {
