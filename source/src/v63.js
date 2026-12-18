@@ -113,7 +113,8 @@ async function storySend() {
     if (!d.video) { try { const i = await loadImg(d.url); w = i.naturalWidth; h = i.naturalHeight; } catch (e) {} }
     const id = await uploadMedia(blob, type, p => { if (btn) btn.textContent = `Envoi… ${Math.round(p * 100)} %`; });
     await storyPost({ add: { media: id, kind: d.video ? "video" : "image", cap, w, h } });
-    closeSheet(null); URL.revokeObjectURL(d.url); stDraft = null; toast("📸 Story publiée pour 24 h"); softRender();
+    closeSheet(null); URL.revokeObjectURL(d.url); stDraft = null; toast("📸 Story publiée pour 24 h");
+    state.storyN = (state.storyN || 0) + 1; if (d.sess) state.sessStory = todayKey(); save(true); profTouch({ storyN: state.storyN }); try { checkTrophies(state.me); } catch (e) {} softRender();
   } catch (e) { toast(e.full ? "10 stories max en même temps" : "Pas envoyée : vérifie ta connexion"); if (btn) { btn.disabled = false; btn.textContent = "Publier pour le groupe"; } }
 }
 // lecteur plein écran

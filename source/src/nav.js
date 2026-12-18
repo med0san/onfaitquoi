@@ -37,7 +37,7 @@ function viewEquipe() {
   // 1. ce qui se passe maintenant
   h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard();   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
-  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + arcTeamCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
+  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + weekGameCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
   // 3. la vie du groupe
   h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard();
   const others = teamMembers().filter(m => m.id !== state.me);

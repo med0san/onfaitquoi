@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:65-->
+<!--ofq-build:66-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -844,6 +844,8 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .wrec-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
 .wrec-g div { display: flex; flex-direction: column; } .wrec-g b { font-size: 20px; } .wrec-g span { font-size: 11px; color: var(--muted); }
 .wrec-g .up { color: #4ade80; } .wrec-g .down { color: #f87171; }
+.arc-week { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; border: 1px solid rgba(250, 204, 21, .4); background: rgba(250, 204, 21, .08); color: inherit; font: inherit; cursor: pointer; }
+.arc-week small { color: var(--muted); font-size: 11px; }
 /* v63 */
 .dfp { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(250, 204, 21, .08); border: 1px solid rgba(250, 204, 21, .25); }
 .dfp-r, .dfh-r { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -1227,7 +1229,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 65;
+const BUILD = 66;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1678,7 +1680,7 @@ function viewSeance() {
   h += installBanner();
   h += notifBanner();
   secretCheck();
-  h += guideCard() + begCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
+  h += guideCard() + sessStoryCard() + begCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -3784,7 +3786,7 @@ function trophyStats(mid) {
   const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid), m = member(mid);
   const byWeek = {}; ls.forEach(l => { const k = dKey(monday(fromKey(l.date))); (byWeek[k] = byWeek[k] || new Set()).add(l.date); });
   const mealDays = new Set((state.meals || []).filter(x => x.mid === mid).map(x => x.day)).size;
-  return { n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
+  return { mid, n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
 }
 const TROPHIES = [
   ["first", "🏁", "Première séance", "Faire sa première séance", s => s.n >= 1],
@@ -4572,6 +4574,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 66, d: "18 déc.", t: "Tournoi de jeux et story de séance", items: ["🏋️ Flappy Haltère et 🧱 Casse-briques : 2 nouveaux jeux (16 en tout)", "🏆 Jeu de la semaine : un jeu imposé chaque semaine, classement dans Équipe, le bot annonce le champion dimanche soir", "📸 Ta séance en story : une belle image de ta séance du jour, faite toute seule, à partager au groupe", "🔊 Petits sons dans les jeux (bouton 🔇 pour couper)", "🏅 5 nouveaux trophées : Gamer, Accro à la roue, Souple, Star, Champion de la semaine"] },
   { v: 65, d: "18 déc.", t: "La salle de jeux 🕹️", items: ["🕹️ 12 nouveaux jeux pour le repos : 2048, Snake, Memory, Cible, Calcul des disques, Stop à 5 s, Simon, Pierre-feuille-ciseaux, Exo mélangé, Qui a fait ce record ?, Plus ou moins, Vrai ou faux (Séance › 🕹️ Jeux ou le 🎮 du minuteur)", "🏆 Records des jeux visibles par tout le groupe, et un bouton pour défier les potes dans le tchat", "🎲 Séance surprise : 5 exercices tirés au sort", "🧘 Étirements guidés avec minuteur après la séance", "🎡 Roue du jour : un mini-défi par jour (Moi)", "📊 Ma semaine comparée à la semaine dernière (Moi)", "🐘 Combien tu as soulevé au total, en éléphants (Moi)", "💡 Un conseil par jour dans Séance", "Sur Discord : /jeux, /1rm, /pfc, /boule, /blague, /auhasard"] },
   { v: 64, d: "18 déc.", t: "Panneau du chef", items: ["👑 Le chef a son panneau dans Moi : remettre un score de défi à zéro, régler les séances d'avant l'appli, poster une annonce Discord, voir qui a relié son compte", "Le code de l'appli est sauvegardé avec un guide pour la faire évoluer"] },
   { v: 63, d: "18 déc.", t: "Stories, anti-triche et débutants", items: ["📸 Stories : poste une photo ou une vidéo pour 24 h (en haut de Équipe), les potes réagissent 💪🔥", "🛡️ Défis : 100 max d'un coup, au-delà de 50 un pote doit valider ✅, historique de qui a ajouté quoi, et ajout avec une vidéo en preuve 🎥", "🖼️ Bannière : nouveau bouton ↕️ Cadrer (marche aussi avec les GIF)", "🐣 Programme débutant : 4 semaines guidées, en salle ou sans salle (Séance)", "🏋️ Salle contre 🌳 Sans salle : le camp qui fait le plus de séances par personne", "🏁 Les saisons durent maintenant un mois du calendrier, 👑 au champion du mois", "😴 Alerte repos si tu as travaillé les mêmes muscles hier", "📍 Arrivée automatique : enregistre ta salle une fois, l'appli voit toute seule quand tu y es (idée d'IPPO)", "Sur Discord : /duel @pote, /seance-du-jour, /defi-ajoute, le classement du dimanche soir et un message de bienvenue à chaque nouveau"] },
@@ -5629,7 +5632,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7411,7 +7414,7 @@ function viewEquipe() {
   // 1. ce qui se passe maintenant
   h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard();   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
-  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + arcTeamCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
+  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + weekGameCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
   // 3. la vie du groupe
   h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard();
   const others = teamMembers().filter(m => m.id !== state.me);
@@ -9814,7 +9817,8 @@ async function storySend() {
     if (!d.video) { try { const i = await loadImg(d.url); w = i.naturalWidth; h = i.naturalHeight; } catch (e) {} }
     const id = await uploadMedia(blob, type, p => { if (btn) btn.textContent = `Envoi… ${Math.round(p * 100)} %`; });
     await storyPost({ add: { media: id, kind: d.video ? "video" : "image", cap, w, h } });
-    closeSheet(null); URL.revokeObjectURL(d.url); stDraft = null; toast("📸 Story publiée pour 24 h"); softRender();
+    closeSheet(null); URL.revokeObjectURL(d.url); stDraft = null; toast("📸 Story publiée pour 24 h");
+    state.storyN = (state.storyN || 0) + 1; if (d.sess) state.sessStory = todayKey(); save(true); profTouch({ storyN: state.storyN }); try { checkTrophies(state.me); } catch (e) {} softRender();
   } catch (e) { toast(e.full ? "10 stories max en même temps" : "Pas envoyée : vérifie ta connexion"); if (btn) { btn.disabled = false; btn.textContent = "Publier pour le groupe"; } }
 }
 // lecteur plein écran
@@ -10069,7 +10073,7 @@ const GAMES = [
   { id: "snake", ic: "🐍", n: "Snake", d: "Mange les protéines, évite ta queue", hi: true },
   { id: "memo", ic: "🃏", n: "Memory", d: "Retrouve les paires", hi: false, u: "coups" },
   { id: "aim", ic: "🎯", n: "Cible", d: "Touche un max de cibles en 20 s", hi: true },
-  { id: "plates", ic: "🏋️", n: "Calcul des disques", d: "Combien pèse la barre ? 30 s", hi: true },
+  { id: "plates", ic: "⚖️", n: "Calcul des disques", d: "Combien pèse la barre ? 30 s", hi: true },
   { id: "stop", ic: "⏱️", n: "Stop à 5 s", d: "Arrête le chrono pile à 5,00 s", hi: false, u: "ms d'écart" },
   { id: "simon", ic: "🎨", n: "Simon", d: "Répète la suite de couleurs", hi: true },
   { id: "pfc", ic: "✊", n: "Pierre-feuille-ciseaux", d: "Ta meilleure série de victoires", hi: true },
@@ -10100,8 +10104,8 @@ function arcClose() { if (arc && arc.stop) arc.stop(); arc = null; const el = do
 function arcOpen() {
   if (arc && arc.stop) arc.stop(); arc = { id: "menu" };
   const el = arcLayer(); el.className = "on";
-  el.innerHTML = `<div class="arc-head"><b>🕹️ Salle de jeux</b><button type="button" class="arc-x" data-g="close" aria-label="Fermer">✕</button></div>
-    <div class="arc-body"><p class="small muted" style="margin:0 0 10px">Pour passer le temps de repos. Tes records sont visibles par le groupe 🏆</p>
+  el.innerHTML = `<div class="arc-head"><b>🕹️ Salle de jeux</b><button type="button" class="arc-x" data-g="mute" aria-label="Son">${state.gMute ? "🔇" : "🔊"}</button><button type="button" class="arc-x" data-g="close" aria-label="Fermer">✕</button></div>
+    <div class="arc-body"><p class="small muted" style="margin:0 0 10px">Pour passer le temps de repos. Tes records sont visibles par le groupe 🏆</p>${(() => { const w = gDef(weekGame()); return `<button type="button" class="arc-week" data-g="play" data-id="${w.id}">🏆 Jeu de la semaine : <b>${w.ic} ${esc(w.n)}</b><small>le meilleur score gagne, annoncé dimanche</small></button>`; })()}
     <div class="arc-grid">${GAMES.map(g => { const b = gBest(g.id); return `<button type="button" class="arc-tile" data-g="play" data-id="${g.id}"><span>${g.ic}</span><b>${esc(g.n)}</b><small>${b != null ? "Record : " + esc(gFmt(g.id, b)) : esc(g.d)}</small></button>`; }).join("")}</div>
     <button type="button" class="btn ghost" style="width:100%;margin-top:12px" data-g="board">🏆 Les records du groupe</button></div>`;
 }
@@ -10112,6 +10116,7 @@ function arcFrame(id, inner, sub) {
 }
 function arcEnd(id, score, line) {
   const rec = gScore(id, score), b = gBest(id);
+  try { gWeekScore(id, score); sfx(rec ? "win" : "end"); } catch (e) {}
   if (arc && arc.stop) arc.stop();
   arc = { id, over: true };
   const body = document.getElementById("arc-b") || arcLayer();
@@ -10140,7 +10145,7 @@ document.addEventListener("keydown", e => { if (arc && arc.key) arc.key(e); else
 function gPlay(id) {
   if (arc && arc.stop) arc.stop();
   if (id === "reflex" || id === "quiz") { arcClose(); id === "reflex" ? reflexStart() : quizStart(); return; }
-  ({ g2048, snake, memo, aim, plates: gPlates, stop: gStop, simon, pfc, ana, who: gWho, pm, tf })[id]();
+  Object.assign({ g2048, snake, memo, aim, plates: gPlates, stop: gStop, simon, pfc, ana, who: gWho, pm, tf }, GAME_EXTRA)[id]();
 }
 // glisser du doigt
 function swipeOn(el, fn) {
@@ -10372,7 +10377,7 @@ function wheelSpin() {
   openSheet(`<div style="text-align:center"><div class="wheel-spin" id="wsp">🎡</div><p class="wheel-r" id="wsr">…</p></div><div class="acts"><button type="button" class="btn ghost" data-close>OK</button></div>`);
   let k = 0; const t = setInterval(() => { const r = document.getElementById("wsr"); if (r) r.textContent = WHEEL[(i + k++) % WHEEL.length]; if (k > 14) { clearInterval(t); if (r) r.textContent = WHEEL[i]; vib([20, 40, 20]); } }, 90 + k * 8);
 }
-function wheelOk() { if (!state.wheel) return; state.wheel.ok = true; state.wheelN = (state.wheelN || 0) + 1; save(true); vib([20, 40, 20]); toast("🎡 Défi du jour validé !"); teamSay(`🎡 Défi de la roue fait : ${WHEEL[state.wheel.i]} ✅`); softRender(); }
+function wheelOk() { if (!state.wheel) return; state.wheel.ok = true; state.wheelN = (state.wheelN || 0) + 1; save(true); profTouch({ wheelN: state.wheelN }); vib([20, 40, 20]); toast("🎡 Défi du jour validé !"); teamSay(`🎡 Défi de la roue fait : ${WHEEL[state.wheel.i]} ✅`); softRender(); }
 
 /* ---------- 🧘 Étirements guidés (après la séance) ---------- */
 const STRETCH = [["Quadriceps", "Debout, attrape ton pied derrière toi, genoux serrés. Change de jambe à la moitié."], ["Ischios", "Jambe tendue sur un banc, penche-toi doucement en avant, dos droit."], ["Pectoraux", "Avant-bras contre un mur, tourne doucement le buste de l'autre côté. Change à la moitié."],
@@ -10381,7 +10386,7 @@ const STRETCH = [["Quadriceps", "Debout, attrape ton pied derrière toi, genoux 
 let strT = 0;
 function stretchOpen(i = 0) {
   clearInterval(strT);
-  if (i >= STRETCH.length) { closeSheet(null); toast("🧘 Étirements finis, bien joué !"); state.stretchN = (state.stretchN || 0) + 1; save(true); return; }
+  if (i >= STRETCH.length) { closeSheet(null); toast("🧘 Étirements finis, bien joué !"); state.stretchN = (state.stretchN || 0) + 1; save(true); profTouch({ stretchN: state.stretchN }); return; }
   const [n, d] = STRETCH[i]; let left = 30;
   openSheet(`<p class="eyebrow">Étirements · ${i + 1}/${STRETCH.length}</p><h3 id="sheet-h" style="margin-top:6px">🧘 ${esc(n)}</h3><p class="small muted" style="margin-top:6px">${esc(d)}</p>
     <p class="stop-n" id="str-n">30</p><p class="xs muted" style="text-align:center">Respire calmement, sans forcer jusqu'à la douleur</p>
@@ -10423,23 +10428,6 @@ function tipCard() {
   return `<div class="card tip"><div class="row between"><h3>💡 Conseil du jour</h3><button type="button" class="swap" data-act="tipoff" aria-label="Masquer pour aujourd'hui">✕</button></div><p class="small" style="margin-top:4px">${esc(TIPS[i])}</p></div>`;
 }
 
-function arcTeamCard() {
-  if (!isMe()) return "";
-  const n = teamMembers().filter(m => m.id !== state.me && Object.keys(m.gb || {}).length).length;
-  return `<div class="card"><div class="row between"><div><h3>🕹️ Salle de jeux</h3><p class="small muted" style="margin-top:4px">14 jeux pour le repos${n ? ` · ${n} pote${n > 1 ? "s ont" : " a"} déjà un record` : ""}</p></div><button type="button" class="btn primary sm" data-act="arcade">Jouer</button></div></div>`;
-}
-/* ---------- 🎲 Séance surprise ---------- */
-function surpriseGo() {
-  const street = isStreet(meM()), ids = Object.keys(street ? SEX : EX).filter(id => EX[id] && EX[id].m && (street ? (SEX[id].min || 0) <= 12 : !SEX[id]) && !/cardio/i.test(EX[id].m));
-  const by = {}; ids.forEach(id => { const g = EX[id].m.split(" / ")[0]; (by[g] = by[g] || []).push(id); });
-  const groups = Object.keys(by).sort(() => Math.random() - .5).slice(0, 5), ex = groups.map(g => by[g][Math.floor(Math.random() * by[g].length)]);
-  if (ex.length < 3) { toast("Pas assez d'exercices"); return; }
-  confirmDrop().then(ok => { if (!ok) return;
-    const c = { id: "c_surprise", name: "Séance surprise 🎲", ex };
-    state.customSess = (state.customSess || []).filter(x => x.id !== c.id).concat(c);
-    registerCustom([c], state.me); newDraft(c.id); save(true); schedulePush(800); go("seance"); window.scrollTo(0, 0);
-    toast(`🎲 ${ex.length} exercices tirés au sort : ${groups.join(", ")}`); });
-}
 /* ---------- actions ---------- */
 function v65Act(act, b) {
   switch (act) {
@@ -10451,6 +10439,188 @@ function v65Act(act, b) {
     case "strstop": clearInterval(strT); closeSheet(null); return true;
     case "surprise": surpriseGo(); return true;
     case "tipoff": state.tipOff = todayKey(); save(true); softRender(); return true;
+  }
+  return false;
+}
+
+/* =================================================================
+   v66 : Flappy Haltère, Casse-briques, sons des jeux, jeu de la
+   semaine (tournoi), ma séance en story, nouveaux trophées
+   ================================================================= */
+
+/* ---------- 🔊 Sons des jeux (petits bips, coupables) ---------- */
+let sfxCtx = null;
+function sfx(kind) {
+  if (state.gMute) return;
+  try {
+    sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const T = { tap: [[660, .04]], ok: [[880, .06], [1320, .08]], bad: [[220, .12]], win: [[523, .08], [659, .08], [784, .08], [1046, .16]], end: [[392, .1], [294, .18]], jump: [[520, .05]], hit: [[300, .05]] }[kind] || [[600, .05]];
+    let t = sfxCtx.currentTime;
+    for (const [f, d] of T) { const o = sfxCtx.createOscillator(), g = sfxCtx.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(.06, t); g.gain.exponentialRampToValueAtTime(.001, t + d); o.connect(g).connect(sfxCtx.destination); o.start(t); o.stop(t + d + .01); t += d; }
+  } catch (e) {}
+}
+document.addEventListener("click", e => { const b = e.target.closest && e.target.closest("#arc [data-g]"); if (b && !/close|menu|mute/.test(b.dataset.g)) sfx("tap"); if (b && b.dataset.g === "mute") { e.stopPropagation(); state.gMute = !state.gMute; save(true); b.textContent = state.gMute ? "🔇" : "🔊"; if (!state.gMute) sfx("ok"); } }, true);
+
+/* ---------- 🏋️ Flappy Haltère ---------- */
+function flappy() {
+  arcFrame("flappy", `<canvas id="fl" width="320" height="440" class="snk" style="touch-action:manipulation"></canvas><p class="xs muted" style="text-align:center;margin-top:8px">Touche l'écran pour monter l'haltère, passe entre les barres</p>`, "0");
+  const cv = document.getElementById("fl"), cx = cv.getContext("2d");
+  let y = 200, vy = 0, pipes = [], sc = 0, alive = true, started = false, raf = 0, last = 0;
+  const GAP = 130, W = 52;
+  const flap = () => { if (!alive) return; if (!started) { started = true; last = performance.now(); raf = requestAnimationFrame(loop); } vy = -5.6; sfx("jump"); };
+  const draw = () => {
+    const g = cx.createLinearGradient(0, 0, 0, 440); g.addColorStop(0, "#14202b"); g.addColorStop(1, "#0d1116"); cx.fillStyle = g; cx.fillRect(0, 0, 320, 440);
+    for (const p of pipes) { cx.fillStyle = "#6b7280"; cx.fillRect(p.x, 0, W, p.y); cx.fillRect(p.x, p.y + GAP, W, 440 - p.y - GAP); cx.fillStyle = "#9ca3af"; cx.fillRect(p.x - 4, p.y - 14, W + 8, 14); cx.fillRect(p.x - 4, p.y + GAP, W + 8, 14); }
+    cx.save(); cx.translate(80, y); cx.rotate(Math.max(-.5, Math.min(.8, vy / 10)));
+    cx.fillStyle = "#c6f19d"; cx.fillRect(-18, -3, 36, 6); cx.fillStyle = "#e5e7eb"; cx.fillRect(-22, -11, 8, 22); cx.fillRect(14, -11, 8, 22); cx.restore();
+    cx.fillStyle = "#fff"; cx.font = "bold 34px system-ui"; cx.textAlign = "center"; cx.fillText(sc, 160, 56);
+    if (!started) { cx.font = "bold 18px system-ui"; cx.fillText("Touche pour commencer", 160, 300); }
+  };
+  const loop = now => {
+    if (!alive) return;
+    const k = Math.min(2, (now - last) / 16.7); last = now;
+    vy += .32 * k; y += vy * k;
+    if (!pipes.length || pipes[pipes.length - 1].x < 140) pipes.push({ x: 330, y: 60 + Math.random() * (440 - GAP - 120), ok: false });
+    for (const p of pipes) { p.x -= (2.4 + sc * .04) * k; if (!p.ok && p.x + W < 62) { p.ok = true; sc++; sfx("ok"); const e = document.getElementById("arc-sc"); if (e) e.textContent = sc; } }
+    pipes = pipes.filter(p => p.x > -70);
+    const hit = y < 10 || y > 430 || pipes.some(p => 98 > p.x && 62 < p.x + W && (y - 11 < p.y || y + 11 > p.y + GAP));
+    draw();
+    if (hit) { alive = false; sfx("end"); setTimeout(() => arcEnd("flappy", sc, `${sc} barre${sc > 1 ? "s" : ""} passée${sc > 1 ? "s" : ""}`), 400); return; }
+    raf = requestAnimationFrame(loop);
+  };
+  cv.addEventListener("pointerdown", e => { e.preventDefault(); flap(); });
+  arc = { id: "flappy", key: e => { if (e.key === " " || e.key === "ArrowUp") { e.preventDefault(); flap(); } }, stop: () => { alive = false; cancelAnimationFrame(raf); } };
+  draw();
+}
+
+/* ---------- 🧱 Casse-briques ---------- */
+function brick() {
+  arcFrame("brick", `<canvas id="br" width="320" height="440" class="snk" style="touch-action:none"></canvas><p class="xs muted" style="text-align:center;margin-top:8px">Glisse le doigt pour bouger la barre · 3 vies</p>`, "0");
+  const cv = document.getElementById("br"), cx = cv.getContext("2d"), C = ["#ef4444", "#f97316", "#facc15", "#22c55e", "#3b82f6"];
+  let px = 130, bx = 160, by = 380, vx = 2.6, vy = -3.4, sc = 0, lives = 3, alive = true, raf = 0, stuck = true, last = 0, lvl = 1;
+  let bricks = [];
+  const fill = () => { bricks = []; for (let r = 0; r < 5; r++) for (let c = 0; c < 7; c++) bricks.push({ x: 8 + c * 44, y: 50 + r * 20, c: C[r], on: true }); };
+  fill();
+  const draw = () => {
+    cx.fillStyle = "#101214"; cx.fillRect(0, 0, 320, 440);
+    for (const b of bricks) if (b.on) { cx.fillStyle = b.c; cx.fillRect(b.x, b.y, 40, 16); }
+    cx.fillStyle = "#c6f19d"; cx.fillRect(px, 410, 60, 10);
+    cx.beginPath(); cx.arc(bx, by, 6, 0, 7); cx.fillStyle = "#fff"; cx.fill();
+    cx.fillStyle = "#9ca3af"; cx.font = "13px system-ui"; cx.textAlign = "left"; cx.fillText("❤️".repeat(lives), 8, 28); cx.textAlign = "right"; cx.fillText("Niveau " + lvl, 312, 28);
+    if (stuck) { cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = "bold 16px system-ui"; cx.fillText("Touche pour lancer", 160, 300); }
+  };
+  const loop = now => {
+    if (!alive) return;
+    const k = Math.min(2, (now - last) / 16.7); last = now;
+    if (stuck) { bx = px + 30; by = 402; }
+    else {
+      bx += vx * k; by += vy * k;
+      if (bx < 6 || bx > 314) { vx = -vx; bx = Math.max(6, Math.min(314, bx)); }
+      if (by < 6) { vy = Math.abs(vy); }
+      if (by > 404 && by < 416 && bx > px - 4 && bx < px + 64 && vy > 0) { vy = -Math.abs(vy); vx = ((bx - px - 30) / 30) * 4; sfx("hit"); }
+      for (const b of bricks) if (b.on && bx > b.x - 5 && bx < b.x + 45 && by > b.y - 5 && by < b.y + 21) { b.on = false; vy = -vy; sc++; sfx("ok"); const e = document.getElementById("arc-sc"); if (e) e.textContent = sc; break; }
+      if (!bricks.some(b => b.on)) { lvl++; fill(); stuck = true; vy = -3.4 - lvl * .4; sfx("win"); }
+      if (by > 450) { lives--; sfx("bad"); vib(40); if (lives <= 0) { alive = false; draw(); setTimeout(() => arcEnd("brick", sc, `${sc} brique${sc > 1 ? "s" : ""} cassée${sc > 1 ? "s" : ""}`), 300); return; } stuck = true; vy = -3.4 - (lvl - 1) * .4; }
+    }
+    draw(); raf = requestAnimationFrame(loop);
+  };
+  const moveTo = e => { const r = cv.getBoundingClientRect(); px = Math.max(0, Math.min(260, (e.clientX - r.left) / r.width * 320 - 30)); };
+  cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); moveTo(e); if (stuck) { stuck = false; vx = (Math.random() < .5 ? -1 : 1) * 2.4; } });
+  cv.addEventListener("pointermove", e => { if (e.buttons || e.pointerType === "touch") moveTo(e); });
+  arc = { id: "brick", key: e => { if (e.key === "ArrowLeft") px = Math.max(0, px - 24); else if (e.key === "ArrowRight") px = Math.min(260, px + 24); else if (e.key === " " && stuck) stuck = false; }, stop: () => { alive = false; cancelAnimationFrame(raf); } };
+  last = performance.now(); raf = requestAnimationFrame(loop);
+}
+GAMES.unshift({ id: "flappy", ic: "🏋️", n: "Flappy Haltère", d: "Passe entre les barres", hi: true }, { id: "brick", ic: "🧱", n: "Casse-briques", d: "Casse tout, 3 vies", hi: true });
+GAMES.find(g => g.id === "g2048").ic = "🔢";
+const GAME_EXTRA = { flappy, brick };
+
+/* ---------- 🏆 Jeu de la semaine (le même calcul que le bot Discord) ---------- */
+const WEEK_GAMES = ["snake", "flappy", "g2048", "aim", "brick", "plates", "simon", "ana", "tf", "pfc"];
+function weekGame(wk) { wk = wk || wkMon(); return WEEK_GAMES[Math.floor(Date.parse(wk + "T00:00:00Z") / (7 * 864e5)) % WEEK_GAMES.length]; }
+function gWeekScore(id, v) {
+  const wk = wkMon(); if (id !== weekGame(wk) || v == null) return;
+  const cur = state.gWeek && state.gWeek.wk === wk ? state.gWeek.v : null;
+  if (cur != null && v <= cur) return;
+  state.gWeek = { wk, id, v }; save(true); profTouch({ gw: state.gWeek });
+  toast(`🏆 Jeu de la semaine : ton meilleur score passe à ${v}`);
+}
+function weekBoard() {
+  const wk = wkMon(), id = weekGame(wk);
+  return teamMembers().map(m => ({ m, w: m.id === state.me ? state.gWeek : m.gw })).filter(r => r.w && r.w.wk === wk && r.w.id === id).sort((a, b) => b.w.v - a.w.v);
+}
+function weekGameCard() {
+  if (!isMe()) return "";
+  const id = weekGame(), g = gDef(id), rows = weekBoard().slice(0, 5);
+  return `<div class="card wgame"><div class="row between"><h3>🏆 Jeu de la semaine</h3><span class="tag">${g.ic} ${esc(g.n)}</span></div>
+    <p class="xs muted" style="margin-top:2px">Le meilleur score de la semaine gagne · le bot annonce le champion dimanche soir</p>
+    ${rows.length ? `<div style="margin-top:8px">${rows.map((r, i) => `<div class="row between small" style="padding:3px 0"><span>${["🥇", "🥈", "🥉"][i] || "▫️"} ${esc(r.m.id === state.me ? "Toi" : r.m.name)}</span><b>${r.w.v}</b></div>`).join("")}</div>` : `<p class="small muted" style="margin-top:8px">Personne n'a encore joué cette semaine : prends la tête !</p>`}
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="wgplay">Jouer</button><button type="button" class="btn ghost sm" data-act="arcade">Tous les jeux</button></div></div>`;
+}
+
+/* ---------- 📸 Ma séance en story (image faite automatiquement) ---------- */
+function sessStoryCard() {
+  if (!isMe() || !doneToday() || state.sessStory === todayKey()) return "";
+  return `<div class="card sstory"><div class="row between"><div><h3>📸 Ta séance en story</h3><p class="small muted" style="margin-top:4px">On fait une belle image de ta séance du jour, tu la partages au groupe pour 24 h.</p></div></div>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="sstory">Créer l'image</button><button type="button" class="btn ghost sm" data-act="sstoryno">Non merci</button></div></div>`;
+}
+async function sessStoryImg() {
+  const ls = logsOn(todayKey()).filter(l => l.entries && l.entries[state.me]), m = meM();
+  const W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, "#0b0b0c"); g.addColorStop(.6, "#16210f"); g.addColorStop(1, "#2a3d1a"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = "#c6f19d"; x.font = "700 46px system-ui, sans-serif"; x.fillText("ON FAIT QUOI ?", 80, 150);
+  x.fillStyle = "#fff"; x.font = "800 96px system-ui, sans-serif";
+  const nm = (ls[0] && ls[0].name) || "Séance"; x.fillText(nm.length > 18 ? nm.slice(0, 17) + "…" : nm, 80, 290);
+  x.fillStyle = "#a3a3a3"; x.font = "500 44px system-ui, sans-serif"; x.fillText(`${m.name} · ${new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" })}`, 80, 360);
+  let vol = 0, sets = 0, prs = 0, yy = 500, dur = 0; const rows = [];
+  ls.forEach(l => { prs += ((l.prs || {})[state.me] || []).length; dur += ((l.dur || {})[state.me] || 0); Object.entries(l.entries[state.me]).forEach(([id, ss]) => { const best = (ss || []).reduce((a, s) => (+s.kg || 0) >= (+a.kg || 0) ? s : a, {}); (ss || []).forEach(s => { sets++; vol += (+s.kg || 0) * (+s.reps || 0); }); rows.push({ n: (EX[id] || {}).n || id, best, n2: (ss || []).length, pr: ((l.prs || {})[state.me] || []).includes(id) }); }); });
+  const stat = (v, l, i) => { const sx = 80 + i * 320; x.fillStyle = "rgba(255,255,255,.07)"; x.beginPath(); x.roundRect ? x.roundRect(sx, 420, 290, 170, 28) : x.rect(sx, 420, 290, 170); x.fill(); x.fillStyle = "#c6f19d"; x.font = "800 72px system-ui, sans-serif"; x.fillText(v, sx + 30, 510); x.fillStyle = "#d4d4d4"; x.font = "500 34px system-ui, sans-serif"; x.fillText(l, sx + 30, 565); };
+  stat(String(sets), "séries", 0); stat(vol >= 1000 ? (vol / 1000).toFixed(1).replace(".", ",") + " t" : Math.round(vol) + " kg", "soulevés", 1); stat(prs ? "🔥 " + prs : (dur ? dur + " min" : "✅"), prs ? `record${prs > 1 ? "s" : ""}` : (dur ? "de séance" : "fait"), 2);
+  yy = 690;
+  for (const r of rows.slice(0, 9)) {
+    x.fillStyle = "#fff"; x.font = "600 48px system-ui, sans-serif"; const t = r.n.length > 24 ? r.n.slice(0, 23) + "…" : r.n; x.fillText((r.pr ? "🏆 " : "") + t, 80, yy);
+    x.fillStyle = "#a3a3a3"; x.font = "500 38px system-ui, sans-serif"; x.fillText(`${r.n2} série${r.n2 > 1 ? "s" : ""}${r.best.kg ? ` · max ${String(r.best.kg).replace(".", ",")} kg × ${r.best.reps || "?"}` : r.best.reps ? ` · ${r.best.reps} reps` : ""}`, 80, yy + 54);
+    yy += 130;
+  }
+  if (rows.length > 9) { x.fillStyle = "#a3a3a3"; x.font = "500 38px system-ui, sans-serif"; x.fillText(`+ ${rows.length - 9} autre${rows.length - 9 > 1 ? "s" : ""}`, 80, yy); }
+  x.fillStyle = "#c6f19d"; x.font = "700 52px system-ui, sans-serif"; x.textAlign = "center"; x.fillText("💪 Qui vient demain ?", W / 2, H - 120);
+  return await new Promise(ok => c.toBlob(ok, "image/jpeg", .86));
+}
+async function sessStoryGo() {
+  try {
+    const blob = await sessStoryImg(); if (!blob) throw new Error("img");
+    stDraft = null;
+    const url = URL.createObjectURL(blob);
+    openSheet(`<p class="eyebrow">Ta séance</p><h3 id="sheet-h" style="margin-top:6px">📸 Ta story est prête</h3>
+      <div class="st-prev"><img src="${url}" alt="Résumé de la séance"></div>
+      <input class="input" id="st-cap" maxlength="120" placeholder="Une légende ? (facultatif)" style="margin-top:10px">
+      <div class="acts"><button type="button" class="btn primary" data-act="stsend">Publier pour le groupe</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+    stDraft = { f: new File([blob], "seance.jpg", { type: "image/jpeg" }), video: false, url, sess: true };
+  } catch (e) { toast("Image pas créée"); }
+}
+
+/* ---------- 🏅 Nouveaux trophées ---------- */
+TROPHIES.push(
+  ["gamer", "🕹️", "Gamer", "Un record dans 5 jeux de la salle de jeux", s => Object.keys(((s.mid === state.me ? { gb: state.gBest } : member(s.mid)) || {}).gb || {}).length >= 5],
+  ["wheel7", "🎡", "Accro à la roue", "7 défis de la roue du jour", s => ((s.mid === state.me ? state.wheelN : (member(s.mid) || {}).wheelN) || 0) >= 7],
+  ["stretch10", "🧘", "Souple", "10 étirements guidés jusqu'au bout", s => ((s.mid === state.me ? state.stretchN : (member(s.mid) || {}).stretchN) || 0) >= 10],
+  ["story1", "📸", "Star", "Poster sa première story", s => ((s.mid === state.me ? state.storyN : (member(s.mid) || {}).storyN) || 0) >= 1],
+  ["wgame", "👑", "Champion de la semaine", "Finir 1er au jeu de la semaine", s => ((s.mid === state.me ? state.wgWins : (member(s.mid) || {}).wgWins) || 0) >= 1]
+);
+// une semaine terminée où j'étais premier : je le note (une fois)
+function wgCheckWin() {
+  if (!isMe()) return;
+  const w = state.gWeek; if (!w || w.wk === wkMon() || state.wgDone === w.wk) return;
+  const best = teamMembers().filter(m => m.id !== state.me && m.gw && m.gw.wk === w.wk && m.gw.id === w.id).every(m => m.gw.v < w.v);
+  state.wgDone = w.wk; if (best) { state.wgWins = (state.wgWins || 0) + 1; profTouch({ wgWins: state.wgWins }); toast("👑 Tu as gagné le jeu de la semaine dernière !"); }
+  save(true);
+}
+setTimeout(wgCheckWin, 8000);
+
+function v66Act(act, b) {
+  switch (act) {
+    case "wgplay": arcOpen(); gPlay(weekGame()); return true;
+    case "sstory": sessStoryGo(); return true;
+    case "sstoryno": state.sessStory = todayKey(); save(true); softRender(); return true;
   }
   return false;
 }
@@ -10917,6 +11087,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:65-->
+<!--ofq-end:66-->
 </body>
 </html>

@@ -10,7 +10,7 @@ const GAMES = [
   { id: "snake", ic: "🐍", n: "Snake", d: "Mange les protéines, évite ta queue", hi: true },
   { id: "memo", ic: "🃏", n: "Memory", d: "Retrouve les paires", hi: false, u: "coups" },
   { id: "aim", ic: "🎯", n: "Cible", d: "Touche un max de cibles en 20 s", hi: true },
-  { id: "plates", ic: "🏋️", n: "Calcul des disques", d: "Combien pèse la barre ? 30 s", hi: true },
+  { id: "plates", ic: "⚖️", n: "Calcul des disques", d: "Combien pèse la barre ? 30 s", hi: true },
   { id: "stop", ic: "⏱️", n: "Stop à 5 s", d: "Arrête le chrono pile à 5,00 s", hi: false, u: "ms d'écart" },
   { id: "simon", ic: "🎨", n: "Simon", d: "Répète la suite de couleurs", hi: true },
   { id: "pfc", ic: "✊", n: "Pierre-feuille-ciseaux", d: "Ta meilleure série de victoires", hi: true },
@@ -41,8 +41,8 @@ function arcClose() { if (arc && arc.stop) arc.stop(); arc = null; const el = do
 function arcOpen() {
   if (arc && arc.stop) arc.stop(); arc = { id: "menu" };
   const el = arcLayer(); el.className = "on";
-  el.innerHTML = `<div class="arc-head"><b>🕹️ Salle de jeux</b><button type="button" class="arc-x" data-g="close" aria-label="Fermer">✕</button></div>
-    <div class="arc-body"><p class="small muted" style="margin:0 0 10px">Pour passer le temps de repos. Tes records sont visibles par le groupe 🏆</p>
+  el.innerHTML = `<div class="arc-head"><b>🕹️ Salle de jeux</b><button type="button" class="arc-x" data-g="mute" aria-label="Son">${state.gMute ? "🔇" : "🔊"}</button><button type="button" class="arc-x" data-g="close" aria-label="Fermer">✕</button></div>
+    <div class="arc-body"><p class="small muted" style="margin:0 0 10px">Pour passer le temps de repos. Tes records sont visibles par le groupe 🏆</p>${(() => { const w = gDef(weekGame()); return `<button type="button" class="arc-week" data-g="play" data-id="${w.id}">🏆 Jeu de la semaine : <b>${w.ic} ${esc(w.n)}</b><small>le meilleur score gagne, annoncé dimanche</small></button>`; })()}
     <div class="arc-grid">${GAMES.map(g => { const b = gBest(g.id); return `<button type="button" class="arc-tile" data-g="play" data-id="${g.id}"><span>${g.ic}</span><b>${esc(g.n)}</b><small>${b != null ? "Record : " + esc(gFmt(g.id, b)) : esc(g.d)}</small></button>`; }).join("")}</div>
     <button type="button" class="btn ghost" style="width:100%;margin-top:12px" data-g="board">🏆 Les records du groupe</button></div>`;
 }
@@ -53,6 +53,7 @@ function arcFrame(id, inner, sub) {
 }
 function arcEnd(id, score, line) {
   const rec = gScore(id, score), b = gBest(id);
+  try { gWeekScore(id, score); sfx(rec ? "win" : "end"); } catch (e) {}
   if (arc && arc.stop) arc.stop();
   arc = { id, over: true };
   const body = document.getElementById("arc-b") || arcLayer();
@@ -81,7 +82,7 @@ document.addEventListener("keydown", e => { if (arc && arc.key) arc.key(e); else
 function gPlay(id) {
   if (arc && arc.stop) arc.stop();
   if (id === "reflex" || id === "quiz") { arcClose(); id === "reflex" ? reflexStart() : quizStart(); return; }
-  ({ g2048, snake, memo, aim, plates: gPlates, stop: gStop, simon, pfc, ana, who: gWho, pm, tf })[id]();
+  Object.assign({ g2048, snake, memo, aim, plates: gPlates, stop: gStop, simon, pfc, ana, who: gWho, pm, tf }, GAME_EXTRA)[id]();
 }
 // glisser du doigt
 function swipeOn(el, fn) {
@@ -313,7 +314,7 @@ function wheelSpin() {
   openSheet(`<div style="text-align:center"><div class="wheel-spin" id="wsp">🎡</div><p class="wheel-r" id="wsr">…</p></div><div class="acts"><button type="button" class="btn ghost" data-close>OK</button></div>`);
   let k = 0; const t = setInterval(() => { const r = document.getElementById("wsr"); if (r) r.textContent = WHEEL[(i + k++) % WHEEL.length]; if (k > 14) { clearInterval(t); if (r) r.textContent = WHEEL[i]; vib([20, 40, 20]); } }, 90 + k * 8);
 }
-function wheelOk() { if (!state.wheel) return; state.wheel.ok = true; state.wheelN = (state.wheelN || 0) + 1; save(true); vib([20, 40, 20]); toast("🎡 Défi du jour validé !"); teamSay(`🎡 Défi de la roue fait : ${WHEEL[state.wheel.i]} ✅`); softRender(); }
+function wheelOk() { if (!state.wheel) return; state.wheel.ok = true; state.wheelN = (state.wheelN || 0) + 1; save(true); profTouch({ wheelN: state.wheelN }); vib([20, 40, 20]); toast("🎡 Défi du jour validé !"); teamSay(`🎡 Défi de la roue fait : ${WHEEL[state.wheel.i]} ✅`); softRender(); }
 
 /* ---------- 🧘 Étirements guidés (après la séance) ---------- */
 const STRETCH = [["Quadriceps", "Debout, attrape ton pied derrière toi, genoux serrés. Change de jambe à la moitié."], ["Ischios", "Jambe tendue sur un banc, penche-toi doucement en avant, dos droit."], ["Pectoraux", "Avant-bras contre un mur, tourne doucement le buste de l'autre côté. Change à la moitié."],
@@ -322,7 +323,7 @@ const STRETCH = [["Quadriceps", "Debout, attrape ton pied derrière toi, genoux 
 let strT = 0;
 function stretchOpen(i = 0) {
   clearInterval(strT);
-  if (i >= STRETCH.length) { closeSheet(null); toast("🧘 Étirements finis, bien joué !"); state.stretchN = (state.stretchN || 0) + 1; save(true); return; }
+  if (i >= STRETCH.length) { closeSheet(null); toast("🧘 Étirements finis, bien joué !"); state.stretchN = (state.stretchN || 0) + 1; save(true); profTouch({ stretchN: state.stretchN }); return; }
   const [n, d] = STRETCH[i]; let left = 30;
   openSheet(`<p class="eyebrow">Étirements · ${i + 1}/${STRETCH.length}</p><h3 id="sheet-h" style="margin-top:6px">🧘 ${esc(n)}</h3><p class="small muted" style="margin-top:6px">${esc(d)}</p>
     <p class="stop-n" id="str-n">30</p><p class="xs muted" style="text-align:center">Respire calmement, sans forcer jusqu'à la douleur</p>
@@ -364,23 +365,6 @@ function tipCard() {
   return `<div class="card tip"><div class="row between"><h3>💡 Conseil du jour</h3><button type="button" class="swap" data-act="tipoff" aria-label="Masquer pour aujourd'hui">✕</button></div><p class="small" style="margin-top:4px">${esc(TIPS[i])}</p></div>`;
 }
 
-function arcTeamCard() {
-  if (!isMe()) return "";
-  const n = teamMembers().filter(m => m.id !== state.me && Object.keys(m.gb || {}).length).length;
-  return `<div class="card"><div class="row between"><div><h3>🕹️ Salle de jeux</h3><p class="small muted" style="margin-top:4px">14 jeux pour le repos${n ? ` · ${n} pote${n > 1 ? "s ont" : " a"} déjà un record` : ""}</p></div><button type="button" class="btn primary sm" data-act="arcade">Jouer</button></div></div>`;
-}
-/* ---------- 🎲 Séance surprise ---------- */
-function surpriseGo() {
-  const street = isStreet(meM()), ids = Object.keys(street ? SEX : EX).filter(id => EX[id] && EX[id].m && (street ? (SEX[id].min || 0) <= 12 : !SEX[id]) && !/cardio/i.test(EX[id].m));
-  const by = {}; ids.forEach(id => { const g = EX[id].m.split(" / ")[0]; (by[g] = by[g] || []).push(id); });
-  const groups = Object.keys(by).sort(() => Math.random() - .5).slice(0, 5), ex = groups.map(g => by[g][Math.floor(Math.random() * by[g].length)]);
-  if (ex.length < 3) { toast("Pas assez d'exercices"); return; }
-  confirmDrop().then(ok => { if (!ok) return;
-    const c = { id: "c_surprise", name: "Séance surprise 🎲", ex };
-    state.customSess = (state.customSess || []).filter(x => x.id !== c.id).concat(c);
-    registerCustom([c], state.me); newDraft(c.id); save(true); schedulePush(800); go("seance"); window.scrollTo(0, 0);
-    toast(`🎲 ${ex.length} exercices tirés au sort : ${groups.join(", ")}`); });
-}
 /* ---------- actions ---------- */
 function v65Act(act, b) {
   switch (act) {

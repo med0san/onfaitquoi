@@ -1119,9 +1119,10 @@ export class DB extends DurableObject {
       return { content: `🎲 ${why ? `Pour **${why}** : ` : "Tiré au sort : "}**${p.name}** !` };
     }
     if (cmd === "jeux") {
-      const { people } = this.dTeam(), G = [["g2048", "🧱 2048", 1], ["snake", "🐍 Snake", 1], ["aim", "🎯 Cible", 1], ["plates", "🏋️ Disques", 1], ["simon", "🎨 Simon", 1], ["pfc", "✊ Pierre-feuille-ciseaux", 1], ["ana", "🔤 Exo mélangé", 1], ["tf", "✅ Vrai ou faux", 1], ["who", "🕵️ Qui a fait ce record ?", 1], ["memo", "🃏 Memory (coups)", 0], ["stop", "⏱️ Stop à 5 s (ms)", 0], ["pm", "🔢 Plus ou moins (essais)", 0]];
+      const { people } = this.dTeam(), G = [["g2048", "🧱 2048", 1], ["snake", "🐍 Snake", 1], ["aim", "🎯 Cible", 1], ["plates", "⚖️ Disques", 1], ["simon", "🎨 Simon", 1], ["pfc", "✊ Pierre-feuille-ciseaux", 1], ["ana", "🔤 Exo mélangé", 1], ["tf", "✅ Vrai ou faux", 1], ["who", "🕵️ Qui a fait ce record ?", 1], ["memo", "🃏 Memory (coups)", 0], ["stop", "⏱️ Stop à 5 s (ms)", 0], ["pm", "🔢 Plus ou moins (essais)", 0]];
       const lines = G.map(([id, n, hi]) => { const r = Object.values(people).filter(p => p.gb && p.gb[id] != null).sort((a, b) => hi ? b.gb[id] - a.gb[id] : a.gb[id] - b.gb[id])[0]; return r ? `${n} : **${r.name}** (${r.gb[id]})` : null; }).filter(Boolean);
-      return { embeds: [{ color: 0xC7F29A, title: "🕹️ Les champions de la salle de jeux", description: (lines.length ? lines.join("\n") : "Personne n'a encore joué.") + "\n\n_Les jeux sont dans l'appli : Séance › 🕹️ Jeux, ou le 🎮 pendant le repos._" }] };
+      const wg = weekGameLine(people, weekKey()), wl = `🏆 **Jeu de la semaine : ${wg.n}**\n` + (wg.r.length ? wg.r.slice(0, 3).map((p, i) => `${["🥇", "🥈", "🥉"][i]} ${p.name} : ${p.gw.v}`).join("\n") : "Personne n'a encore joué cette semaine") + "\n\n";
+      return { embeds: [{ color: 0xC7F29A, title: "🕹️ Les champions de la salle de jeux", description: wl + (lines.length ? lines.join("\n") : "Personne n'a encore joué.") + "\n\n_Les jeux sont dans l'appli : Séance › 🕹️ Jeux, ou le 🎮 pendant le repos._" }] };
     }
     if (cmd === "android") return { embeds: [{ color: 0x3DDC84, title: "🤖 Installer l'appli sur Android", url: SITE + "OnFaitQuoi.apk", description: `**1.** Télécharge l'appli : [OnFaitQuoi.apk](${SITE}OnFaitQuoi.apk)\n**2.** Ouvre le fichier téléchargé (notification ou dossier Téléchargements).\n**3.** Si Android demande, autorise « Installer des applis inconnues » pour ton navigateur, puis reviens et touche **Installer**.\n**4.** Ouvre l'appli, touche **Je suis nouveau**, puis entre le code du groupe (\`/code\`).\n\nUne seule installation : ensuite les nouveautés arrivent toutes seules.\nTu préfères sans installer ? Ouvre ${SITE} dans Chrome › ⋮ › **Ajouter à l'écran d'accueil**.` }] };
     if (cmd === "iphone") return { embeds: [{ color: 0x0A84FF, title: "🍎 Installer l'appli sur iPhone", url: SITE, description: `**1.** Ouvre ce lien **dans Safari** (pas Chrome) : ${SITE}\n**2.** Touche le bouton **Partager** (le carré avec la flèche, en bas).\n**3.** Descends et touche **Sur l'écran d'accueil**, puis **Ajouter**.\n**4.** Ouvre l'appli depuis l'icône sur ton écran d'accueil, touche **Je suis nouveau**, puis entre le code du groupe (\`/code\`).\n**5.** Accepte les notifications pour savoir quand les potes sont à la salle.\n\nPas besoin de l'App Store, et les mises à jour sont automatiques.` }] };
@@ -1359,8 +1360,9 @@ export class DB extends DurableObject {
       const { people, logs } = this.dTeam(), wk0 = weekKey(), list = Object.values(people);
       const rows = list.map(x => { const ls = logs.filter(l => l.entries[x.id] && l.date >= wk0); return { x, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[x.id] || []).length), 0) }; }).filter(r => r.n).sort((a, b) => b.n - a.n || b.pr - a.pr);
       const d0 = this.kjson("defi/" + grp), dl = d0 && d0.wk === wk0 ? `\n\n🏆 Défi « ${d0.t} » : ` + Object.entries(d0.prog || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([m, v]) => `${(people[m] || {}).name || m} ${v}`).join(" · ") : "";
+      const wg = weekGameLine(people, wk0), gl = wg.r.length ? `\n\n🕹️ Jeu de la semaine (${wg.n}) : 👑 **${wg.r[0].name}** avec ${wg.r[0].gw.v}${wg.r[1] ? ` · ${wg.r[1].name} ${wg.r[1].gw.v}` : ""}` : "";
       const ch = await this.dChannel();
-      if (rows.length || dl) await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "📅 Le classement de la semaine", description: (rows.length ? rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") : "Personne cette semaine… on se rattrape lundi !") + dl + "\n\nNouvelle semaine demain, bon courage à tous 💪" }] }).catch(() => null);
+      if (rows.length || dl || gl) await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "📅 Le classement de la semaine", description: (rows.length ? rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") : "Personne cette semaine… on se rattrape lundi !") + dl + gl + "\n\nNouvelle semaine demain, bon courage à tous 💪" }] }).catch(() => null);
     }
     // ⚔️ fin des duels
     { const ds = this.kjson("duels/" + grp) || []; let ch = false;
@@ -1415,7 +1417,7 @@ export class DB extends DurableObject {
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
       const me = (p.members || []).find(m => m && m.id === r.mid);
-      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null };
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null, gw: me && me.gw || null };
       for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
     }
     const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1661,6 +1663,9 @@ const SEANCES = {
     { t: "Poussée street", ex: ["Dips 5 × max", "Pompes 4 × max", "Pompes pike 3 × 10", "Pompes déclinées 3 × 12", "Gainage 3 × 60 s"] },
     { t: "Full street", ex: ["Tractions 4 × max", "Dips 4 × max", "Squats 4 × 20", "Pompes 3 × max", "Relevés de jambes à la barre 3 × 10"] }]
 };
+const WEEK_GAMES = [["snake", "🐍 Snake"], ["flappy", "🏋️ Flappy Haltère"], ["g2048", "🔢 2048"], ["aim", "🎯 Cible"], ["brick", "🧱 Casse-briques"], ["plates", "⚖️ Calcul des disques"], ["simon", "🎨 Simon"], ["ana", "🔤 Exo mélangé"], ["tf", "✅ Vrai ou faux"], ["pfc", "✊ Pierre-feuille-ciseaux"]];
+function weekGame(wk) { return WEEK_GAMES[Math.floor(Date.parse(wk + "T00:00:00Z") / (7 * 864e5)) % WEEK_GAMES.length]; }
+function weekGameLine(people, wk) { const [id, n] = weekGame(wk), r = Object.values(people).filter(p => p.gw && p.gw.wk === wk && p.gw.id === id).sort((a, b) => b.gw.v - a.gw.v); return { n, r }; }
 const DEFI_CAP = 100, DEFI_CHECK = 50;
 const IMPORT_HASH = "dc33510a7b5839a40875ca407ed293cf060324155bad74340ae8598fb20a4d5c";
 

@@ -844,6 +844,8 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .wrec-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; }
 .wrec-g div { display: flex; flex-direction: column; } .wrec-g b { font-size: 20px; } .wrec-g span { font-size: 11px; color: var(--muted); }
 .wrec-g .up { color: #4ade80; } .wrec-g .down { color: #f87171; }
+.arc-week { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; border: 1px solid rgba(250, 204, 21, .4); background: rgba(250, 204, 21, .08); color: inherit; font: inherit; cursor: pointer; }
+.arc-week small { color: var(--muted); font-size: 11px; }
 /* v63 */
 .dfp { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(250, 204, 21, .08); border: 1px solid rgba(250, 204, 21, .25); }
 .dfp-r, .dfh-r { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -1677,7 +1679,7 @@ function viewSeance() {
   h += installBanner();
   h += notifBanner();
   secretCheck();
-  h += guideCard() + begCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
+  h += guideCard() + sessStoryCard() + begCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 
