@@ -698,7 +698,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && is
 /* =================================================================
    Morceaux ajoutés dans les pages
    ================================================================= */
-function v49Moi() { return goalsCard() + vacCard() + bdayMoiCard() + dlinkCard() + progCard(); }
+function v49Moi() { return chefCard() + goalsCard() + vacCard() + bdayMoiCard() + dlinkCard() + progCard(); }
 
 /* =================================================================
    Actions

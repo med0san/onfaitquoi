@@ -138,6 +138,7 @@ export class DB extends DurableObject {
       if (what === "sugg") return await this.suggApi(req, a, b);
       if (what === "defi") return await this.defiApi(req, a, b);
       if (what === "story") return await this.storyApi(req, a, b);
+      if (what === "chef") return await this.chefApi(req, a, b);
       if (what === "grp") return await this.grpApi(req, a, b);
       if (what === "sortie") return await this.sortieApi(req, a, b);
       if (what === "ai") return await this.aiApi(req, a, b, c);
@@ -1430,6 +1431,40 @@ export class DB extends DurableObject {
     return { content: "Commande inconnue", flags: 64 };
   }
 
+  // ---------- 👑 panneau du chef (dans l'appli, sans jeton admin) ----------
+  async chefApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || !mid || !ID.test(mid) || req.method !== "POST") return json({ error: "bad" }, 400);
+    const au = await this.authed(grp, mid, req); if (au) return json({ error: au }, 403);
+    if (!this.isLeader(grp, mid)) return json({ error: "chef" }, 403);
+    let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    const people = {}, logs = [];
+    for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) { try { const j = JSON.parse(r.body), m = (j.members || []).find(x => x && x.id === r.mid); if (m) people[r.mid] = { name: m.name, pre: m.pre || 0 }; for (const l of j.logs || []) if (l && l.entries && l.entries[r.mid]) logs.push([r.mid, l.date]); } catch (e) {} }
+    const appN = id => new Set(logs.filter(x => x[0] === id).map(x => x[1])).size;
+    if (b.do === "status") {
+      const links = {}, old = new Set(grp === this.dGroup() ? Object.values(this.dLinks()) : []); for (const r of this.all("SELECT k, v FROM kv WHERE k LIKE ?", `dlink/${grp}/%`)) { try { links[r.k.split("/")[2]] = JSON.parse(r.v).name; } catch (e) {} }
+      return json({ people: Object.fromEntries(Object.entries(people).map(([id, p]) => [id, { name: p.name, pre: p.pre, app: appN(id), discord: links[id] || (old.has(id) ? "relié (ancien lien)" : null) }])), discord: grp === this.dGroup() });
+    }
+    if (b.do === "setpre") {
+      const who = String(b.mid || ""), tot = Math.round(+b.total); if (!people[who] || !(tot >= 0) || tot > 5000) return json({ error: "bad" }, 400);
+      const pre = Math.max(0, tot - appN(who));
+      this.bkEdit(grp, who, x => { const m = (x.members || []).find(y => y && y.id === who); if (m) { m.pre = pre; m.upd = Date.now(); } });
+      return json({ ok: true, pre, app: appN(who) });
+    }
+    if (b.do === "defizero") {
+      const who = String(b.mid || ""), id = String(b.id || "d0"), d = this.kjson("defi/" + grp), xs = this.kjson("defis/" + grp);
+      const x = [d].concat((xs && xs.list) || []).find(y => y && (y.id || "d0") === id); if (!x || !x.prog || !(who in x.prog)) return json({ error: "none" }, 404);
+      const was = x.prog[who]; x.prog[who] = 0; x.hist = (x.hist || []).concat([{ mid: who, n: -was, at: Date.now(), ok: "remis à zéro par le chef" }]).slice(-200);
+      if (d) this.kset("defi/" + grp, d); if (xs) this.kset("defis/" + grp, xs);
+      return json({ ok: true, was });
+    }
+    if (b.do === "say") {
+      if (grp !== this.dGroup()) return json({ error: "discord" }, 400);
+      const t = String(b.t || "").trim().slice(0, 1800); if (!t) return json({ error: "t" }, 400);
+      const ch = await this.dChannel(); await this.dApi(`/channels/${ch}/messages`, "POST", { content: (b.everyone ? "@everyone " : "") + t, allowed_mentions: { parse: b.everyone ? ["everyone"] : [] } });
+      return json({ ok: true });
+    }
+    return json({ error: "do" }, 400);
+  }
   // ---------- 📸 stories : photos et vidéos qui restent 24 h ----------
   async storyApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);

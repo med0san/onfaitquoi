@@ -279,6 +279,60 @@ async function autoGymCheck() {
 setTimeout(autoGymCheck, 5000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(autoGymCheck, 1500); });
 
+
+/* ---------- 👑 Panneau du chef : ce que seul le chef peut faire, sans code ---------- */
+async function chefPost(body) {
+  const r = await fetch(OFQ_API + "chef/" + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "err");
+  return j;
+}
+function chefCard() {
+  if (!isMe() || !isLeader()) return "";
+  return `<div class="card chef"><div class="row between"><h3>👑 Panneau du chef</h3></div><p class="small muted" style="margin-top:4px">Défis, séances d'avant l'appli, annonces Discord, comptes reliés.</p>
+    <button type="button" class="btn ghost sm" style="margin-top:10px" data-act="chefopen">Ouvrir</button></div>`;
+}
+let chefData = null;
+async function chefOpen() {
+  openSheet(`<h3 id="sheet-h">👑 Panneau du chef</h3><p class="small muted" style="margin-top:8px">Chargement…</p>`);
+  try { chefData = await chefPost({ do: "status" }); if (defi === null) await defiFetch(); chefRender(); }
+  catch (e) { openSheet(`<h3 id="sheet-h">👑 Panneau du chef</h3><p class="small muted" style="margin-top:8px">${e.message === "chef" ? "Réservé au chef du groupe." : "Pas de connexion, réessaie."}</p><div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`); }
+}
+function chefRender() {
+  const P = chefData.people || {}, ids = Object.keys(P).sort((a, b) => P[a].name.localeCompare(P[b].name)), ds = defiList();
+  const sel = (id, extra) => `<select class="input" id="${id}">${ids.map(m => `<option value="${esc(m)}">${esc(P[m].name)}</option>`).join("")}${extra || ""}</select>`;
+  openSheet(`<p class="eyebrow">Réservé au chef</p><h3 id="sheet-h" style="margin-top:6px">👑 Panneau du chef</h3>
+    <p class="lbl" style="margin-top:14px">🏆 Remettre un score de défi à zéro</p>
+    ${ds.length ? `<select class="input" id="ch-defi">${ds.map(d => `<option value="${esc(d.id || "d0")}">${esc(d.t)}</option>`).join("")}</select>${sel("ch-dm")}<button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefzero">Remettre à zéro</button>` : `<p class="xs muted">Aucun défi en cours.</p>`}
+    <p class="lbl" style="margin-top:16px">📅 Séances d'avant l'appli</p>
+    <p class="xs muted">Mets le total de passages (ex. sur l'appli Fitness Park). Les séances notées dans l'appli sont déduites toutes seules.</p>
+    ${sel("ch-pm")}<input class="input" id="ch-pt" inputmode="numeric" placeholder="Total de passages (ex. 70)" style="margin-top:6px"><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefpre">Enregistrer</button>
+    ${chefData.discord ? `<p class="lbl" style="margin-top:16px">📣 Annonce Discord (salon du groupe)</p>
+    <textarea class="input" id="ch-say" rows="3" maxlength="1800" placeholder="Ton message, posté par le bot"></textarea>
+    <label class="row small" style="gap:8px;margin-top:6px"><input type="checkbox" id="ch-every"> Notifier tout le serveur (@everyone)</label>
+    <button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefsay">Poster</button>` : ""}
+    <p class="lbl" style="margin-top:16px">👥 Le groupe</p>
+    <div class="chef-l">${ids.map(m => { const p = P[m]; return `<div class="row between small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(p.name)}</b><small class="muted" style="display:block">${p.app} séance${p.app > 1 ? "s" : ""} dans l'appli${p.pre ? ` + ${p.pre} d'avant` : ""}</small></span><span>${p.discord ? "🎮 " + esc(p.discord) : `<small class="muted">Discord pas relié</small>`}</span></div>`; }).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+}
+async function chefDo(act) {
+  const v = id => (document.getElementById(id) || {}).value || "";
+  try {
+    if (act === "chefzero") {
+      const m = v("ch-dm"), nm = (chefData.people[m] || {}).name;
+      if (!(await ask(`Remettre le score de ${nm} à zéro ?`, [{ label: "Oui, à zéro", value: true, cls: "danger" }, { label: "Annuler", value: false }]))) { chefRender(); return; }
+      const r = await chefPost({ do: "defizero", id: v("ch-defi"), mid: m }); defi = null; await defiFetch(); toast(`${nm} remis à zéro (avait ${r.was})`); chefRender(); softRender();
+    } else if (act === "chefpre") {
+      const m = v("ch-pm"), t = Math.round(num(v("ch-pt"))); if (!(t >= 0) || !v("ch-pt")) { toast("Tape un nombre de passages"); return; }
+      const r = await chefPost({ do: "setpre", mid: m, total: t }); chefData = await chefPost({ do: "status" }); toast(`✅ ${chefData.people[m].name} : ${r.app} dans l'appli + ${r.pre} d'avant`); chefRender();
+    } else if (act === "chefsay") {
+      const t = v("ch-say").trim(), every = (document.getElementById("ch-every") || {}).checked; if (!t) { toast("Écris le message"); return; }
+      if (!(await ask(every ? "Poster ce message et notifier tout le serveur ?" : "Poster ce message sur Discord ?", [{ label: "Poster", value: true }, { label: "Annuler", value: false }]))) { chefRender(); return; }
+      await chefPost({ do: "say", t, everyone: !!every }); toast("📣 Message posté sur Discord"); chefRender();
+    }
+  } catch (e) { toast(e.message === "none" ? "Pas de score à remettre pour lui" : "Pas fait : vérifie ta connexion"); }
+}
+
 /* ---------- actions ---------- */
 function v63Act(act, b) {
   switch (act) {
@@ -295,6 +349,8 @@ function v63Act(act, b) {
     case "beggo": begGo(); return true;
     case "begoff": state.begOff = true; state.beg = null; save(true); softRender(); return true;
     case "autogymset": autoGymSet(); return true;
+    case "chefopen": chefOpen(); return true;
+    case "chefzero": case "chefpre": case "chefsay": chefDo(act); return true;
     case "autogymoff": state.autoGym = null; save(true); toast("Arrivée automatique coupée"); hardRender(); return true;
   }
   return false;
