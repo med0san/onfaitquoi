@@ -1,0 +1,11 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route(/ntfy|jsonblob|pollinations/, r => r.abort());
+const p = await ctx.newPage();
+await p.goto('file:///home/claude/ofq2/index.html'); await p.click('[data-act="setme"][data-id="med"]');
+await p.click('[data-tab="labo"]'); await p.waitForTimeout(500);
+await p.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true)); await p.waitForTimeout(300); console.log(await p.evaluate(() => document.documentElement.scrollWidth), await p.evaluate(() => [...document.querySelectorAll('#app li, #app i')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 4).map(e => [e.outerHTML.slice(0, 120), Math.round(e.getBoundingClientRect().right), e.closest('details') && e.closest('details').open])));
+await p.locator('.sci').last().scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, 250));
+await p.screenshot({ path: '/home/claude/v4shots/tog.png' });
+await b.close();

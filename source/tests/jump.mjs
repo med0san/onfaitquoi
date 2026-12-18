@@ -1,0 +1,15 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 820 }, deviceScaleFactor: 2 });
+await ctx.route(/ntfy|netlify|jsonblob|fonts|ytimg/, r => r.abort());
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(2500);
+await p.evaluate(() => { state.seenBuild = 99; state.dlSnooze = 9e15; closeSheet(null); loginAs('med'); closeSheet(null); state.chat = Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i + 'aaaaaaaaaa', mid: ['med', 'ilyes', 'riri'][i % 3], t: 'Message numéro ' + i, ts: Date.now() - (60 - i) * 60000, ok: true })); go('chat'); });
+await p.waitForTimeout(1200);
+const st = () => p.evaluate(() => { const e = document.getElementById('chat-jump'); return [Math.round(scrollY), e && !e.hidden, e && !e.querySelector('[data-j=up]').hidden, e && !e.querySelector('[data-j=down]').hidden]; });
+console.log('en bas', await st());
+await p.screenshot({ path: '/home/claude/audit/jump.png' });
+await p.click('[data-j=up]'); await p.waitForTimeout(1500); console.log('après ↑', await st());
+await p.mouse.wheel(0, 1500); await p.waitForTimeout(800); console.log('milieu', await st());
+await p.click('[data-j=down]'); await p.waitForTimeout(1500); console.log('après ↓', await st(), errs);
+await b.close();

@@ -1,0 +1,10 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 820 } });
+await ctx.route(/ntfy|netlify|jsonblob|fonts|ytimg/, r => r.abort());
+const p = await ctx.newPage();
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(2500);
+await p.evaluate(() => { state.seenBuild = 99; state.dlSnooze = 9e15; closeSheet(null); loginAs('med'); closeSheet(null); state.chat = Array.from({ length: 60 }, (_, i) => ({ id: 'x' + i + 'aaaaaaaaaa', mid: 'riri', t: 'M ' + i, ts: Date.now() - (60 - i) * 60000, ok: true })); go('chat'); });
+await p.waitForTimeout(1500);
+console.log(await p.evaluate(() => { const l = document.getElementById('chat-list'); let e = l, out = []; while (e && e !== document.body) { const cs = getComputedStyle(e); out.push(e.tagName + '#' + e.id + '.' + e.className + ' pb=' + cs.paddingBottom + ' mb=' + cs.marginBottom); e = e.parentElement; } return out.join('\n') + '\ndock=' + document.querySelector('.chat-dock').offsetHeight + ' docH=' + document.documentElement.scrollHeight + ' listBottom=' + Math.round(l.getBoundingClientRect().bottom + scrollY); }));
+await b.close();

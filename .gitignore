@@ -1,0 +1,6 @@
+source/android/.gradle/
+source/android/**/build/
+source/android/local.properties
+*.jks
+node_modules/
+.wrangler/

@@ -1,0 +1,17 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 820 } });
+await ctx.route(/ntfy|netlify|jsonblob|fonts|ytimg/, r => r.abort());
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+let loads = 0; p.on('load', () => loads++);
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(3000);
+await p.evaluate(() => { state.seenBuild = 99; state.dlSnooze = 9e15; closeSheet(null); window.__ofqUpdate(0); });
+console.log('auto silencieux ?', await p.evaluate(() => { updAuto = true; window.__ofqUpdate(0); return document.querySelector('.toast') ? document.querySelector('.toast').textContent : ''; }));
+await p.evaluate(() => { window.__ofqUpdate(99); window.__ofqApk(17, 'https://onfaitquoi-app.netlify.app/OnFaitQuoi.apk'); });
+await p.waitForTimeout(300);
+console.log('bannière', await p.evaluate(() => document.querySelector('#upbar').innerText.replace(/\n/g, ' | ')));
+const l0 = loads;
+await p.evaluate(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
+await p.waitForTimeout(1500);
+console.log('rechargée en quittant', loads > l0, 'errors', errs);
+await b.close();

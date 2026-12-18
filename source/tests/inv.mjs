@@ -1,0 +1,32 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const errors = [];
+// téléphone de Med (invisible)
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); await ctx.route(/netlify\.app/, r => r.abort());
+const posts = [];
+await ctx.route(/ntfy\.sh/, r => { if (r.request().method() === 'POST') { posts.push(JSON.parse(JSON.parse(r.request().postData()).message)); return r.fulfill({ status: 200, body: '{}' }); } return r.abort(); });
+await ctx.route(/jsonblob|pollinations/, r => r.abort());
+const p = await ctx.newPage(); p.on('pageerror', e => errors.push(e.message));
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(400); await p.evaluate(async () => { const m = member('med'); m.pin = await makePin('2580', 1); state.wkey = 'k'.repeat(30); loginAs('med'); }); await p.waitForTimeout(1500);
+await p.click('[data-act="hidenotif"]').catch(() => {});
+await p.click('.ghost-pill'); await p.waitForTimeout(400);
+await p.locator('.ghost-pill').screenshot({ path: '/home/claude/v4shots/inv-pill.png' });
+console.log('invisible', await p.evaluate(() => member('med').invisible), 'prof sent', posts.some(x => x.k === 'prof' && x.m.invisible));
+await p.locator('.ex').first().locator('[data-act="done"]').first().click(); await p.waitForTimeout(300); await p.click('#timer-stop');
+await p.click('[data-act="finish"]'); await p.waitForTimeout(300); await p.click('[data-ans="0"]'); await p.waitForTimeout(1800); await p.evaluate(() => closeSheet(null)); await p.waitForTimeout(200);
+console.log('posts', posts.map(x => x.k + (x.n ? ':' + x.n : ':(silencieux)')));
+await p.click('[data-tab="profils"]'); await p.waitForTimeout(400);
+await p.locator('.toggle', { hasText: 'Mode invisible' }).screenshot({ path: '/home/claude/v4shots/inv-prof.png' });
+const logMsg = posts.find(x => x.k === 'log'), profMsg = posts.find(x => x.k === 'prof');
+// téléphone de Riri qui reçoit
+const ctx2 = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx2.route(/netlify\.app/, r => r.abort());
+const now = Math.floor(Date.now() / 1000);
+const line = (id, o) => JSON.stringify({ id, time: now - 60, event: 'message', message: JSON.stringify(o) });
+await ctx2.route(/ntfy\.sh/, r => r.request().method() === 'POST' ? r.fulfill({ status: 200, body: '{}' }) : /sse/.test(r.request().url()) ? r.abort() : r.fulfill({ status: 200, body: [line('a1', profMsg), line('a2', logMsg), line('a3', { k: 'evt', n: 'Med est à la salle (Push)', from: 'med' })].join('\n') }));
+await ctx2.route(/jsonblob|pollinations/, r => r.abort());
+const q = await ctx2.newPage(); q.on('pageerror', e => errors.push('riri: ' + e.message));
+await q.goto('file:///home/claude/ofq2/index.html'); await q.waitForTimeout(400); await q.evaluate(async () => { const m = member('riri'); m.pin = await makePin('2580', 1); state.wkey = 'k'.repeat(30); loginAs('riri'); }); await q.waitForTimeout(2500);
+console.log('riri voit med invisible', await q.evaluate(() => member('med').invisible), 'log reçu', await q.evaluate(() => state.logs.length), 'statut med', await q.evaluate(() => JSON.stringify(memberToday('med'))));
+console.log('chips', await q.$$eval('.chip', c => c.map(x => x.textContent.replace(/\s+/g, ' ').trim())));
+console.log('errors', errors);
+await b.close();

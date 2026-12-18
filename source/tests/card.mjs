@@ -1,0 +1,10 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route(/ntfy|jsonblob|pollinations/, r => r.abort());
+const p = await ctx.newPage();
+await p.goto('file://' + process.argv[2]); await p.click('[data-act="setme"][data-id="riri"]'); await p.waitForTimeout(500);
+await p.click('[data-act="hidenotif"]').catch(()=>{});
+await p.locator('.ex').first().scrollIntoViewIfNeeded(); await p.evaluate(() => scrollBy(0, 200));
+await p.screenshot({ path: '/home/claude/v3shots/card.png' });
+await b.close();

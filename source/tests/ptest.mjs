@@ -1,0 +1,16 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const { handle } = await import('/tmp/fnh/server.mjs');
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 820 } });
+await ctx.route(/ntfy|jsonblob|fonts|ytimg/, r => r.abort());
+await ctx.route(/onfaitquoi-app\.netlify\.app\/api\//, async r => { const q = r.request(); const res = await handle(q.url(), q.method(), q.headers(), q.postDataBuffer()); return r.fulfill({ status: res.status, headers: Object.assign({ 'access-control-allow-origin': '*' }, res.headers), body: res.body }); });
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(1500);
+await p.evaluate(async () => { const m = member('ilyes'); m.pin = await makePin('1357', 1); state.wkey = await wkeyFrom('1357', 'ilyes'); state.seenBuild = 99; state.dlSnooze = 9e15; loginAs('ilyes'); });
+await p.waitForTimeout(1200); await p.evaluate(() => { closeSheet(null); go('chat'); }); await p.waitForTimeout(500);
+await p.click('[data-act="notifset"]'); await p.waitForTimeout(300);
+console.log('statut', await p.evaluate(() => document.querySelector('#push-st').textContent));
+await p.evaluate(() => { state.subs.ilyes = { endpoint: 'https://push.example/x', k: 'zz' }; });
+await p.click('[data-act="pushtest"]'); await p.waitForTimeout(4000);
+console.log('après test', await p.evaluate(() => document.querySelector('#push-st').textContent), errs);
+await b.close();

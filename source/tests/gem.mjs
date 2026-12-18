@@ -1,0 +1,20 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.route(/ntfy|jsonblob|pollinations|ytimg|fonts|netlify/, r => r.abort());
+const calls = [];
+await ctx.route(/generativelanguage/, r => {
+  const u = new URL(r.request().url()), key = r.request().headers()['x-goog-api-key'], H = { 'access-control-allow-origin': '*', 'content-type': 'application/json' };
+  calls.push(r.request().method() + ' ' + u.pathname.replace('/v1beta/', '') + (u.search.includes('key=') ? ' KEY-IN-URL' : '') + ' hdr=' + (key ? key.slice(0, 3) : '-'));
+  if (u.pathname.endsWith('/models')) return r.fulfill({ status: 200, headers: H, body: JSON.stringify({ models: ['gemini-2.5-flash', 'gemini-3.7-flash', 'gemini-3.7-flash-lite', 'gemini-3.7-flash-image', 'text-embedding-004', 'gemini-3.7-pro'].map(n => ({ name: 'models/' + n, supportedGenerationMethods: n.includes('embed') ? ['embedContent'] : ['generateContent'] })) }) });
+  if (u.pathname.includes('gemini-2.5-flash:')) return r.fulfill({ status: 429, headers: H, body: JSON.stringify({ error: { message: 'Quota exceeded: generate_content_free_tier_requests, limit: 0' } }) });
+  if (u.pathname.includes('gemini-3.7-flash:')) return r.fulfill({ status: 200, headers: H, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: '{"ok":true}' }] } }] }) });
+  return r.fulfill({ status: 404, headers: H, body: '{"error":{"message":"not found"}}' });
+});
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message));
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(800);
+await p.evaluate(async () => { const m = member('med'); m.pin = await makePin('2580', 1); state.wkey = 'k'.repeat(30); state.gmodel = 'gemini-2.5-flash'; loginAs('med'); });
+await p.waitForTimeout(1200); await p.evaluate(() => { closeSheet(null); go('profils'); }); await p.waitForTimeout(400);
+await p.fill('#gkey', 'AQ.Ab8RN6JPtestTESTtest_12345-abc'); await p.click('[data-act="gkeysave"]'); await p.waitForTimeout(1500);
+console.log('clé', await p.evaluate(() => state.gkey && state.gkey.slice(0, 5)), 'modèle', await p.evaluate(() => state.gmodel), 'toast', await p.evaluate(() => $('#toast').textContent));
+console.log(calls.join('\n')); console.log('errors', errs); await b.close();

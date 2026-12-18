@@ -1,0 +1,15 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+await ctx.route(/ntfy|jsonblob|pollinations/, r => r.abort());
+const p = await ctx.newPage(); p.on('pageerror', e => console.log('ERR', e.message));
+await p.goto('file:///home/claude/ofq2/index.html'); await p.click('[data-act="setme"][data-id="med"]');
+await p.click('[data-tab="labo"]'); await p.waitForTimeout(500);
+const st = () => p.evaluate(() => [document.querySelector('#sheet').className, document.querySelector('#sheet-box').textContent.slice(0, 40)]);
+await p.locator('.bodymap .mz[data-k="pecs"] ellipse').first().click(); await p.waitForTimeout(300);
+console.log('after muscle', await st());
+await p.evaluate(() => closeSheet(null)); await p.waitForTimeout(300);
+console.log('after close', await st());
+await p.click('[data-act="report"]'); await p.waitForTimeout(2500);
+console.log('after report', await st());
+await b.close();

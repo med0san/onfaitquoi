@@ -1,0 +1,17 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 } }); await ctx.route(/netlify\.app/, r => r.abort());
+const p = await ctx.newPage(); const errors = [];
+p.on('pageerror', e => errors.push(e.message));
+await ctx.route(/ntfy\.sh/, r => r.request().method() === 'POST' ? r.fulfill({ status: 200, body: '{}' }) : /sse/.test(r.request().url()) ? r.abort() : r.fulfill({ status: 200, body: JSON.stringify({ id: 's1', time: 1, event: 'message', message: JSON.stringify({ k: 'sub', mid: 'ilyes', sub: { endpoint: 'https://web.push.apple.com/abc' }, from: 'ilyes' }) }) }));
+await ctx.route(/jsonblob/, r => r.fulfill({ status: 201, headers: { 'X-jsonblob-id': 'B1', 'access-control-expose-headers': 'X-jsonblob-id', 'access-control-allow-origin': '*' }, body: '{}' }));
+await p.addInitScript(() => { window.__calls = []; let perm = false; window.OFQ = { platform: () => 'android', hasPermission: () => perm, requestPermission: () => { perm = true; __calls.push('req'); }, notify: (t, b) => __calls.push('notify ' + t), schedule: (id, at, t) => __calls.push('sched ' + id + ' ' + t), cancel: id => __calls.push('cancel ' + id), setFeed: (...a) => __calls.push('feed ' + a[1] + ' subs=' + a[3] + ' on=' + a[5]), webpush: e => __calls.push('webpush ' + e) }; });
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(400);
+await p.waitForTimeout(400); await p.evaluate(async () => { const m = member('med'); m.pin = await makePin('2580', 1); state.wkey = 'k'.repeat(30); loginAs('med'); }); await p.waitForTimeout(2000);
+await p.click('.card.vio [data-act="notif"]'); await p.waitForTimeout(1800);
+await p.click('.ex .check'); await p.waitForTimeout(400); await p.click('#timer-stop');
+await p.click('[data-act="finish"]'); await p.waitForTimeout(300); await p.click('[data-ans="0"]'); await p.waitForTimeout(1800); await p.evaluate(() => closeSheet(null)); await p.waitForTimeout(200);
+const calls = await p.evaluate(() => __calls);
+console.log(calls.filter((c, i) => !c.startsWith('cancel 10')).join('\n'));
+console.log('notif', await p.evaluate(() => state.notif), errors);
+await b.close();

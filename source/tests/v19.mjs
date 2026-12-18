@@ -1,0 +1,32 @@
+import { chromium } from '/opt/node22/lib/node_modules/playwright/index.mjs';
+const out = '/home/claude/audit', W = +(process.argv[2] || 390);
+const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
+const ctx = await b.newContext({ viewport: { width: W, height: 844 }, deviceScaleFactor: 2 });
+await ctx.route(/ntfy|jsonblob|pollinations|ytimg|fonts|netlify|generativelanguage/, r => r.abort());
+const p = await ctx.newPage(); const errs = []; p.on('pageerror', e => errs.push(e.message + ' ' + (e.stack || '').split('\n')[1]));
+await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(800);
+await p.evaluate(async () => {
+  ['Salim', 'Saad', 'IPPO'].forEach((n, i) => { state.members.push(Object.assign({}, member('ilyes'), { id: 'x' + i, name: n, color: ['#f9a8d4', '#5eead4', '#c6f19d'][i], pin: null, upd: 1, goal: i ? 'pdm' : 'seche' })); curGroup().roster.push('x' + i); });
+  const S = (kg, r, n = 3) => Array.from({ length: n }, () => ({ kg, reps: r }));
+  const mon = monday(new Date());
+  ['med', 'ilyes', 'riri', 'x0', 'x1'].forEach((mid, j) => { for (let i = 0; i < 5 - j; i++) { const k = dKey(addDays(mon, i)); if (k > todayKey()) continue; const sid = 'pushA';
+    const entries = { [mid]: {} }; SESSIONS[sid].items.forEach(([e]) => { const ex = EX[e]; entries[mid][e] = ex.k === 'bw' ? S(0, 10) : ex.k === 'time' ? [{ sec: 45 }] : S(30 + j * 5, 10); });
+    state.logs.push({ id: mid + i, by: mid, date: k, ts: fromKey(k).getTime() + 18 * 36e5, sessionId: sid, name: 'Push A', entries, prs: i === 0 ? { [mid]: ['dc_barre'] } : {} }); } });
+  const m = member('med'); m.pin = await makePin('2580', 1); state.wkey = 'k'.repeat(30); state.seenBuild = 99; state.dlSnooze = 9e15; loginAs('med');
+});
+await p.waitForTimeout(1500); await p.evaluate(() => closeSheet(null));
+console.log('pesée visible', await p.evaluate(() => !!document.querySelector('.weigh')));
+await p.evaluate(() => window.scrollTo(0, 0)); await p.screenshot({ path: out + '/v19-pesee.png' });
+await p.fill('#w-med', '75,8'); await p.click('.weigh [data-act="addweight"]'); await p.waitForTimeout(300);
+console.log('poids noté', await p.evaluate(() => JSON.stringify(member('med').weights)), 'carte cachée', await p.evaluate(() => !document.querySelector('.weigh')));
+await p.click('[data-tab="jours"]'); await p.waitForTimeout(500);
+console.log('classement', await p.evaluate(() => [...document.querySelectorAll('.lb-row')].map(r => r.textContent.replace(/\s+/g, ' ').trim()).join(' | ')));
+await p.locator('h2', { hasText: 'Classement' }).scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '/v19-classement.png' });
+await p.click('[data-tab="repas"]'); await p.waitForTimeout(400);
+await p.fill('#qk-kcal', '450'); await p.fill('#qk-p', '35'); await p.click('[data-act="quickmeal"]'); await p.waitForTimeout(300);
+console.log('ajout rapide', await p.evaluate(() => JSON.stringify(mealsOf('med', todayKey()).map(x => [x.title, x.kcal, x.p, x.c, x.f]))), await p.evaluate(() => $('#toast').textContent));
+await p.locator('.quick').scrollIntoViewIfNeeded(); await p.screenshot({ path: out + '/v19-repas.png' });
+await p.click('[data-tab="labo"]'); await p.waitForTimeout(400);
+console.log('duel', await p.evaluate(() => [...document.querySelectorAll('.duel')].length));
+for (const t of ['seance', 'jours', 'repas', 'labo', 'profils']) { await p.click(`[data-tab="${t}"]`); await p.waitForTimeout(250); const ov = await p.evaluate(() => { const W = innerWidth; return [...document.querySelectorAll('#app *')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > W + 1 && !e.closest('.heat-scroll,.freq-row,.seg'); }).slice(0, 3).map(e => e.tagName + '.' + e.className); }); if (ov.length) console.log('OVERFLOW', t, ov); }
+console.log('docW', await p.evaluate(() => document.documentElement.scrollWidth), 'errors', errs); await b.close();
