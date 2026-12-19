@@ -18,7 +18,7 @@ async function copyTxt(t, what) { try { await navigator.clipboard.writeText(t); 
 let health = null, healthAt = 0;
 const HEALTH_URL = () => `${OFQ_API}health/${grpKey()}/${encodeURIComponent(state.me)}?t=${state.healthTok || ""}`;
 async function healthFetch(force) {
-  if (!isMe() || (!force && Date.now() - healthAt < 5 * 6e4)) return;
+  if (!isMe() || (!force && Date.now() - healthAt < 45000)) return;
   healthAt = Date.now();
   try { health = await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`); healthSyncWeight(); healthShareSteps(); }
   catch (e) { if (!health) health = { linked: false, days: {}, err: true }; }
@@ -104,6 +104,8 @@ function stepsTeamCard() {
     ${rows.slice(0, 6).map((r, i) => `<div class="row between small" style="padding:4px 0"><span>${["🥇", "🥈", "🥉"][i] || "▫️"} ${esc(r.m.id === state.me ? "Toi" : r.m.name)}</span><b>${fmtInt(r.s.n)}</b></div>`).join("")}</div>`;
 }
 setTimeout(() => { if (isMe() && (state.healthTok || state.stepsShare)) healthFetch(true); }, 7000);
+// en revenant dans l'appli (après HC Webhook ou le raccourci), on recharge la santé
+document.addEventListener("visibilitychange", () => { if (!document.hidden && isMe() && (state.healthTok || (health && health.linked))) setTimeout(() => healthFetch(), 800); });
 
 /* ---------- 📅 Agenda ---------- */
 async function icsMake() {
