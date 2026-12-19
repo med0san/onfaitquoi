@@ -20,7 +20,9 @@ const HEALTH_URL = () => `${OFQ_API}health/${grpKey()}/${encodeURIComponent(stat
 async function healthFetch(force) {
   if (!isMe() || (!force && Date.now() - healthAt < 5 * 6e4)) return;
   healthAt = Date.now();
-  try { health = await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`); healthSyncWeight(); healthShareSteps(); const el = document.getElementById("hl-card"); if (el) el.outerHTML = healthCard(); } catch (e) {}
+  try { health = await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`); healthSyncWeight(); healthShareSteps(); }
+  catch (e) { if (!health) health = { linked: false, days: {}, err: true }; }
+  const el = document.getElementById("hl-card"); if (el) el.outerHTML = healthCard();
 }
 function healthDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = dKey(addDays(new Date(), -i)); out.push([d, (health && health.days && health.days[d]) || {}]); } return out; }
 function healthLast(f) { const ds = Object.keys((health && health.days) || {}).sort().reverse(); for (const d of ds) if (health.days[d][f] != null) return [d, health.days[d][f]]; return null; }
@@ -39,7 +41,7 @@ function healthShareSteps() {
 }
 function healthCard() {
   if (!isMe()) return "";
-  if (!health) { healthFetch(true); return `<div class="card" id="hl-card"><h3>❤️ Santé</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
+  if (!health) { healthFetch(); return `<div class="card" id="hl-card"><h3>❤️ Santé</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
   if (!health.linked) return `<div class="card" id="hl-card"><h3>❤️ Santé et montre</h3>
     <p class="small muted" style="margin-top:4px">Reçois automatiquement tes pas, ton poids, ton sommeil et ton cardio depuis <b>Apple Santé</b> (iPhone, Apple Watch) ou <b>Health Connect</b> (Android : Samsung Health, Google Fit, Fitbit, Garmin…).</p>
     <button type="button" class="btn primary sm" style="margin-top:10px" data-act="hlon">Brancher ma santé</button></div>`;
@@ -155,6 +157,8 @@ function hrPill() {
   const z = hr.bpm ? hrZone(hr.bpm) : 0; el.style.borderColor = HR_COL[z] || "#555";
   el.innerHTML = `<span class="hr-heart">❤️</span><b>${hr.bpm || "--"}</b><small>${z ? "Z" + z : "bpm"}</small>`;
 }
+// pendant le repos : le cardio dit quand tu as récupéré (sous 65 % de ton max)
+function hrLab() { if (!hr || !hr.bpm) return ""; const ok = hr.bpm <= Math.round(hrMax() * .65); if (ok && !hr.okSaid && timer && timer.end - Date.now() > 8000) { hr.okSaid = true; vib([20, 30, 20]); } if (!ok) hr.okSaid = false; return ` · ❤️ ${hr.bpm}${ok ? " récupéré ✅" : ""}`; }
 function hrCard() {
   const L = state.hrDay; if (!isMe() || !L || L.d !== todayKey() || L.n < 20) return "";
   const tot = L.z.reduce((a, b) => a + b, 0) || 1, N = ["", "Échauffement", "Facile", "Aérobie", "Seuil", "Max"];
@@ -217,8 +221,10 @@ function parseWhen(s) {
 }
 async function importFile(f) {
   const txt = await f.text(), rows = csvParse(txt); if (!rows.length) { toast("Fichier vide ou pas reconnu"); return; }
-  const h = Object.keys(rows[0]), hevy = h.includes("exercise_title"), strong = h.includes("exercise name");
-  if (!hevy && !strong) { toast("Fichier pas reconnu : exporte depuis Hevy ou Strong (CSV)"); return; }
+  const h = Object.keys(rows[0]), hevy = h.includes("exercise_title"), strong = h.includes("exercise name"), fitbod = !hevy && !strong && h.includes("exercise") && h.some(x => x.startsWith("weight"));
+  if (fitbod) for (const r of rows) { r["exercise name"] = r.exercise; r["workout name"] = "Séance Fitbod"; r.weight = r[h.find(x => x.startsWith("weight"))]; if (String(r.iswarmup).toLowerCase() === "true") r.reps = ""; r.seconds = r["duration(s)"] || ""; }
+  const strongLike = strong || fitbod;
+  if (!hevy && !strongLike) { toast("Fichier pas reconnu : exporte depuis Hevy, Strong ou Fitbod (CSV)"); return; }
   const lbs = hevy ? !h.includes("weight_kg") && h.includes("weight_lbs") : /lb/i.test(h.find(x => x.startsWith("weight")) || "");
   const W = {}, unknown = {};
   for (const r of rows) {
@@ -236,9 +242,9 @@ async function importFile(f) {
   const fresh = list.filter(w => !have.has(w.date));
   if (!fresh.length) { toast(list.length ? "Ces séances sont déjà dans l'appli" : "Aucune séance reconnue"); return; }
   const unk = Object.entries(unknown).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
-  const ok = await ask(`Importer ${fresh.length} séance${fresh.length > 1 ? "s" : ""} depuis ${hevy ? "Hevy" : "Strong"} ?${unk.length ? `\n\nPas reconnus (ignorés) : ${unk.join(", ")}${Object.keys(unknown).length > 6 ? "…" : ""}` : ""}${list.length > fresh.length ? `\n\n${list.length - fresh.length} jour${list.length - fresh.length > 1 ? "s" : ""} déjà dans l'appli (gardés tels quels).` : ""}`, [{ label: "Importer", value: true }, { label: "Annuler", value: false }]);
+  const ok = await ask(`Importer ${fresh.length} séance${fresh.length > 1 ? "s" : ""} depuis ${hevy ? "Hevy" : fitbod ? "Fitbod" : "Strong"} ?${unk.length ? `\n\nPas reconnus (ignorés) : ${unk.join(", ")}${Object.keys(unknown).length > 6 ? "…" : ""}` : ""}${list.length > fresh.length ? `\n\n${list.length - fresh.length} jour${list.length - fresh.length > 1 ? "s" : ""} déjà dans l'appli (gardés tels quels).` : ""}`, [{ label: "Importer", value: true }, { label: "Annuler", value: false }]);
   if (!ok) return;
-  for (const w of fresh) state.logs.push({ id: uid(), grp: uid(), by: state.me, date: w.date, ts: w.ts, sessionId: null, name: w.name, entries: { [state.me]: w.e }, prs: {}, imp: hevy ? "hevy" : "strong" });
+  for (const w of fresh) state.logs.push({ id: uid(), grp: uid(), by: state.me, date: w.date, ts: w.ts, sessionId: null, name: w.name, entries: { [state.me]: w.e }, prs: {}, imp: hevy ? "hevy" : fitbod ? "fitbod" : "strong" });
   state.logs.sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(true); try { pushMine(); } catch (e) {}
   toast(`📥 ${fresh.length} séance${fresh.length > 1 ? "s" : ""} importée${fresh.length > 1 ? "s" : ""} 💪`); hardRender();
 }
@@ -265,11 +271,12 @@ const WMO = c => c === 0 ? ["☀️", "Grand soleil"] : c <= 2 ? ["🌤️", "Pe
 async function meteoFetch() {
   if (Date.now() - meteoAt < 30 * 6e4) return; meteoAt = Date.now();
   const p = state.autoGym || state.meteoPos || { lat: 48.962, lon: 2.533 };
-  try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=Europe%2FParis`); if (!r.ok) return; meteo = await r.json(); const el = document.getElementById("meteo-card"); if (el) el.outerHTML = meteoCard(); } catch (e) {}
+  try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=Europe%2FParis`); if (!r.ok) throw new Error("meteo"); meteo = await r.json(); } catch (e) { meteo = meteo || { err: true }; } const el = document.getElementById("meteo-card"); if (el) el.outerHTML = meteoCard();
 }
 function meteoCard() {
   if (!isMe() || !(isStreet(meM()) || state.meteoOn)) return "";
   if (!meteo) { meteoFetch(); return `<div class="card" id="meteo-card"><h3>🌦️ Météo</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
+  if (meteo.err) return `<div class="card" id="meteo-card"><h3>🌦️ Météo</h3><p class="small muted" style="margin-top:4px">Météo indisponible pour l'instant.</p></div>`;
   const c = meteo.current || {}, [ic, txt] = WMO(c.weather_code || 0), H = meteo.hourly || {}, now = Date.now();
   const next = (H.time || []).map((t, i) => ({ t: Date.parse(t), h: t.slice(11, 16), temp: H.temperature_2m[i], p: H.precipitation_probability[i], c: H.weather_code[i] })).filter(x => x.t > now - 36e5).slice(0, 12).filter((_, i) => i % 2 === 0);
   const rainSoon = next.slice(0, 3).some(x => x.p >= 50), best = next.filter(x => x.p < 30 && +x.h.slice(0, 2) >= 8 && +x.h.slice(0, 2) <= 21)[0];
@@ -323,7 +330,7 @@ function connCard() {
       <button type="button" data-act="hlguide"><span>❤️</span><b>Santé</b><small>${health && health.linked ? "branchée ✓" : "Apple, Android"}</small></button>
       <button type="button" data-act="icsopen"><span>📅</span><b>Agenda</b><small>${state.icsTok ? "branché ✓" : "Google, Apple"}</small></button>
       <button type="button" data-act="hrgo"><span>💓</span><b>Cardio</b><small>${hr ? "connecté ✓" : HR_OK() ? "Bluetooth" : "Android seulement"}</small></button>
-      <label><span>📥</span><b>Importer</b><small>Hevy, Strong</small><input type="file" id="imp-file" accept=".csv,text/csv" hidden></label>
+      <label><span>📥</span><b>Importer</b><small>Hevy, Strong, Fitbod</small><input type="file" id="imp-file" accept=".csv,text/csv" hidden></label>
       <button type="button" data-act="expcsv"><span>📤</span><b>Exporter</b><small>Excel, Sheets</small></button>
       <button type="button" data-act="meteotog"><span>🌦️</span><b>Météo</b><small>${isStreet(meM()) || state.meteoOn ? "affichée ✓" : "dans Séance"}</small></button>
     </div></div>`;

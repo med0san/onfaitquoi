@@ -2316,7 +2316,7 @@ function tick() {
     return;
   }
   if (left === 10 && !timer.ten) { timer.ten = true; speak("10 secondes"); }
-  $("#timer-t").textContent = fmtClock(left); $("#timer-lab").textContent = `Repos · ${timer.name}`; $("#timer-bar").style.width = (100 * (1 - left / timer.total)) + "%";
+  $("#timer-t").textContent = fmtClock(left); $("#timer-lab").textContent = `Repos · ${timer.name}` + (typeof hrLab === "function" ? hrLab() : ""); $("#timer-bar").style.width = (100 * (1 - left / timer.total)) + "%";
 }
 function stopTimer() { clearInterval(timer.iv); $("#timer").classList.remove("on", "end"); timerNotifCancel(); }
 $("#timer-plus").onclick = () => { if (timer.end < Date.now()) { timer.end = Date.now(); timer.fired = false; $("#timer").classList.remove("end"); clearInterval(timer.iv); timer.iv = setInterval(tick, 250); } timer.end += 15000; timer.total += 15; tick(); timerNotifCancel(); timerNotif(Math.ceil((timer.end - Date.now()) / 1000), timer.name); };

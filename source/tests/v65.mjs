@@ -44,7 +44,7 @@ for (const id of ['g2048','snake','memo','aim','plates','stop','simon','pfc','an
   if (id === 'plates') { await M.screenshot({ path: out + '/v65_plates.png' }); await M.click('[data-g="pick"] >> nth=0'); }
   if (id === 'stop') { await M.click('#stop-b'); await M.waitForTimeout(400); await M.click('#stop-b'); await M.waitForTimeout(900); }
   if (id === 'simon') { await M.waitForTimeout(1300); await M.click('[data-g="sp"] >> nth=0'); }
-  if (id === 'pfc') { for (let k = 0; k < 6; k++) { if (await M.$('[data-g="pk"]')) await M.click('[data-g="pk"] >> nth=0'); } await M.waitForTimeout(700); }
+  if (id === 'pfc') { for (let k = 0; k < 6; k++) { await M.evaluate(() => { const b = document.querySelector('[data-g="pk"]'); if (b) b.click(); }); await M.waitForTimeout(80); } await M.waitForTimeout(700); }
   if (id === 'ana') { await M.screenshot({ path: out + '/v65_ana.png' }); await M.click('[data-g="pick"] >> nth=0'); }
   if (id === 'pm') { await M.fill('#pm-in', '50'); await M.click('[data-g="try"]'); }
   if (id === 'tf') { await M.click('[data-g="ans"] >> nth=0'); await M.screenshot({ path: out + '/v65_tf.png' }); }
@@ -62,5 +62,5 @@ log('stretch', await M.evaluate(() => document.getElementById('str-n').textConte
 await sync(M); await sync(I);
 log('gb chez ilyes', await I.evaluate(() => member('med').gb));
 await M.evaluate(() => { confirmDrop = async () => true; surpriseGo(); }); await M.waitForTimeout(500); log('surprise', await M.evaluate(() => [state.draft.sessionId, SESSIONS.c_surprise.ex]));
-await M.evaluate(() => { arcOpen(); gPlay('pfc'); }); for (let k = 0; k < 8; k++) { if (await M.$('[data-g="pk"]')) await M.click('[data-g="pk"] >> nth=1'); } await M.waitForTimeout(800); if (await M.$('[data-g="share"]')) { await M.click('[data-g="share"]'); log('share ok'); }
+await M.evaluate(() => { arcOpen(); gPlay('pfc'); }); for (let k = 0; k < 8; k++) { await M.evaluate(() => { const b = document.querySelectorAll('[data-g="pk"]')[1]; if (b) b.click(); }); await M.waitForTimeout(80); } await M.waitForTimeout(800); if (await M.$('[data-g="share"]')) { await M.click('[data-g="share"]'); log('share ok'); }
 log('errors', errs); await b.close();

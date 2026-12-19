@@ -340,9 +340,15 @@ function weekRecap() {
   if (!a.n && !b.n) return "";
   const arrow = (x, y) => x > y ? `<small class="up">▲ ${fmtInt(x - y)}</small>` : x < y ? `<small class="down">▼ ${fmtInt(y - x)}</small>` : `<small class="muted">=</small>`;
   return `<div class="card wrec"><h3>📊 Ma semaine</h3><p class="xs muted">comparé à la semaine dernière</p>
-    <div class="wrec-g"><div><b>${a.n}</b><span>séance${a.n > 1 ? "s" : ""}</span>${arrow(a.n, b.n)}</div><div><b>${a.sets}</b><span>séries</span>${arrow(a.sets, b.sets)}</div><div><b>${fmtInt(a.vol)}</b><span>kg soulevés</span>${arrow(a.vol, b.vol)}</div><div><b>${a.pr}</b><span>records</span>${arrow(a.pr, b.pr)}</div></div></div>`;
+    <div class="wrec-g"><div><b>${a.n}</b><span>séance${a.n > 1 ? "s" : ""}</span>${arrow(a.n, b.n)}</div><div><b>${a.sets}</b><span>séries</span>${arrow(a.sets, b.sets)}</div><div><b>${fmtInt(a.vol)}</b><span>kg soulevés</span>${arrow(a.vol, b.vol)}</div><div><b>${a.pr}</b><span>records</span>${arrow(a.pr, b.pr)}</div></div>${wrecHealth(cur)}</div>`;
 }
 
+function wrecHealth(cur) {
+  if (typeof health === "undefined" || !health || !health.days) return "";
+  const ds = Object.entries(health.days).filter(([d]) => d >= cur), st = ds.reduce((a, [, v]) => a + (v.steps || 0), 0), sl = ds.map(([, v]) => v.sleep).filter(Boolean);
+  if (!st && !sl.length) return "";
+  return `<p class="small" style="margin-top:10px;text-align:center">${st ? `👟 <b>${fmtInt(st)}</b> pas` : ""}${st && sl.length ? " · " : ""}${sl.length ? `😴 <b>${fmt(sl.reduce((a, b) => a + b, 0) / sl.length)} h</b> de sommeil en moyenne` : ""}</p>`;
+}
 /* ---------- 🐘 Tu as soulevé l'équivalent de… ---------- */
 function liftedCard() {
   if (!isMe()) return "";
@@ -365,6 +371,18 @@ function tipCard() {
   return `<div class="card tip"><div class="row between"><h3>💡 Conseil du jour</h3><button type="button" class="swap" data-act="tipoff" aria-label="Masquer pour aujourd'hui">✕</button></div><p class="small" style="margin-top:4px">${esc(TIPS[i])}</p></div>`;
 }
 
+/* ---------- 🎲 Séance surprise ---------- */
+function surpriseGo() {
+  const street = isStreet(meM()), ids = Object.keys(street ? SEX : EX).filter(id => EX[id] && EX[id].m && (street ? (SEX[id].min || 0) <= 12 : !SEX[id]) && !/cardio/i.test(EX[id].m));
+  const by = {}; ids.forEach(id => { const g = EX[id].m.split(" / ")[0]; (by[g] = by[g] || []).push(id); });
+  const groups = Object.keys(by).sort(() => Math.random() - .5).slice(0, 5), ex = groups.map(g => by[g][Math.floor(Math.random() * by[g].length)]);
+  if (ex.length < 3) { toast("Pas assez d'exercices"); return; }
+  confirmDrop().then(ok => { if (!ok) return;
+    const c = { id: "c_surprise", name: "Séance surprise 🎲", ex };
+    state.customSess = (state.customSess || []).filter(x => x.id !== c.id).concat(c);
+    registerCustom([c], state.me); newDraft(c.id); save(true); schedulePush(800); go("seance"); window.scrollTo(0, 0);
+    toast(`🎲 ${ex.length} exercices tirés au sort : ${groups.join(", ")}`); });
+}
 /* ---------- actions ---------- */
 function v65Act(act, b) {
   switch (act) {
