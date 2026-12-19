@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:70-->
+<!--ofq-build:71-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1267,7 +1267,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 70;
+const BUILD = 71;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4612,6 +4612,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 71, d: "19 déc.", t: "Rappels de séance", items: ["⏰ Quand tu prévois ta séance dans « Qui va à la salle ? », tu reçois un rappel 45 min avant, et tes potes sont prévenus que tu y vas", "📅 Bouton pour mettre ta séance prévue dans ton agenda, avec une alerte 30 min avant"] },
   { v: 70, d: "19 déc.", t: "Objectif de pas", items: ["🎯 Objectif de pas par jour dans la carte Santé, avec ta série de jours réussis 🔥", "Sur Discord : /connexions explique comment brancher santé, agenda et montre", "💓 Le badge du cardio ne cache plus les fenêtres", "📋 Copier un lien marche sur tous les téléphones"] },
   { v: 69, d: "19 déc.", t: "Corrections et petits plus", items: ["🐛 Le bouton 🎲 Surprise remarche (il ne faisait plus rien depuis 2 versions)", "💓 Pendant le repos, avec une ceinture cardio : l'appli te dit quand tu as récupéré ✅", "📊 Ma semaine affiche aussi tes pas et ton sommeil si ta santé est branchée", "📥 Import depuis Fitbod en plus de Hevy et Strong", "Météo et santé : message clair si le réseau ne répond pas"] },
   { v: 68, d: "19 déc.", t: "Les connexions 🔌", items: ["❤️ Santé : tes pas, ton poids, ton sommeil et ton cardio arrivent tout seuls depuis Apple Santé (iPhone, Apple Watch, avec l'appli Raccourcis) ou Health Connect (Android : Samsung Health, Google Fit, Fitbit, Garmin…). Ton poids se met à jour seul dans Suivi", "👟 Les pas de la semaine du groupe (pour ceux qui veulent les montrer) + /pas sur Discord", "📅 Ton agenda Google, iPhone ou Outlook : tes séances, qui va à la salle, la fin des défis et les anniversaires, mis à jour tout seuls", "💓 Ceinture ou montre cardio en Bluetooth (Android) : tes battements en direct pendant la séance et tes zones", "📥 Importe ton historique Hevy ou Strong, 📤 exporte tes séances pour Excel ou Google Sheets", "📲 Partage ta story de séance et ta vidéo du mois direct sur Insta, Snap ou WhatsApp", "🌦️ La météo pour le street et le footing (Séance) + /meteo sur Discord", "🤖 Compteur de reps : touche l'écran avec le nez pour les pompes, ou laisse les capteurs compter tes squats", "👑 Le chef peut lancer un BeFit surprise", "🧹 Équipe et Moi rangés en sections qu'on peut replier, récupération plus compacte, heures du bot justes même en été, stories visibles seulement par le groupe"] },
@@ -8765,7 +8766,8 @@ function planCard() {
   return `<div class="card v-card plan-card"><h3>📅 Qui va à la salle ?</h3><p class="xs muted" style="margin-top:2px">Touche un jour pour dire quand tu y vas.</p>
     <div class="plan-strip">${days.map(d => { const w = who(d), mine = ((meM() || {}).plan || {})[d], D = fromKey(d);
       return `<button type="button" class="pl-day${d === today ? " today" : ""}${mine ? " me" : ""}" data-act="planday" data-v="${d}" aria-label="${DAYS_FR[D.getDay()]} ${D.getDate()}${w.length ? ", " + w.length + " prévu" : ""}"><b>${d === today ? "Auj" : DAYS_FR[D.getDay()].slice(0, 3)}</b><small>${D.getDate()}</small><span class="pl-avs">${w.length ? w.slice(0, 3).map(m => `<i style="background:${esc(m.color || "#888")}">${esc(m.name.charAt(0).toUpperCase())}</i>`).join("") : "＋"}</span></button>`; }).join("")}</div>
-    ${lines || `<p class="small muted" style="margin-top:8px">Personne n'a encore prévu de séance cette semaine.</p>`}</div>`;
+    ${lines || `<p class="small muted" style="margin-top:8px">Personne n'a encore prévu de séance cette semaine.</p>`}
+    ${(() => { const mp = (meM() || {}).plan || {}, nd = days.find(d => mp[d]); return nd ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="chip-btn" data-act="planics" data-v="${nd}">📅 ${nd === today ? "Aujourd'hui" : DAYS_FR[fromKey(nd).getDay()]} ${esc(mp[nd])} dans mon agenda</button><small class="muted" style="align-self:center">rappel 45 min avant 🔔</small></div>` : ""; })()}</div>`;
 }
 async function planDay(d) {
   const m = meM(); if (!m) return;
@@ -11236,6 +11238,7 @@ function v68Act(act, b) {
     case "hloff": healthOff(); return true;
     case "hlshare": state.stepsShare = !!b.checked; save(true); if (state.stepsShare) healthShareSteps(); else profTouch({ stepsWk: null }); toast(state.stepsShare ? "👟 Tes pas seront visibles par le groupe" : "Tes pas restent privés"); return true;
     case "icsopen": icsSheet(); return true;
+    case "planics": { const d = b.dataset.v, h = ((meM() || {}).plan || {})[d]; if (h) icsOne("💪 Séance à la salle", d, h, 90); return true; }
     case "icspotes": state.icsPotes = !!b.checked; save(true); icsSheet(); return true;
     case "icscopy": copyTxt(icsUrl(!!state.icsPotes), "Lien d'agenda"); return true;
     case "hrgo": hrConnect(); return true;
@@ -11716,6 +11719,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:70-->
+<!--ofq-end:71-->
 </body>
 </html>

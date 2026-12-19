@@ -349,6 +349,7 @@ function v68Act(act, b) {
     case "hloff": healthOff(); return true;
     case "hlshare": state.stepsShare = !!b.checked; save(true); if (state.stepsShare) healthShareSteps(); else profTouch({ stepsWk: null }); toast(state.stepsShare ? "👟 Tes pas seront visibles par le groupe" : "Tes pas restent privés"); return true;
     case "icsopen": icsSheet(); return true;
+    case "planics": { const d = b.dataset.v, h = ((meM() || {}).plan || {})[d]; if (h) icsOne("💪 Séance à la salle", d, h, 90); return true; }
     case "icspotes": state.icsPotes = !!b.checked; save(true); icsSheet(); return true;
     case "icscopy": copyTxt(icsUrl(!!state.icsPotes), "Lien d'agenda"); return true;
     case "hrgo": hrConnect(); return true;

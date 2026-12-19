@@ -397,7 +397,8 @@ function planCard() {
   return `<div class="card v-card plan-card"><h3>📅 Qui va à la salle ?</h3><p class="xs muted" style="margin-top:2px">Touche un jour pour dire quand tu y vas.</p>
     <div class="plan-strip">${days.map(d => { const w = who(d), mine = ((meM() || {}).plan || {})[d], D = fromKey(d);
       return `<button type="button" class="pl-day${d === today ? " today" : ""}${mine ? " me" : ""}" data-act="planday" data-v="${d}" aria-label="${DAYS_FR[D.getDay()]} ${D.getDate()}${w.length ? ", " + w.length + " prévu" : ""}"><b>${d === today ? "Auj" : DAYS_FR[D.getDay()].slice(0, 3)}</b><small>${D.getDate()}</small><span class="pl-avs">${w.length ? w.slice(0, 3).map(m => `<i style="background:${esc(m.color || "#888")}">${esc(m.name.charAt(0).toUpperCase())}</i>`).join("") : "＋"}</span></button>`; }).join("")}</div>
-    ${lines || `<p class="small muted" style="margin-top:8px">Personne n'a encore prévu de séance cette semaine.</p>`}</div>`;
+    ${lines || `<p class="small muted" style="margin-top:8px">Personne n'a encore prévu de séance cette semaine.</p>`}
+    ${(() => { const mp = (meM() || {}).plan || {}, nd = days.find(d => mp[d]); return nd ? `<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="chip-btn" data-act="planics" data-v="${nd}">📅 ${nd === today ? "Aujourd'hui" : DAYS_FR[fromKey(nd).getDay()]} ${esc(mp[nd])} dans mon agenda</button><small class="muted" style="align-self:center">rappel 45 min avant 🔔</small></div>` : ""; })()}</div>`;
 }
 async function planDay(d) {
   const m = meM(); if (!m) return;

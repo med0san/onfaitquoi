@@ -862,6 +862,7 @@ export class DB extends DurableObject {
     const grp = this.dGroup(), now = Date.now();
     if (cron === "*/15 * * * *") try { await this.v60Cron(); } catch (e) {}
     if (cron === "*/15 * * * *") try { await this.befitCron(); } catch (e) {}
+    if (cron === "*/15 * * * *") try { await this.planCron(); } catch (e) {}
     // annonce auto : la flamme du groupe est validée pour la semaine
     if (cron === "*/15 * * * *" && this.env.DISCORD_TOKEN) try {
       const fk = "flamepost/" + grp + "/" + weekKey();
@@ -1621,6 +1622,24 @@ export class DB extends DurableObject {
       return json({ ok: true });
     }
     return json({ error: "do" }, 400);
+  }
+  // ---------- ⏰ créneaux « Qui va à la salle ? » : rappel 45 min avant + prévenir les potes ----------
+  async planCron() {
+    const P = new Date(parisTs(Date.now())), day = P.toISOString().slice(0, 10), hm = P.getUTCHours() * 60 + P.getUTCMinutes();
+    for (const g of this.all("SELECT DISTINCT grp FROM backups")) {
+      const grp = g.grp, people = {};
+      for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) { try { const j = JSON.parse(r.body), m = (j.members || []).find(x => x && x.id === r.mid); if (m && m.plan && m.plan[day]) people[r.mid] = m; } catch (e) {} }
+      for (const [mid, m] of Object.entries(people)) {
+        const t = String(m.plan[day]); if (!/^\d{1,2}:\d{2}$/.test(t)) continue;
+        const [h, mn] = t.split(":").map(Number), at = h * 60 + mn, k = `planping/${grp}/${mid}/${day}`;
+        if (hm < at - 50 || hm > at - 20 || this.kget(k)) continue;
+        this.kset(k, "1");
+        await this.pushGroup(grp, null, [mid], { text: `⏰ Ta séance est prévue à ${t} : prépare ton sac 💪` }).catch(() => null);
+        const others = Object.keys(people).filter(x => x !== mid && people[x].plan[day] === t);
+        await this.pushGroup(grp, mid, null, { text: others.length ? `📍 ${m.name} et ${others.map(x => people[x].name).join(", ")} seront à la salle à ${t} : tu viens ?` : `📍 ${m.name} sera à la salle à ${t} : tu viens ?` }).catch(() => null);
+        others.forEach(x => this.kset(`planping/${grp}/${x}/${day}`, "1"));
+      }
+    }
   }
   // ---------- 📸 BeFit : une heure surprise par jour, 5 min pour poster sa photo ----------
   async befitCron() {
