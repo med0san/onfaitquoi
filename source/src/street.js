@@ -102,6 +102,7 @@ function rotFor(m) {
 const EPOCH = new Date(2024, 0, 1); // un lundi
 function schedSession(k, mid) {
   const m = member(mid || (state.me && state.me !== "all" ? state.me : "")) || null;
+  const own = ownPlanSid(k, m); if (own !== undefined) return own;
   const d = fromKey(k), dow = d.getDay();
   if (!m || (!isStreet(m) && !m.days)) return WEEK[dow];
   const days = (m.days && m.days.length ? m.days : defDays(m)).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));

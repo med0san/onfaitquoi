@@ -96,25 +96,34 @@ function restSheet(exId, def) {
 
 /* ---------- 🧩 Séances perso ---------- */
 function registerCustom(list, owner) {
-  (list || []).forEach(c => { if (!c || !/^c_[a-z0-9]{4,20}$/.test(c.id) || !Array.isArray(c.ex)) return; const ex = c.ex.filter(id => EX[id]).slice(0, 12); if (!ex.length) return;
-    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `Séance perso${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => [id, i === 0 ? "main" : "acc"]), custom: 1 }; });
+  (list || []).forEach(c => { if (!c || !/^c_[a-z0-9]{4,20}$/.test(c.id) || !Array.isArray(c.ex)) return; const ex = c.ex.filter(id => EX[id]).slice(0, CS_MAX); if (!ex.length) return;
+    const pl = c.p && typeof c.p === "object" ? c.p : {}, plan = id => csClean(pl[id], EX[id]), hasPlan = ex.some(id => plan(id));
+    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `${hasPlan ? "Sur mesure" : "Séance perso"}${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => { const it = [id, i === 0 ? "main" : "acc"], q = plan(id); if (q) it.push(undefined, q); return it; }), custom: 1 }; });
 }
 function customSheet(editId) {
-  const c = (state.customSess || []).find(x => x.id === editId) || { name: "", ex: [] }, sel = new Set(c.ex);
-  const groups = {}; Object.entries(EX).forEach(([id, e]) => { if (e.street) return; const g = e.m || e.g || "Autres"; (groups[g] = groups[g] || []).push([id, e]); });
-  return `<p class="eyebrow">Séance perso</p><h3 id="sheet-h" style="margin-top:6px">🧩 ${editId ? "Modifier ma séance" : "Créer ma séance"}</h3>
+  const c = (state.customSess || []).find(x => x.id === editId) || { name: "", ex: [] }, pl = c.p || {};
+  const ex = c.ex.filter(id => EX[id]), sel = new Set(ex);
+  csZoneSel = "all";
+  return `<p class="eyebrow">Séance sur mesure</p><h3 id="sheet-h" style="margin-top:6px">🛠️ ${editId ? "Modifier ma séance" : "Ma séance sur mesure"}</h3>
+    <p class="small muted" style="margin-top:4px">Tu ne veux pas suivre le programme ? Choisis tes machines et mets tes séries × reps.</p>
     <input class="input" id="cs-name" maxlength="30" placeholder="Nom (ex. Bras du vendredi)" value="${esc(c.name)}" style="margin-top:12px">
-    <input type="search" class="input" id="cs-q" placeholder="Chercher un exercice…" style="margin-top:8px" autocomplete="off">
-    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n))}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span></label>`).join("")}</div>
-    <p class="xs muted" style="margin-top:6px">12 exercices max. Le premier coché est fait en lourd.</p>
+    <div class="row between" style="margin-top:14px"><b class="small">Ta séance</b><small class="muted" id="cs-count">${ex.length ? `${ex.length} / ${CS_MAX}` : ""}</small></div>
+    <div id="cs-sel" class="cs-sel">${ex.map((id, i) => csRowHTML(id, csClean(pl[id], EX[id]), i + 1)).join("")}</div>
+    <p class="xs muted" id="cs-empty"${ex.length ? " hidden" : ""} style="margin-top:6px">Coche tes machines en dessous 👇 Elles s'ajoutent ici, dans l'ordre.</p>
+    <b class="small" style="display:block;margin-top:14px">Ajouter des exercices</b>
+    <input type="search" class="input" id="cs-q" placeholder="Chercher une machine, un exercice…" style="margin-top:8px" autocomplete="off">
+    <div class="chr-pre cs-zones" style="justify-content:flex-start">${CS_ZONES.map(([z, l], i) => `<button type="button" data-cs="zone" data-z="${z}" aria-pressed="${i === 0}">${l}</button>`).join("")}</div>
+    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n + " " + (e.m || "")))}" data-z="${csZone(e)}" data-k="${csIsMach(e) ? 1 : 0}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span>${CS_KIND[e.k] ? `<small class="cs-k">${CS_KIND[e.k]}</small>` : ""}</label>`).join("")}</div>
+    <p class="xs muted" style="margin-top:6px">${CS_MAX} exercices max. Le premier est fait en lourd (échauffement proposé). La charge est facultative : vide, l'appli te conseille d'après tes séances.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="cssave" data-id="${esc(editId || "")}">Enregistrer</button>${editId ? `<button type="button" class="btn ghost" data-act="csdel" data-id="${esc(editId)}">Supprimer</button>` : ""}<button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
-document.addEventListener("input", e => { if (e.target && e.target.id === "cs-q") { const q = faqNorm(e.target.value); document.querySelectorAll(".cs-it").forEach(x => { x.hidden = q && !x.dataset.n.includes(q); }); } });
 function customCard() {
   if (!state.me || state.me === "all") return "";
-  const list = state.customSess || [];
-  return `<div class="card"><div class="row between"><h3>🧩 Mes séances perso</h3><button type="button" class="swap" data-act="csnew">＋ Créer</button></div>
-    ${list.length ? `<div class="cs-mine">${list.map(c => `<div class="row between"><span><b>${esc(c.name)}</b><small class="muted"> · ${c.ex.length} exercices</small></span><span class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="csgo" data-id="${esc(c.id)}">Faire</button><button type="button" class="swap" data-act="csedit" data-id="${esc(c.id)}">✏️</button></span></div>`).join("")}</div>` : `<p class="small muted" style="margin-top:6px">Choisis tes exercices et garde ta séance en favori.</p>`}</div>`;
+  const list = state.customSess || [], own = !!state.ownPlan && list.some(c => SESSIONS[c.id]);
+  const info = c => { const pl = c.p || {}, n = c.ex.filter(id => pl[id]).length; return `${c.ex.length} exercices${n ? " · tes séries × reps" : ""}`; };
+  return `<div class="card"><div class="row between"><h3>🛠️ Séances sur mesure</h3><button type="button" class="swap" data-act="csnew">＋ Créer</button></div>
+    ${list.length ? `<div class="cs-mine">${list.map(c => `<div class="row between"><span><b>${esc(c.name)}</b><small class="muted"> · ${info(c)}</small></span><span class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="csgo" data-id="${esc(c.id)}">Faire</button><button type="button" class="swap" data-act="csedit" data-id="${esc(c.id)}" aria-label="Modifier ${esc(c.name)}">✏️</button></span></div>`).join("")}</div>
+      <button type="button" class="cs-plan${own ? " on" : ""}" data-act="csplan" data-v="${own ? 0 : 1}" aria-pressed="${own}"><span>📅</span><span><b>${own ? "Ton planning suit tes séances" : "Suivre mes séances au lieu du programme"}</b><small>${own ? "Elles tournent sur tes jours d'entraînement. Touche pour revenir au programme." : "Elles tourneront sur tes jours d'entraînement, à partir d'aujourd'hui."}</small></span></button>` : `<p class="small muted" style="margin-top:6px">Tu ne veux pas suivre le programme ? Mets tes machines, tes séries et tes reps.</p>`}</div>`;
 }
 
 /* ---------- 🏃 Cardio ---------- */
@@ -319,11 +328,15 @@ function featAct(act, b) {
     case "restset": state.restEx = state.restEx || {}; if (+v) state.restEx[id] = +v; else delete state.restEx[id]; save(true); closeSheet(null); toast(+v ? `Repos réglé à ${fmtS(+v)}` : "Repos conseillé remis"); hardRender(); return true;
     case "csnew": openSheet(customSheet("")); return true;
     case "csedit": openSheet(customSheet(id)); return true;
-    case "cssave": { const name = ($("#cs-name").value || "").trim() || "Ma séance", ex = [...document.querySelectorAll(".cs-it input:checked")].map(x => x.value).slice(0, 12);
-      if (!ex.length) { toast("Coche au moins un exercice"); return true; }
+    case "cssave": { const name = ($("#cs-name").value || "").trim() || "Ma séance", r = csRead();
+      if (r.err) { toast(r.err); return true; }
+      if (!r.ex.length) { toast("Ajoute au moins un exercice"); return true; }
       state.customSess = state.customSess || []; const cid = id || "c_" + uid().slice(0, 10).toLowerCase().replace(/[^a-z0-9]/g, "x");
-      state.customSess = state.customSess.filter(x => x.id !== cid).concat({ id: cid, name, ex }); registerCustom(state.customSess, state.me); save(true); schedulePush(500); closeSheet(null); toast("🧩 Séance enregistrée"); hardRender(); return true; }
-    case "csdel": state.customSess = (state.customSess || []).filter(x => x.id !== id); save(true); schedulePush(500); closeSheet(null); hardRender(); return true;
+      const old = state.customSess.find(x => x.id === cid), cs = { id: cid, name, ex: r.ex, p: r.p };
+      state.customSess = old ? state.customSess.map(x => x.id === cid ? cs : x) : state.customSess.concat(cs);
+      registerCustom(state.customSess, state.me); save(true); schedulePush(500); closeSheet(null); toast("🛠️ Séance enregistrée"); hardRender(); return true; }
+    case "csdel": state.customSess = (state.customSess || []).filter(x => x.id !== id); if (!state.customSess.length) state.ownPlan = 0; save(true); schedulePush(500); closeSheet(null); hardRender(); return true;
+    case "csplan": csPlanToggle(v === "1"); return true;
     case "csgo": (async () => { if (!SESSIONS[id]) return; if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); go("seance"); })(); return true;
     case "cardio": cdType = "tapis"; openSheet(cardioSheet()); return true;
     case "cdtype": cdType = v; document.querySelectorAll('[data-act="cdtype"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); return true;

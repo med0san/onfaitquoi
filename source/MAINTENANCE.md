@@ -75,6 +75,11 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## Séance sur mesure (v75, 19 déc.)
+- `src/v75.js` + `features.js` (`customSheet`, `customCard`, `registerCustom`) : chaque séance perso garde `{ id, name, ex: [ids], p: { id: { s, r, kg } } }` dans `state.customSess`.
+- Le plan d'un exercice est le 4e élément de l'item (`[id, slot, undefined, plan]`) ; `tgt(m, slot, e, planOv(d, i))` et `planSug()` l'appliquent dans la séance.
+- `state.ownPlan` (date de début) : `schedSession` passe par `ownPlanSid()` et fait tourner les séances sur mesure sur les jours d'entraînement (seulement pour soi).
+
 ## Appli Android v22 : Santé Connect natif (19 déc.)
 - `Health.java` lit Santé Connect directement (API du système, Android 14+) : pas et calories par jour (agrégats dédoublonnés), poids, sommeil, cardio au repos, exercices + distance. Envoi au serveur en format `{ daily: [...], exercise: [...] }` sur le lien santé perso (`/api/health/GRP/mid?t=…`).
 - Envoi : à chaque ouverture de l'appli (au plus toutes les 15 min), et toutes les heures par `HealthJob` si Android donne la lecture en arrière-plan (Android 15+).

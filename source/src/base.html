@@ -1035,6 +1035,22 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .cs-it input { width: 20px; height: 20px; accent-color: var(--lime); }
 .cs-it[hidden] { display: none; }
 .cs-mine { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.cs-sel { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.cs-row { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--lime) 5%, transparent); }
+.cs-rh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cs-num { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--lime); color: #0b0b0b; }
+.cs-rn { flex: 1; min-width: 0; display: flex; flex-direction: column; } .cs-rn b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cs-rn small { font-size: 11.5px; color: var(--muted); }
+.cs-rh .swap { flex: none; min-width: 34px; }
+.cs-rf { display: grid; grid-template-columns: .8fr auto 1.25fr 1.15fr; gap: 6px; align-items: end; margin-top: 8px; }
+.cs-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .cs-f small { font-size: 11px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-f small i { font-style: normal; opacity: .7; }
+.cs-f input { width: 100%; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--ink); padding: 0 6px; font-size: 16px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.cs-f input::placeholder { color: var(--dim); } .cs-f input:focus { outline: 2px solid var(--lime); outline-offset: -1px; }
+.cs-x { color: var(--muted); padding-bottom: 12px; }
+.cs-k { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.cs-zones { margin-top: 8px; }
+.cs-plan { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.cs-plan > span:first-child { font-size: 20px; } .cs-plan > span:last-child { display: flex; flex-direction: column; gap: 2px; } .cs-plan b { font-size: 14px; } .cs-plan small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.cs-plan.on { border-style: solid; border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); background: color-mix(in srgb, var(--lime) 8%, transparent); }
 .adapt { border-color: rgba(var(--acc-rgb), .45); }
 .prog-svg { width: 100%; height: 110px; margin-top: 8px; }
 .prog-leg { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; }
@@ -1750,7 +1766,7 @@ function viewSeance() {
     : `<button type="button" class="ghost-pill" data-act="invisible" data-v="1"><span>👻</span>Passer en mode invisible</button>`;
   h += teamBar();
   if (!here.length) return h;
-  if (isDeload()) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
+  if (isDeload() && !s.items.some(it => it[3])) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
   if (state.me && state.me !== "all" && here.some(m => m.id === state.me)) h += readyCard(state.me);
 
   h += `<div class="card"><div class="row between"><h3>Échauffement</h3><span class="tag">8 min</span></div>
@@ -1766,7 +1782,7 @@ function viewSeance() {
       <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${exNoteHtml(exId)}</div></div></div>
       <p class="ex-tip">${esc(e.tip)}</p>`;
     who.forEach(m => {
-      const t = tgt(m, slot, e), sg = suggestion(m, exId, t), sets = getSets(m.id, i, t.sets);
+      const ov = planOv(d, i), t = tgt(m, slot, e, ov), sg = planSug(suggestion(m, exId, t), t, ov, e), sets = getSets(m.id, i, t.sets);
       const wu = slot === "main" && !sets.some(x => x.done) ? warmup(sg.kg, e) : [];
       const rv = d.rir && d.rir[m.id] && d.rir[m.id][i], allDone = sets.slice(0, t.sets).every(x => x.done);
       const kgLab = e.k === "assist" ? "aide" : e.k === "bw" ? "lest" : "kg";
@@ -1802,7 +1818,7 @@ function restOrDone(sid) {
     return `<section class="hero"><p class="eyebrow">${esc(DAYS[new Date().getDay()])} · repos</p><h1 style="margin-top:8px">Repos.</h1>
       <p class="focus">Le muscle se construit maintenant, pas à la salle.${nx ? ` ${when} : <b style="color:var(--ink)">${esc(nx.name)}</b>.` : ""}</p></section>
       ${feedHTML(4)}<div class="card"><h3>Aujourd'hui</h3><ul class="clean"><li>8 h de sommeil, c'est là que tu récupères.</li><li>Garde ta cible de calories : le repos n'est pas un jour de triche.</li><li>Une marche de 30 min dehors, ça compte (et c'est bon pour la sèche).</li></ul></div>
-      <button type="button" class="btn ghost block" style="margin-top:16px" data-act="pick">Je veux quand même m'entraîner</button>`;
+      <button type="button" class="btn ghost block" style="margin-top:16px" data-act="pick">Je veux quand même m'entraîner</button>${customCard()}`;
   }
   const ls = logsOn(tk), prs = ls.flatMap(l => Object.entries(l.prs || {}).flatMap(([mid, a]) => a.map(x => ({ mid, x }))));
   return `<section class="hero"><p class="eyebrow">${esc(DAYS[new Date().getDay()])} · fait</p><h1 style="margin-top:8px">Séance pliée.</h1>
@@ -1822,7 +1838,7 @@ function updateRing() {
   const here = presentMembers();
   SESSIONS[state.draft.sessionId].items.forEach(([, slot, only], i) => here.forEach(m => {
     if ((only && m.goal !== only) || !slotActive(state.draft, i)) return;
-    const t = tgt(m, slot, EX[slotEx(state.draft, i)]); tot += t.sets;
+    const t = tgt(m, slot, EX[slotEx(state.draft, i)], planOv(state.draft, i)); tot += t.sets;
     const a = state.draft.sets[m.id] && state.draft.sets[m.id][i];
     if (a) done += a.slice(0, t.sets).filter(s => s.done).length;
   }));
@@ -2276,7 +2292,7 @@ $("#sheet").addEventListener("click", async e => {
 });
 function pickSession() {
   const cur = state.draft ? state.draft.sessionId : planned();
-  return ask("Quelle séance tu fais ?", Object.entries(SESSIONS).map(([id, s]) => ({ label: `${s.name} · ${s.focus}`, value: id, cls: id === cur ? "primary" : "ghost" })).concat([{ label: "Annuler", value: null }]));
+  return ask("Quelle séance tu fais ?", Object.entries(SESSIONS).map(([id, s]) => ({ label: `${s.name} · ${s.focus}`, value: id, cls: id === cur ? "primary" : "ghost" })).concat(state.me && state.me !== "all" ? [{ label: "🛠️ Créer ma séance sur mesure", value: "__new" }] : [], [{ label: "Annuler", value: null }]));
 }
 let toastT;
 function toast(t, vio) { const el = $("#toast"); el.textContent = t; el.className = "toast on" + (vio ? " vio" : ""); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3000); }
@@ -2555,7 +2571,7 @@ async function handleAct(b) {
     }
     row.classList.toggle("done", st.done); b.setAttribute("aria-pressed", st.done); save(); updateRing();
     const it = SESSIONS[state.draft.sessionId].items[+b.dataset.i], mm = member(b.dataset.m);
-    if (mm && it) { const tt = tgt(mm, it[1], EX[slotEx(state.draft, +b.dataset.i)]); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
+    if (mm && it) { const tt = tgt(mm, it[1], EX[slotEx(state.draft, +b.dataset.i)], planOv(state.draft, +b.dataset.i)); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
   }
   else if (act === "swap") {
     const d = state.draft, i = +b.dataset.i, cur = slotEx(d, i), used = SESSIONS[d.sessionId].items.map((_, j) => slotEx(d, j)), meM = member(state.me);
@@ -2567,8 +2583,8 @@ async function handleAct(b) {
   }
   else if (act === "finish") finish();
   else if (act === "dropdraft") { const ok = await ask("Abandonner cette séance ? Les séries notées seront perdues.", [{ label: "Abandonner", value: true, cls: "danger" }, { label: "Garder", value: false }]); if (ok) { state.draft = null; save(true); render(); } }
-  else if (act === "pick") { const id = await pickSession(); if (!id) return; if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
-  else if (act === "extra") { const id = await pickSession(); if (!id) return; newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
+  else if (act === "pick") { const id = await pickSession(); if (!id) return; if (id === "__new") { openSheet(customSheet("")); return; } if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
+  else if (act === "extra") { const id = await pickSession(); if (!id) return; if (id === "__new") { openSheet(customSheet("")); return; } newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
   else if (act === "dothis") { if (!(await confirmDrop())) return; newDraft(b.dataset.sid); state.extra = todayKey(); save(true); go("seance"); }
   else if (act === "day") openSheet(dayDetail(b.dataset.k));
   else if (act === "dellog") { const ok = await ask("Supprimer les séances de ce jour ? Ça ne se récupère pas.", [{ label: "Supprimer", value: true, cls: "danger" }, { label: "Annuler", value: false }]); if (ok) { const ids = state.logs.filter(l => l.date === b.dataset.k && canDelete(l)).map(l => l.id); mergeDeleted(ids); publish({ k: "del", ids }); schedulePush(); save(true); closeSheet(null); render(true); } }

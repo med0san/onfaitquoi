@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:74-->
+<!--ofq-build:75-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1035,6 +1035,22 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .cs-it input { width: 20px; height: 20px; accent-color: var(--lime); }
 .cs-it[hidden] { display: none; }
 .cs-mine { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.cs-sel { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.cs-row { border: 1px solid var(--line); border-radius: 14px; padding: 10px; background: color-mix(in srgb, var(--lime) 5%, transparent); }
+.cs-rh { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.cs-num { flex: none; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--lime); color: #0b0b0b; }
+.cs-rn { flex: 1; min-width: 0; display: flex; flex-direction: column; } .cs-rn b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .cs-rn small { font-size: 11.5px; color: var(--muted); }
+.cs-rh .swap { flex: none; min-width: 34px; }
+.cs-rf { display: grid; grid-template-columns: .8fr auto 1.25fr 1.15fr; gap: 6px; align-items: end; margin-top: 8px; }
+.cs-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; } .cs-f small { font-size: 11px; color: var(--muted); padding-left: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .cs-f small i { font-style: normal; opacity: .7; }
+.cs-f input { width: 100%; min-width: 0; height: 42px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.35); color: var(--ink); padding: 0 6px; font-size: 16px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.cs-f input::placeholder { color: var(--dim); } .cs-f input:focus { outline: 2px solid var(--lime); outline-offset: -1px; }
+.cs-x { color: var(--muted); padding-bottom: 12px; }
+.cs-k { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
+.cs-zones { margin-top: 8px; }
+.cs-plan { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.cs-plan > span:first-child { font-size: 20px; } .cs-plan > span:last-child { display: flex; flex-direction: column; gap: 2px; } .cs-plan b { font-size: 14px; } .cs-plan small { font-size: 12px; color: var(--muted); line-height: 1.4; }
+.cs-plan.on { border-style: solid; border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); background: color-mix(in srgb, var(--lime) 8%, transparent); }
 .adapt { border-color: rgba(var(--acc-rgb), .45); }
 .prog-svg { width: 100%; height: 110px; margin-top: 8px; }
 .prog-leg { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; font-size: 13px; }
@@ -1271,7 +1287,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 74;
+const BUILD = 75;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1751,7 +1767,7 @@ function viewSeance() {
     : `<button type="button" class="ghost-pill" data-act="invisible" data-v="1"><span>👻</span>Passer en mode invisible</button>`;
   h += teamBar();
   if (!here.length) return h;
-  if (isDeload()) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
+  if (isDeload() && !s.items.some(it => it[3])) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
   if (state.me && state.me !== "all" && here.some(m => m.id === state.me)) h += readyCard(state.me);
 
   h += `<div class="card"><div class="row between"><h3>Échauffement</h3><span class="tag">8 min</span></div>
@@ -1767,7 +1783,7 @@ function viewSeance() {
       <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${exNoteHtml(exId)}</div></div></div>
       <p class="ex-tip">${esc(e.tip)}</p>`;
     who.forEach(m => {
-      const t = tgt(m, slot, e), sg = suggestion(m, exId, t), sets = getSets(m.id, i, t.sets);
+      const ov = planOv(d, i), t = tgt(m, slot, e, ov), sg = planSug(suggestion(m, exId, t), t, ov, e), sets = getSets(m.id, i, t.sets);
       const wu = slot === "main" && !sets.some(x => x.done) ? warmup(sg.kg, e) : [];
       const rv = d.rir && d.rir[m.id] && d.rir[m.id][i], allDone = sets.slice(0, t.sets).every(x => x.done);
       const kgLab = e.k === "assist" ? "aide" : e.k === "bw" ? "lest" : "kg";
@@ -1803,7 +1819,7 @@ function restOrDone(sid) {
     return `<section class="hero"><p class="eyebrow">${esc(DAYS[new Date().getDay()])} · repos</p><h1 style="margin-top:8px">Repos.</h1>
       <p class="focus">Le muscle se construit maintenant, pas à la salle.${nx ? ` ${when} : <b style="color:var(--ink)">${esc(nx.name)}</b>.` : ""}</p></section>
       ${feedHTML(4)}<div class="card"><h3>Aujourd'hui</h3><ul class="clean"><li>8 h de sommeil, c'est là que tu récupères.</li><li>Garde ta cible de calories : le repos n'est pas un jour de triche.</li><li>Une marche de 30 min dehors, ça compte (et c'est bon pour la sèche).</li></ul></div>
-      <button type="button" class="btn ghost block" style="margin-top:16px" data-act="pick">Je veux quand même m'entraîner</button>`;
+      <button type="button" class="btn ghost block" style="margin-top:16px" data-act="pick">Je veux quand même m'entraîner</button>${customCard()}`;
   }
   const ls = logsOn(tk), prs = ls.flatMap(l => Object.entries(l.prs || {}).flatMap(([mid, a]) => a.map(x => ({ mid, x }))));
   return `<section class="hero"><p class="eyebrow">${esc(DAYS[new Date().getDay()])} · fait</p><h1 style="margin-top:8px">Séance pliée.</h1>
@@ -1823,7 +1839,7 @@ function updateRing() {
   const here = presentMembers();
   SESSIONS[state.draft.sessionId].items.forEach(([, slot, only], i) => here.forEach(m => {
     if ((only && m.goal !== only) || !slotActive(state.draft, i)) return;
-    const t = tgt(m, slot, EX[slotEx(state.draft, i)]); tot += t.sets;
+    const t = tgt(m, slot, EX[slotEx(state.draft, i)], planOv(state.draft, i)); tot += t.sets;
     const a = state.draft.sets[m.id] && state.draft.sets[m.id][i];
     if (a) done += a.slice(0, t.sets).filter(s => s.done).length;
   }));
@@ -3326,7 +3342,7 @@ function isDeload() {
   return weekNo() % 6 === 0;
 }
 /* la cible du jour : programme + semaine de décharge + forme du jour */
-function tgt(m, slot, e) {
+function tgt(m, slot, e, ov) {
   const t = Object.assign({}, target(m.goal, slot, e)), r = readiness(m.id);
   t.load = 1; t.notes = [];
   if (isDeload()) { t.sets = Math.max(2, t.sets - 1); t.load = .9; t.notes.push("semaine de décharge"); }
@@ -3334,6 +3350,7 @@ function tgt(m, slot, e) {
   t.rir = slot === "main" ? (r && r.mode === "light" ? 3 : 2) : (r && r.mode === "push" ? 0 : 1);
   t.rest = expressRest(t.rest, slot);
   if (isDeload()) t.rir = 4;
+  if (ov) { t.sets = ov.s; t.reps = e.k === "time" ? ov.r + " s" : ov.r; t.load = 1; t.notes = []; }
   return t;
 }
 const rirTxt = n => n >= 4 ? "très facile, garde 4 reps sous le pied" : n === 0 ? "jusqu'à l'échec propre" : `garde ${n} rep${n > 1 ? "s" : ""} sous le pied`;
@@ -4088,6 +4105,7 @@ function rotFor(m) {
 const EPOCH = new Date(2024, 0, 1); // un lundi
 function schedSession(k, mid) {
   const m = member(mid || (state.me && state.me !== "all" ? state.me : "")) || null;
+  const own = ownPlanSid(k, m); if (own !== undefined) return own;
   const d = fromKey(k), dow = d.getDay();
   if (!m || (!isStreet(m) && !m.days)) return WEEK[dow];
   const days = (m.days && m.days.length ? m.days : defDays(m)).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
@@ -4616,6 +4634,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 75, d: "19 déc.", t: "Séance sur mesure", items: ["🛠️ Tu ne veux pas suivre le programme ? Crée ta séance : coche tes machines, mets tes séries × reps (et ta charge si tu veux)", "🔎 Filtres Machines, Pecs, Dos, Épaules, Bras, Jambes, Abdos + recherche", "↕️ Change l'ordre, retire un exercice, modifie quand tu veux", "📅 Option : ton planning suit tes séances sur mesure au lieu du programme", "👉 Séance › « Faire une autre séance » › Créer ma séance sur mesure (ou en bas de l'écran Séance)"] },
   { v: 74, d: "19 déc.", t: "Nouvelle appli Android : tes pas tout seuls", items: ["📲 Nouvelle appli Android (v22) : installe-la par-dessus avec le bandeau, rien n'est perdu", "⚡ Santé Connect en 1 touche : pas, poids, sommeil, cardio et tes courses (Strava, Google Fit, Samsung Health, montre) arrivent tout seuls, sans autre appli à installer", "🔄 Envoi à chaque ouverture de l'appli, et toutes les heures si ton téléphone l'autorise", "📲 Les prochaines versions de l'appli Android s'installent en une touche, sans passer par Chrome"] },
   { v: 73, d: "19 déc.", t: "Santé plus réactive", items: ["❤️ La carte Santé se met à jour dès que tu reviens dans l'appli après une synchro (HC Webhook ou raccourci iPhone)"] },
   { v: 72, d: "19 déc.", t: "Stories réparées", items: ["🐛 Les photos des stories, du BeFit et des preuves de défi ne s'envoyaient pas (on voyait un écran noir) : c'est réparé, repostez vos stories", "🏃 Tes courses Strava, Google Fit ou de ta montre apparaissent dans la carte Santé (via Santé Connect, sans abonnement Strava)", "Guide Android plus clair pour Google Fit, Samsung Health et Strava"] },
@@ -6906,25 +6925,34 @@ function restSheet(exId, def) {
 
 /* ---------- 🧩 Séances perso ---------- */
 function registerCustom(list, owner) {
-  (list || []).forEach(c => { if (!c || !/^c_[a-z0-9]{4,20}$/.test(c.id) || !Array.isArray(c.ex)) return; const ex = c.ex.filter(id => EX[id]).slice(0, 12); if (!ex.length) return;
-    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `Séance perso${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => [id, i === 0 ? "main" : "acc"]), custom: 1 }; });
+  (list || []).forEach(c => { if (!c || !/^c_[a-z0-9]{4,20}$/.test(c.id) || !Array.isArray(c.ex)) return; const ex = c.ex.filter(id => EX[id]).slice(0, CS_MAX); if (!ex.length) return;
+    const pl = c.p && typeof c.p === "object" ? c.p : {}, plan = id => csClean(pl[id], EX[id]), hasPlan = ex.some(id => plan(id));
+    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `${hasPlan ? "Sur mesure" : "Séance perso"}${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => { const it = [id, i === 0 ? "main" : "acc"], q = plan(id); if (q) it.push(undefined, q); return it; }), custom: 1 }; });
 }
 function customSheet(editId) {
-  const c = (state.customSess || []).find(x => x.id === editId) || { name: "", ex: [] }, sel = new Set(c.ex);
-  const groups = {}; Object.entries(EX).forEach(([id, e]) => { if (e.street) return; const g = e.m || e.g || "Autres"; (groups[g] = groups[g] || []).push([id, e]); });
-  return `<p class="eyebrow">Séance perso</p><h3 id="sheet-h" style="margin-top:6px">🧩 ${editId ? "Modifier ma séance" : "Créer ma séance"}</h3>
+  const c = (state.customSess || []).find(x => x.id === editId) || { name: "", ex: [] }, pl = c.p || {};
+  const ex = c.ex.filter(id => EX[id]), sel = new Set(ex);
+  csZoneSel = "all";
+  return `<p class="eyebrow">Séance sur mesure</p><h3 id="sheet-h" style="margin-top:6px">🛠️ ${editId ? "Modifier ma séance" : "Ma séance sur mesure"}</h3>
+    <p class="small muted" style="margin-top:4px">Tu ne veux pas suivre le programme ? Choisis tes machines et mets tes séries × reps.</p>
     <input class="input" id="cs-name" maxlength="30" placeholder="Nom (ex. Bras du vendredi)" value="${esc(c.name)}" style="margin-top:12px">
-    <input type="search" class="input" id="cs-q" placeholder="Chercher un exercice…" style="margin-top:8px" autocomplete="off">
-    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n))}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span></label>`).join("")}</div>
-    <p class="xs muted" style="margin-top:6px">12 exercices max. Le premier coché est fait en lourd.</p>
+    <div class="row between" style="margin-top:14px"><b class="small">Ta séance</b><small class="muted" id="cs-count">${ex.length ? `${ex.length} / ${CS_MAX}` : ""}</small></div>
+    <div id="cs-sel" class="cs-sel">${ex.map((id, i) => csRowHTML(id, csClean(pl[id], EX[id]), i + 1)).join("")}</div>
+    <p class="xs muted" id="cs-empty"${ex.length ? " hidden" : ""} style="margin-top:6px">Coche tes machines en dessous 👇 Elles s'ajoutent ici, dans l'ordre.</p>
+    <b class="small" style="display:block;margin-top:14px">Ajouter des exercices</b>
+    <input type="search" class="input" id="cs-q" placeholder="Chercher une machine, un exercice…" style="margin-top:8px" autocomplete="off">
+    <div class="chr-pre cs-zones" style="justify-content:flex-start">${CS_ZONES.map(([z, l], i) => `<button type="button" data-cs="zone" data-z="${z}" aria-pressed="${i === 0}">${l}</button>`).join("")}</div>
+    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n + " " + (e.m || "")))}" data-z="${csZone(e)}" data-k="${csIsMach(e) ? 1 : 0}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span>${CS_KIND[e.k] ? `<small class="cs-k">${CS_KIND[e.k]}</small>` : ""}</label>`).join("")}</div>
+    <p class="xs muted" style="margin-top:6px">${CS_MAX} exercices max. Le premier est fait en lourd (échauffement proposé). La charge est facultative : vide, l'appli te conseille d'après tes séances.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="cssave" data-id="${esc(editId || "")}">Enregistrer</button>${editId ? `<button type="button" class="btn ghost" data-act="csdel" data-id="${esc(editId)}">Supprimer</button>` : ""}<button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
-document.addEventListener("input", e => { if (e.target && e.target.id === "cs-q") { const q = faqNorm(e.target.value); document.querySelectorAll(".cs-it").forEach(x => { x.hidden = q && !x.dataset.n.includes(q); }); } });
 function customCard() {
   if (!state.me || state.me === "all") return "";
-  const list = state.customSess || [];
-  return `<div class="card"><div class="row between"><h3>🧩 Mes séances perso</h3><button type="button" class="swap" data-act="csnew">＋ Créer</button></div>
-    ${list.length ? `<div class="cs-mine">${list.map(c => `<div class="row between"><span><b>${esc(c.name)}</b><small class="muted"> · ${c.ex.length} exercices</small></span><span class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="csgo" data-id="${esc(c.id)}">Faire</button><button type="button" class="swap" data-act="csedit" data-id="${esc(c.id)}">✏️</button></span></div>`).join("")}</div>` : `<p class="small muted" style="margin-top:6px">Choisis tes exercices et garde ta séance en favori.</p>`}</div>`;
+  const list = state.customSess || [], own = !!state.ownPlan && list.some(c => SESSIONS[c.id]);
+  const info = c => { const pl = c.p || {}, n = c.ex.filter(id => pl[id]).length; return `${c.ex.length} exercices${n ? " · tes séries × reps" : ""}`; };
+  return `<div class="card"><div class="row between"><h3>🛠️ Séances sur mesure</h3><button type="button" class="swap" data-act="csnew">＋ Créer</button></div>
+    ${list.length ? `<div class="cs-mine">${list.map(c => `<div class="row between"><span><b>${esc(c.name)}</b><small class="muted"> · ${info(c)}</small></span><span class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="csgo" data-id="${esc(c.id)}">Faire</button><button type="button" class="swap" data-act="csedit" data-id="${esc(c.id)}" aria-label="Modifier ${esc(c.name)}">✏️</button></span></div>`).join("")}</div>
+      <button type="button" class="cs-plan${own ? " on" : ""}" data-act="csplan" data-v="${own ? 0 : 1}" aria-pressed="${own}"><span>📅</span><span><b>${own ? "Ton planning suit tes séances" : "Suivre mes séances au lieu du programme"}</b><small>${own ? "Elles tournent sur tes jours d'entraînement. Touche pour revenir au programme." : "Elles tourneront sur tes jours d'entraînement, à partir d'aujourd'hui."}</small></span></button>` : `<p class="small muted" style="margin-top:6px">Tu ne veux pas suivre le programme ? Mets tes machines, tes séries et tes reps.</p>`}</div>`;
 }
 
 /* ---------- 🏃 Cardio ---------- */
@@ -7129,11 +7157,15 @@ function featAct(act, b) {
     case "restset": state.restEx = state.restEx || {}; if (+v) state.restEx[id] = +v; else delete state.restEx[id]; save(true); closeSheet(null); toast(+v ? `Repos réglé à ${fmtS(+v)}` : "Repos conseillé remis"); hardRender(); return true;
     case "csnew": openSheet(customSheet("")); return true;
     case "csedit": openSheet(customSheet(id)); return true;
-    case "cssave": { const name = ($("#cs-name").value || "").trim() || "Ma séance", ex = [...document.querySelectorAll(".cs-it input:checked")].map(x => x.value).slice(0, 12);
-      if (!ex.length) { toast("Coche au moins un exercice"); return true; }
+    case "cssave": { const name = ($("#cs-name").value || "").trim() || "Ma séance", r = csRead();
+      if (r.err) { toast(r.err); return true; }
+      if (!r.ex.length) { toast("Ajoute au moins un exercice"); return true; }
       state.customSess = state.customSess || []; const cid = id || "c_" + uid().slice(0, 10).toLowerCase().replace(/[^a-z0-9]/g, "x");
-      state.customSess = state.customSess.filter(x => x.id !== cid).concat({ id: cid, name, ex }); registerCustom(state.customSess, state.me); save(true); schedulePush(500); closeSheet(null); toast("🧩 Séance enregistrée"); hardRender(); return true; }
-    case "csdel": state.customSess = (state.customSess || []).filter(x => x.id !== id); save(true); schedulePush(500); closeSheet(null); hardRender(); return true;
+      const old = state.customSess.find(x => x.id === cid), cs = { id: cid, name, ex: r.ex, p: r.p };
+      state.customSess = old ? state.customSess.map(x => x.id === cid ? cs : x) : state.customSess.concat(cs);
+      registerCustom(state.customSess, state.me); save(true); schedulePush(500); closeSheet(null); toast("🛠️ Séance enregistrée"); hardRender(); return true; }
+    case "csdel": state.customSess = (state.customSess || []).filter(x => x.id !== id); if (!state.customSess.length) state.ownPlan = 0; save(true); schedulePush(500); closeSheet(null); hardRender(); return true;
+    case "csplan": csPlanToggle(v === "1"); return true;
     case "csgo": (async () => { if (!SESSIONS[id]) return; if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); go("seance"); })(); return true;
     case "cardio": cdType = "tapis"; openSheet(cardioSheet()); return true;
     case "cdtype": cdType = v; document.querySelectorAll('[data-act="cdtype"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); return true;
@@ -7684,8 +7716,8 @@ const FAQ = [
     a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
   { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
     a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
-  { q: "Créer ma propre séance", k: "seance perso personnalisee creer favori mes exercices programme", go: "seance",
-    a: ["En bas de <b>Séance</b> › <b>🧩 Mes séances perso</b> › <b>＋ Créer</b>.", "Donne un nom, coche tes exercices (12 max), enregistre.", "Touche <b>Faire</b> pour la lancer. Elle apparaît aussi dans « Faire une autre séance »."] },
+  { q: "Créer ma séance sur mesure", k: "seance perso personnalisee sur mesure creer favori mes exercices machines series reps programme suivre pas", go: "seance",
+    a: ["<b>Séance</b> › « Faire une autre séance » › <b>🛠️ Créer ma séance sur mesure</b> (ou en bas de Séance › <b>🛠️ Séances sur mesure</b> › <b>＋ Créer</b>).", "Coche tes machines (filtre <b>🏋️ Machines</b>, Pecs, Dos…), puis pour chacune mets tes <b>séries × reps</b> et ta charge si tu veux (15 exercices max). ↑ pour changer l'ordre.", "Touche <b>Faire</b> pour la lancer. Pour ne plus suivre le programme : <b>📅 Suivre mes séances au lieu du programme</b>, elles tournent sur tes jours d'entraînement."] },
   { q: "Noter du cardio", k: "cardio tapis velo rameur course elliptique corde courir", go: "seance",
     a: ["En bas de <b>Séance</b> › <b>🏃 Cardio</b> › <b>＋ Noter</b> : choisis la machine, la durée et la distance.", "Ça donne 40 XP et l'équipe est prévenue."] },
   { q: "Échauffement guidé", k: "echauffement echauffer guide debut mobilite", go: "seance",
@@ -11376,6 +11408,134 @@ function v74Act(act, b) {
 }
 
 /* =================================================================
+   v75 : séance sur mesure
+   tu choisis tes machines, tu mets tes séries × reps (et ta charge si tu veux)
+   + option « mon planning suit mes séances » à la place du programme
+   ================================================================= */
+
+const CS_MAX = 15;
+const CS_ZONES = [["all", "Tout"], ["mach", "🏋️ Machines"], ["pecs", "Pecs"], ["dos", "Dos"], ["epaules", "Épaules"], ["bras", "Bras"], ["jambes", "Jambes"], ["abdos", "Abdos"]];
+const CS_KIND = { mach: "machine", assist: "machine", cable: "poulie", bar: "barre", ez: "barre EZ", db: "haltères", bw: "poids du corps", time: "chrono" };
+function csZone(e) {
+  const m = faqNorm(e.m || "");
+  if (/pec/.test(m) && !/tricep/.test(m)) return "pecs";
+  if (/dos|lombaire/.test(m) && !/fess/.test(m)) return "dos";
+  if (/epaule/.test(m)) return "epaules";
+  if (/bicep|tricep|avant-bras/.test(m)) return "bras";
+  if (/abdo/.test(m)) return "abdos";
+  if (/quadri|fess|ischio|mollet/.test(m)) return "jambes";
+  return "autre";
+}
+const csIsMach = e => ["mach", "assist", "cable"].includes(e.k);
+
+/* plan d'un exercice : { s: séries, r: "10" ou "8-12", kg } (nettoyé car il peut venir d'un autre téléphone) */
+function csClean(p, e) {
+  if (!p || typeof p !== "object") return null;
+  const s = Math.round(+p.s), r = String(p.r || "").replace(/\s+/g, "").replace(/à/g, "-");
+  if (!(s >= 1 && s <= 10) || !/^\d{1,3}(-\d{1,3})?$/.test(r)) return null;
+  const kg = +p.kg, out = { s, r };
+  if (e && !["bw", "time"].includes(e.k) && kg > 0 && kg <= 500) out.kg = Math.round(kg * 4) / 4;
+  return out;
+}
+/* plan à appliquer au créneau i de la séance en cours (pas de charge si la machine a été remplacée) */
+function planOv(d, i) {
+  const s = d && SESSIONS[d.sessionId], it = s && s.items[i];
+  if (!it || !it[3]) return null;
+  return d.swaps && d.swaps[i] && d.swaps[i] !== it[0] ? { s: it[3].s, r: it[3].r } : it[3];
+}
+function planSug(sg, t, ov, e) {
+  if (!ov) return sg;
+  const unit = e.k === "assist" ? " kg d'aide" : " kg";
+  if (ov.kg && !["bw", "time"].includes(e.k)) return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)} à ${fmt(ov.kg)}${unit}</strong>.`, kg: ov.kg });
+  return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)}</strong>. ${sg.html}` });
+}
+
+/* ---------- mon planning = mes séances sur mesure ---------- */
+function ownPlanSid(k, m) {
+  if (!state.ownPlan || !m || m.id !== state.me || k < state.ownPlan) return undefined;
+  const list = (state.customSess || []).filter(c => c && SESSIONS[c.id]);
+  if (!list.length) return undefined;
+  const d = fromKey(k), dow = d.getDay();
+  const days = (m.days && m.days.length ? m.days : defDays(m)).slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const pos = days.indexOf(dow); if (pos < 0) return null;
+  const wk = Math.round((monday(d) - EPOCH) / (7 * 864e5));
+  return list[(wk * days.length + pos) % list.length].id;
+}
+function csPlanToggle(on) {
+  const before = planned();
+  state.ownPlan = on ? todayKey() : 0;
+  const after = planned();
+  if (state.draft && state.draft.date === todayKey() && !state.extra && !draftHasData() && state.draft.sessionId === before && after && SESSIONS[after]) newDraft(after);
+  save(true); schedulePush(500);
+  toast(on ? "📅 Ton planning suit tes séances sur mesure" : "📅 Retour au programme");
+  hardRender();
+}
+
+/* ---------- la fenêtre de création ---------- */
+function csDefault(id) {
+  const e = EX[id], m = member(state.me), t = target(m ? m.goal : "seche", "acc", e);
+  return { s: t.sets, r: String(t.reps).replace(/\s*s$/, "").replace(/\s+/g, "") };
+}
+function csRowHTML(id, p, n) {
+  const e = EX[id]; if (!e) return "";
+  p = p || csDefault(id);
+  const noKg = ["bw", "time"].includes(e.k);
+  return `<div class="cs-row" data-id="${esc(id)}"><div class="cs-rh"><span class="cs-num">${n}</span><span class="cs-rn"><b>${esc(e.n)}</b><small>${esc(e.m || "")}</small></span>
+      <button type="button" class="swap" data-cs="up" aria-label="Monter ${esc(e.n)}">↑</button><button type="button" class="swap" data-cs="rm" aria-label="Retirer ${esc(e.n)}">✕</button></div>
+    <div class="cs-rf"><label class="cs-f"><small>Séries</small><input inputmode="numeric" maxlength="2" data-p="s" value="${esc(p.s)}" aria-label="${esc(e.n)} : séries"></label><span class="cs-x">×</span>
+      <label class="cs-f"><small>${e.k === "time" ? "Secondes" : "Reps"}</small><input inputmode="text" maxlength="7" data-p="r" value="${esc(p.r)}" aria-label="${esc(e.n)} : ${e.k === "time" ? "secondes" : "répétitions"}"></label>
+      ${noKg ? "<span></span>" : `<label class="cs-f"><small>${e.k === "assist" ? "Aide kg" : "Kg"} <i>(option)</i></small><input inputmode="decimal" maxlength="6" data-p="kg" value="${p.kg ? esc(fmt(p.kg)) : ""}" placeholder="—" aria-label="${esc(e.n)} : charge (facultatif)"></label>`}</div></div>`;
+}
+function csRenum() {
+  const rows = [...document.querySelectorAll("#cs-sel .cs-row")];
+  rows.forEach((r, i) => { const n = r.querySelector(".cs-num"); if (n) n.textContent = i + 1; });
+  const em = $("#cs-empty"); if (em) em.hidden = rows.length > 0;
+  const c = $("#cs-count"); if (c) c.textContent = rows.length ? `${rows.length} / ${CS_MAX}` : "";
+}
+let csZoneSel = "all";
+function csFilter() {
+  const q = faqNorm(($("#cs-q") || {}).value || "");
+  document.querySelectorAll(".cs-it").forEach(x => {
+    const okZ = csZoneSel === "all" || (csZoneSel === "mach" ? x.dataset.k === "1" : x.dataset.z === csZoneSel);
+    x.hidden = !okZ || (q && !x.dataset.n.includes(q));
+  });
+}
+document.addEventListener("input", e => { if (e.target && e.target.id === "cs-q") csFilter(); });
+document.addEventListener("change", e => {
+  const cb = e.target; if (!cb || !cb.closest || !cb.closest(".cs-it") || cb.type !== "checkbox") return;
+  const sel = $("#cs-sel"); if (!sel) return;
+  const row = [...sel.querySelectorAll(".cs-row")].find(r => r.dataset.id === cb.value);
+  if (cb.checked) {
+    if (row) return;
+    if (sel.querySelectorAll(".cs-row").length >= CS_MAX) { cb.checked = false; toast(`${CS_MAX} exercices max`); return; }
+    sel.insertAdjacentHTML("beforeend", csRowHTML(cb.value, null, 0)); vib(8);
+  } else if (row) row.remove();
+  csRenum();
+});
+document.addEventListener("click", e => {
+  const b = e.target.closest && e.target.closest("[data-cs]"); if (!b) return;
+  if (b.dataset.cs === "zone") { csZoneSel = b.dataset.z || "all"; document.querySelectorAll('[data-cs="zone"]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); csFilter(); return; }
+  const row = b.closest(".cs-row"); if (!row) return;
+  if (b.dataset.cs === "up") { const p = row.previousElementSibling; if (p && p.classList.contains("cs-row")) row.parentNode.insertBefore(row, p); }
+  else if (b.dataset.cs === "rm") { const cb = [...document.querySelectorAll(".cs-it input")].find(x => x.value === row.dataset.id); if (cb) cb.checked = false; row.remove(); }
+  csRenum();
+});
+/* lit la fenêtre : renvoie { ex, p } ou un message d'erreur */
+function csRead() {
+  const rows = [...document.querySelectorAll("#cs-sel .cs-row")].slice(0, CS_MAX), ex = [], p = {};
+  for (const r of rows) {
+    const id = r.dataset.id, e = EX[id]; if (!e || ex.includes(id)) continue;
+    const val = k => { const i = r.querySelector(`[data-p="${k}"]`); return i ? i.value.trim() : ""; };
+    const kgTxt = val("kg"), kg = kgTxt ? num(kgTxt) : 0;
+    const c = csClean({ s: val("s"), r: val("r"), kg }, e);
+    if (!c) return { err: `${e.n} : mets les séries (1 à 10) et les ${e.k === "time" ? "secondes" : "reps"} (ex. 10 ou 8-12)` };
+    if (kgTxt && !c.kg) return { err: `${e.n} : charge pas comprise (ex. 40 ou 22,5)` };
+    ex.push(id); p[id] = c;
+  }
+  return { ex, p };
+}
+
+/* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
    ================================================================= */
 let sheetRes = null;
@@ -11396,7 +11556,7 @@ $("#sheet").addEventListener("click", async e => {
 });
 function pickSession() {
   const cur = state.draft ? state.draft.sessionId : planned();
-  return ask("Quelle séance tu fais ?", Object.entries(SESSIONS).map(([id, s]) => ({ label: `${s.name} · ${s.focus}`, value: id, cls: id === cur ? "primary" : "ghost" })).concat([{ label: "Annuler", value: null }]));
+  return ask("Quelle séance tu fais ?", Object.entries(SESSIONS).map(([id, s]) => ({ label: `${s.name} · ${s.focus}`, value: id, cls: id === cur ? "primary" : "ghost" })).concat(state.me && state.me !== "all" ? [{ label: "🛠️ Créer ma séance sur mesure", value: "__new" }] : [], [{ label: "Annuler", value: null }]));
 }
 let toastT;
 function toast(t, vio) { const el = $("#toast"); el.textContent = t; el.className = "toast on" + (vio ? " vio" : ""); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 3000); }
@@ -11675,7 +11835,7 @@ async function handleAct(b) {
     }
     row.classList.toggle("done", st.done); b.setAttribute("aria-pressed", st.done); save(); updateRing();
     const it = SESSIONS[state.draft.sessionId].items[+b.dataset.i], mm = member(b.dataset.m);
-    if (mm && it) { const tt = tgt(mm, it[1], EX[slotEx(state.draft, +b.dataset.i)]); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
+    if (mm && it) { const tt = tgt(mm, it[1], EX[slotEx(state.draft, +b.dataset.i)], planOv(state.draft, +b.dataset.i)); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
   }
   else if (act === "swap") {
     const d = state.draft, i = +b.dataset.i, cur = slotEx(d, i), used = SESSIONS[d.sessionId].items.map((_, j) => slotEx(d, j)), meM = member(state.me);
@@ -11687,8 +11847,8 @@ async function handleAct(b) {
   }
   else if (act === "finish") finish();
   else if (act === "dropdraft") { const ok = await ask("Abandonner cette séance ? Les séries notées seront perdues.", [{ label: "Abandonner", value: true, cls: "danger" }, { label: "Garder", value: false }]); if (ok) { state.draft = null; save(true); render(); } }
-  else if (act === "pick") { const id = await pickSession(); if (!id) return; if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
-  else if (act === "extra") { const id = await pickSession(); if (!id) return; newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
+  else if (act === "pick") { const id = await pickSession(); if (!id) return; if (id === "__new") { openSheet(customSheet("")); return; } if (!(await confirmDrop())) return; newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
+  else if (act === "extra") { const id = await pickSession(); if (!id) return; if (id === "__new") { openSheet(customSheet("")); return; } newDraft(id); state.extra = todayKey(); save(true); animate = true; render(); window.scrollTo(0, 0); }
   else if (act === "dothis") { if (!(await confirmDrop())) return; newDraft(b.dataset.sid); state.extra = todayKey(); save(true); go("seance"); }
   else if (act === "day") openSheet(dayDetail(b.dataset.k));
   else if (act === "dellog") { const ok = await ask("Supprimer les séances de ce jour ? Ça ne se récupère pas.", [{ label: "Supprimer", value: true, cls: "danger" }, { label: "Annuler", value: false }]); if (ok) { const ids = state.logs.filter(l => l.date === b.dataset.k && canDelete(l)).map(l => l.id); mergeDeleted(ids); publish({ k: "del", ids }); schedulePush(); save(true); closeSheet(null); render(true); } }
@@ -11837,6 +11997,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:74-->
+<!--ofq-end:75-->
 </body>
 </html>
