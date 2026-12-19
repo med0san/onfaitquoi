@@ -1031,6 +1031,7 @@ export class DB extends DurableObject {
       return json({ ok: true, id: m && m.id });
     }
     if (step === "defizero") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "", id = u.searchParams.get("id") || "d0"; const d = this.kjson("defi/" + grp), xs = this.kjson("defis/" + grp); const x = [d].concat((xs && xs.list) || []).find(y => y && (y.id || "d0") === id); if (!x || !x.prog || !(m in x.prog)) return json({ error: "none" }, 404); x.prog[m] = 0; this.kset("defi/" + grp, d || "null"); if (xs) this.kset("defis/" + grp, xs); return json({ ok: true, prog: x.prog }); }
+    if (step === "healthdiag") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "med", H = this.kjson(`health/${grp}/${m}`); return json({ token: !!this.kget(`healthtok/${grp}/${m}`), at: H && H.at, src: H && H.src, days: H ? Object.keys(H.days).slice(-5) : [], log: this.kjson(`healthlog/${grp}/${m}`) || [] }); }
     if (step === "mediadiag") return json(this.all("SELECT grp, id, mid, type, size, parts, ts, done FROM media_meta ORDER BY ts DESC LIMIT 12"));
     if (step === "storydiag") { const grp = this.dGroup(), L = this.kjson("story/" + grp) || []; return json(L.map(x => { const m = this.one("SELECT type, size, done FROM media_meta WHERE grp = ? AND id = ?", grp, x.media), c = this.one("SELECT COUNT(*) AS n FROM media WHERE grp = ? AND id = ?", grp, x.media); return { id: x.id, mid: x.mid, kind: x.kind, media: x.media, at: x.at, meta: m, chunks: c && c.n }; })); }
     if (step === "members") { const ch = await this.dChannel(), gid = (await this.dApi(`/channels/${ch}`)).guild_id; const ms = await this.dApi(`/guilds/${gid}/members?limit=1000`); return json(ms.filter(m => !m.user.bot).map(m => ({ id: m.user.id, n: m.nick || m.user.global_name || m.user.username, sent: !!this.kget("dmsent/" + m.user.id) }))); }
@@ -1508,14 +1509,15 @@ export class DB extends DurableObject {
     const t = url.searchParams.get("t") || req.headers.get("x-ofq-health") || "", tokOk = t.length >= 16 && this.kget(tk) === await sha("hl:" + t);
     if (req.method === "GET") { if (!keyOk) return json({ error: "locked" }, 403); return json(Object.assign({ linked: !!this.kget(tk) }, this.kjson(kk) || { days: {} })); }
     if (req.method !== "POST") return json({ error: "method" }, 405);
-    let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    const raw = await req.text(), hlog = (reason, extra) => { try { const L = (this.kjson(`healthlog/${grp}/${mid}`) || []).slice(-14); L.push(Object.assign({ at: Date.now(), reason, bytes: raw.length, ct: (req.headers.get("content-type") || "").slice(0, 40), ua: (req.headers.get("user-agent") || "").slice(0, 60), tok: tokOk, key: keyOk }, extra || {})); this.kset(`healthlog/${grp}/${mid}`, L); } catch (e) {} };
+    let b; try { b = JSON.parse(raw || "{}"); } catch (e) { hlog("json invalide", { head: raw.slice(0, 80).replace(/[0-9]/g, "#") }); return json({ error: "json" }, 400); }
     if (b && b.settoken !== undefined) {
       if (!keyOk) return json({ error: "locked" }, 403);
       if (!b.settoken) { this.kdel(tk); return json({ ok: true, linked: false }); }
       if (String(b.settoken).length < 16) return json({ error: "bad" }, 400);
       this.kset(tk, await sha("hl:" + b.settoken)); return json({ ok: true, linked: true });
     }
-    if (!tokOk && !keyOk) return json({ error: "locked" }, 403);
+    if (!tokOk && !keyOk) { hlog(t ? "mauvaise clé" : "pas de clé", { keys: Object.keys(b || {}).slice(0, 12) }); return json({ error: "locked" }, 403); }
     const H = this.kjson(kk) || { days: {} }, day = ts => new Date(parisTs(ts)).toISOString().slice(0, 10);
     const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
     const put = (d, f, v, mode) => { if (v == null || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const o = H.days[d] = H.days[d] || {}; o[f] = mode === "add" ? Math.round(((o[f] || 0) + v) * 10) / 10 : mode === "max" ? Math.max(o[f] || 0, v) : v; };
@@ -1543,7 +1545,7 @@ export class DB extends DurableObject {
       if (kc != null && kc >= 0 && kc < 20000) { put(d, "kcal", Math.round(kc)); n++; }
     }
     const keep = Object.keys(H.days).sort().slice(-90); H.days = Object.fromEntries(keep.map(d => [d, H.days[d]])); H.at = Date.now(); H.src = tokOk ? (Array.isArray(b.steps) || Array.isArray(b.weight) ? "android" : "iphone") : "app";
-    this.kset(kk, H);
+    this.kset(kk, H); hlog("ok", { saved: n, keys: Object.keys(b || {}).slice(0, 12), arr: Object.fromEntries(Object.entries(b || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.length])) });
     return json({ ok: true, saved: n, message: n ? `✅ ${n} donnée${n > 1 ? "s" : ""} reçue${n > 1 ? "s" : ""} par On fait quoi ?` : "Rien de reconnu dans l'envoi" });
   }
   // ---------- 📅 Agenda : abonnement iCal (Google, Apple, Outlook) ----------
