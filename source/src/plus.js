@@ -123,7 +123,7 @@ const PRE_YEAR = 2026;
 function preOf(mid) { const m = member(mid); return Math.max(0, Math.round(+(m && m.pre) || 0)); }
 function trophyStats(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]), days = new Set(ls.map(l => l.date));
-  const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid), m = member(mid);
+  const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid).concat(cardioRuns(mid)), m = member(mid);
   const byWeek = {}; ls.forEach(l => { const k = dKey(monday(fromKey(l.date))); (byWeek[k] = byWeek[k] || new Set()).add(l.date); });
   const mealDays = new Set((state.meals || []).filter(x => x.mid === mid).map(x => x.day)).size;
   return { mid, n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };

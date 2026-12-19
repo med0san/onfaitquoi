@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:75-->
+<!--ofq-build:76-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1287,7 +1287,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 75;
+const BUILD = 76;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -3842,7 +3842,7 @@ const PRE_YEAR = 2026;
 function preOf(mid) { const m = member(mid); return Math.max(0, Math.round(+(m && m.pre) || 0)); }
 function trophyStats(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]), days = new Set(ls.map(l => l.date));
-  const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid), m = member(mid);
+  const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid).concat(cardioRuns(mid)), m = member(mid);
   const byWeek = {}; ls.forEach(l => { const k = dKey(monday(fromKey(l.date))); (byWeek[k] = byWeek[k] || new Set()).add(l.date); });
   const mealDays = new Set((state.meals || []).filter(x => x.mid === mid).map(x => x.day)).size;
   return { mid, n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
@@ -4634,6 +4634,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 76, d: "20 déc.", t: "Trophées de course", items: ["🏃 Les courses notées dans « Cardio » (tapis, course dehors) comptent maintenant pour 10 bornes, Semi-marathon et Marathonien", "⌚ Pareil pour les courses reçues de ta montre / Santé Connect", "🏅 Le trophée s'affiche à l'ouverture de l'appli si tu l'as déjà gagné"] },
   { v: 75, d: "19 déc.", t: "Séance sur mesure", items: ["🛠️ Tu ne veux pas suivre le programme ? Crée ta séance : coche tes machines, mets tes séries × reps (et ta charge si tu veux)", "🔎 Filtres Machines, Pecs, Dos, Épaules, Bras, Jambes, Abdos + recherche", "↕️ Change l'ordre, retire un exercice, modifie quand tu veux", "📅 Option : ton planning suit tes séances sur mesure au lieu du programme", "👉 Séance › « Faire une autre séance » › Créer ma séance sur mesure (ou en bas de l'écran Séance)"] },
   { v: 74, d: "19 déc.", t: "Nouvelle appli Android : tes pas tout seuls", items: ["📲 Nouvelle appli Android (v22) : installe-la par-dessus avec le bandeau, rien n'est perdu", "⚡ Santé Connect en 1 touche : pas, poids, sommeil, cardio et tes courses (Strava, Google Fit, Samsung Health, montre) arrivent tout seuls, sans autre appli à installer", "🔄 Envoi à chaque ouverture de l'appli, et toutes les heures si ton téléphone l'autorise", "📲 Les prochaines versions de l'appli Android s'installent en une touche, sans passer par Chrome"] },
   { v: 73, d: "19 déc.", t: "Santé plus réactive", items: ["❤️ La carte Santé se met à jour dès que tu reviens dans l'appli après une synchro (HC Webhook ou raccourci iPhone)"] },
@@ -7171,6 +7172,7 @@ function featAct(act, b) {
     case "cdtype": cdType = v; document.querySelectorAll('[data-act="cdtype"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); return true;
     case "cdsave": { const mn = Math.round(num($("#cd-min").value) || 0), km = num($("#cd-km").value) || 0; if (!(mn > 0 && mn < 600)) { toast("Entre la durée en minutes"); return true; }
       const m = member(state.me); m.cardio = (m.cardio || []).concat({ d: todayKey(), t: cdType, min: mn, km: km > 0 && km < 200 ? km : 0 }).slice(-200); touch(m); save(true); schedulePush(500);
+      try { checkTrophies(state.me); } catch (e) {}
       publish({ k: "evt", n: `🏃 ${m.name} a fait ${mn} min de ${(CARDIO.find(x => x[0] === cdType) || ["", cdType])[1].replace(/^\S+ /, "").toLowerCase()}${km ? ` (${fmt(km)} km)` : ""}` }).then(() => relayPush());
       closeSheet(null); toast("🏃 Cardio noté (+40 XP)"); hardRender(); return true; }
     case "adapt": (async () => { if (!(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); toast("🔁 Séance rattrapée aujourd'hui"); render(true); })(); return true;
@@ -11536,6 +11538,20 @@ function csRead() {
 }
 
 /* =================================================================
+   v76 : les courses notées dans « 🏃 Cardio » (tapis, course dehors)
+   et celles reçues de la montre / Santé Connect comptent pour les trophées
+   ================================================================= */
+function cardioRuns(mid) {
+  const m = member(mid), out = [];
+  ((m && m.cardio) || []).forEach(c => { if (c && (c.t === "tapis" || c.t === "course") && +c.km > 0 && +c.km < 200) out.push({ d: c.d, km: +c.km }); });
+  if (mid === state.me && typeof health !== "undefined" && health && health.days)
+    Object.entries(health.days).forEach(([d, o]) => ((o && o.ex) || []).forEach(e => { if (e && /run|course|jog|treadmill/i.test(String(e.t || "")) && +e.km > 0 && +e.km < 200) out.push({ d, km: +e.km }); }));
+  return out;
+}
+// au lancement : annonce un trophée gagné hors séance (cardio, montre…)
+setTimeout(() => { try { if (state.me && state.me !== "all" && member(state.me)) checkTrophies(state.me); } catch (e) {} }, 5000);
+
+/* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
    ================================================================= */
 let sheetRes = null;
@@ -11997,6 +12013,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:75-->
+<!--ofq-end:76-->
 </body>
 </html>

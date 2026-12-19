@@ -342,6 +342,7 @@ function featAct(act, b) {
     case "cdtype": cdType = v; document.querySelectorAll('[data-act="cdtype"]').forEach(x => x.setAttribute("aria-pressed", String(x.dataset.v === v))); return true;
     case "cdsave": { const mn = Math.round(num($("#cd-min").value) || 0), km = num($("#cd-km").value) || 0; if (!(mn > 0 && mn < 600)) { toast("Entre la durée en minutes"); return true; }
       const m = member(state.me); m.cardio = (m.cardio || []).concat({ d: todayKey(), t: cdType, min: mn, km: km > 0 && km < 200 ? km : 0 }).slice(-200); touch(m); save(true); schedulePush(500);
+      try { checkTrophies(state.me); } catch (e) {}
       publish({ k: "evt", n: `🏃 ${m.name} a fait ${mn} min de ${(CARDIO.find(x => x[0] === cdType) || ["", cdType])[1].replace(/^\S+ /, "").toLowerCase()}${km ? ` (${fmt(km)} km)` : ""}` }).then(() => relayPush());
       closeSheet(null); toast("🏃 Cardio noté (+40 XP)"); hardRender(); return true; }
     case "adapt": (async () => { if (!(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); toast("🔁 Séance rattrapée aujourd'hui"); render(true); })(); return true;
