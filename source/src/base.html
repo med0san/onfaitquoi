@@ -868,10 +868,12 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .eq-d:not([open]) > summary::after { transform: rotate(-90deg); }
 .eq-d { margin-bottom: 6px; } .eq-d[open] > summary { margin-bottom: 10px; }
 .hl-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; } .hl-g div { display: flex; flex-direction: column; } .hl-g b { font-size: 18px; } .hl-g span { font-size: 10px; color: var(--muted); }
+.hl-goal { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 10px; } .hl-goal i { display: block; height: 100%; background: linear-gradient(90deg, #4ade80, var(--lime)); }
+.hl-gl { display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; } .hl-gl button { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 10px; color: inherit; font: inherit; padding: 2px 8px; }
 .hl-bars { display: flex; gap: 6px; align-items: flex-end; height: 70px; margin-top: 10px; } .hl-bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; } .hl-bars i { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--lime), #6b8e4e); } .hl-bars small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
 .hl-url { margin-top: 4px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 11px; word-break: break-all; user-select: all; }
 .hl-steps { margin: 12px 0 0 18px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
-#hr-pill { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); right: 12px; z-index: 900; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 2px solid #555; background: rgba(10,10,10,.85); color: #fff; font: inherit; backdrop-filter: blur(6px); }
+#hr-pill { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); right: 12px; z-index: 40; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 2px solid #555; background: rgba(10,10,10,.85); color: #fff; font: inherit; backdrop-filter: blur(6px); }
 #hr-pill b { font-size: 18px; font-variant-numeric: tabular-nums; } #hr-pill small { font-size: 11px; opacity: .8; }
 .hr-heart { animation: hrb 1s ease-in-out infinite; display: inline-block; } @keyframes hrb { 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
 .hr-zones { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; gap: 2px; }

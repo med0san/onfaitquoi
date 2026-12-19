@@ -1,7 +1,7 @@
 # Construit l'appli : colle src/base.html + les fichiers JS en un seul index.html à la racine du dépôt.
 # Utilisation : python3 build.py   (depuis le dossier source/)
 import json, os, re
-BUILD = 69          # version de la page : monte de 1 à chaque mise à jour
+BUILD = 70          # version de la page : monte de 1 à chaque mise à jour
 APK = 21            # versionCode de l'APK installé : NE PAS changer (sinon tout le monde doit retélécharger l'APK)
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 FILES = ['vid.js','vid_street.js','tuto.js','sync.js','lab.js','plus.js','street.js','team.js','extra.js','chat.js','tools.js','profile.js','social.js','features.js','more.js','nav.js','update.js','faq.js','demo.js','calls.js','v49.js','v52.js','v60.js','v63.js','v65.js','v66.js','v67.js','v68.js']

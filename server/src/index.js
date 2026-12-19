@@ -970,6 +970,7 @@ export class DB extends DurableObject {
         { name: "pileouface", description: "Pile ou face" },
         { name: "fait", description: "Valider ta séance en 1 tap (compte relié)", options: [{ type: 4, name: "duree", description: "Durée en minutes" }] },
         { name: "ajoute", description: "Ajouter des points au défi de la semaine (compte relié)", options: [{ type: 4, name: "nombre", description: "Combien (100 max, validé par un pote au-delà de 50)", required: true }] },
+        { name: "connexions", description: "Brancher l'appli à Apple Santé, Health Connect, ton agenda…" },
         { name: "pas", description: "Le classement des pas de la semaine (santé branchée)" },
         { name: "meteo", description: "La météo à Villepinte pour le street ou le footing" },
         { name: "pfc", description: "Pierre-feuille-ciseaux contre le bot", options: [{ type: 3, name: "coup", description: "Ton coup", required: false, choices: [{ name: "Pierre ✊", value: "pierre" }, { name: "Feuille ✋", value: "feuille" }, { name: "Ciseaux ✌️", value: "ciseaux" }] }] },
@@ -1101,6 +1102,12 @@ export class DB extends DurableObject {
     const prs = (id, from) => logs.filter(l => l.date >= from).reduce((a, l) => a + (((l.prs || {})[id] || []).length), 0);
     const medal = i => ["🥇", "🥈", "🥉"][i] || "▫️";
 
+    if (cmd === "connexions") return { embeds: [{ color: 0x60A5FA, title: "🔌 Brancher l'appli à tes autres applis", description: [
+      "Dans l'appli : **Moi › 🔌 Connexions**", "",
+      "❤️ **Santé** : pas, poids, sommeil, cardio", "• iPhone / Apple Watch : avec l'appli **Raccourcis** (guide pas à pas dans l'appli)", "• Android (Samsung Health, Google Fit, Fitbit, Garmin) : avec **HC Webhook** et Health Connect", "",
+      "📅 **Agenda** Google, iPhone ou Outlook : tes séances, qui va à la salle, les défis, les anniversaires",
+      "💓 **Ceinture cardio Bluetooth** (Android, Chrome)", "📥 **Import** Hevy, Strong, Fitbod · 📤 **export** Excel / Google Sheets",
+      "🌦️ **Météo** pour le street (aussi `/meteo` ici)"].join("\n") }] };
     if (cmd === "pas") {
       const { people } = this.dTeam(), wk = weekKey(), L = Object.values(people).filter(p => p.steps && p.steps.wk === wk && p.steps.n > 0).sort((a, b) => b.steps.n - a.steps.n);
       return { embeds: [{ color: 0x4ADE80, title: "👟 Les pas de la semaine", description: (L.length ? L.slice(0, 10).map((p, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${p.name}** : ${p.steps.n.toLocaleString("fr-FR")} pas`).join("\n") : "Personne n'a encore partagé ses pas.") + "\n\n_Branche ta santé dans l'appli : Moi › 🔌 Connexions › ❤️ Santé, puis coche « Montrer mes pas »._" }] };
@@ -1150,7 +1157,7 @@ export class DB extends DurableObject {
       { name: "📊 Stats", value: "`/records` records de la salle\n`/classement` top semaine, mois ou année\n`/compare @pote` toi contre un pote\n`/flamme` flamme du groupe\n`/semaine` séances de la semaine\n`/profil` stats d'un membre\n`/stats` les chiffres du groupe" },
       { name: "📅 Orga", value: "`/salle` qui est à la salle\n`/qui` à la salle + prévu aujourd'hui\n`/jyvais 18h30` dire quand tu y vas\n`/chaud` sondage « qui est chaud ce soir ? »\n`/relance @pote` un 👋 sur son téléphone" },
       { name: "🎮 Fun", value: "`/quiz` question muscu, le plus rapide gagne\n`/roast @pote` une petite vanne\n`/pari @pote` qui fera le plus de séances\n`/seance` une séance au hasard\n`/motivation` une phrase pour se bouger\n`/pileouface`" },
-      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi (100 max)\n`/defi` le défi de la semaine\n`/duel @pote` duel de séances sur 7 jours\n`/seance-du-jour` une séance prête\n`/1rm` ton max estimé · `/jeux` champions des jeux · `/meteo` la météo · `/pas` les pas\n`/pfc` `/boule` `/blague` `/auhasard` pour rigoler\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
+      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi (100 max)\n`/defi` le défi de la semaine\n`/duel @pote` duel de séances sur 7 jours\n`/seance-du-jour` une séance prête\n`/1rm` ton max estimé · `/jeux` champions des jeux · `/meteo` la météo · `/pas` les pas\n`/connexions` brancher santé, agenda, montre\n`/pfc` `/boule` `/blague` `/auhasard` pour rigoler\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
       footer: { text: "/fait, /ajoute, /jyvais et /relance demandent d'avoir relié ton compte (Moi › Discord dans l'appli)" } }] };
 
     if (cmd === "records") {

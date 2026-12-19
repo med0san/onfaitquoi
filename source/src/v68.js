@@ -12,7 +12,7 @@ async function apiAuth(path, body, method) {
   const r = await fetch(OFQ_API + path, { method: method || (body ? "POST" : "GET"), headers: Object.assign({ "x-ofq-key": state.wkey || "" }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "err"); return j;
 }
-async function copyTxt(t, what) { try { await navigator.clipboard.writeText(t); toast(`📋 ${what || "Lien"} copié`); } catch (e) { prompt("Copie ce lien :", t); } }
+async function copyTxt(t, what) { try { await navigator.clipboard.writeText(t); toast(`📋 ${what || "Lien"} copié`); } catch (e) { try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(`📋 ${what || "Lien"} copié`); } catch (e2) { toast("Copie impossible : fais un appui long sur le lien"); } } }
 
 /* ---------- ❤️ Santé ---------- */
 let health = null, healthAt = 0;
@@ -49,6 +49,8 @@ function healthCard() {
   const src = { iphone: "Apple Santé", android: "Health Connect", app: "à la main" }[health.src] || "";
   return `<div class="card" id="hl-card"><div class="row between"><h3>❤️ Santé</h3><button type="button" class="chip-btn" data-act="hlguide">Réglages</button></div>
     <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>
+    ${(() => { const goal = state.stepGoal || 8000, p = Math.min(1, (today.steps || 0) / goal), streak = (() => { let n = 0; for (let i = days.length - 1; i >= 0; i--) { if ((days[i][1].steps || 0) >= goal) n++; else if (i < days.length - 1) break; } return n; })();
+      return `<div class="hl-goal"><i style="width:${(p * 100).toFixed(0)}%"></i></div><div class="hl-gl"><span>${p >= 1 ? "🎉 Objectif atteint" : `encore ${fmtInt(goal - (today.steps || 0))} pas`}</span>${streak > 1 ? `<span>🔥 ${streak} j de suite</span>` : ""}<button type="button" data-act="hlgoal">🎯 ${fmtInt(goal)}</button></div>`; })()}
     <div class="hl-g"><div><b>${fmtInt(today.steps || 0)}</b><span>pas aujourd'hui</span></div><div><b>${sl ? fmt(sl[1]) + " h" : "—"}</b><span>sommeil</span></div><div><b>${rh ? rh[1] : "—"}</b><span>cardio repos</span></div><div><b>${w ? fmt(w[1]) : "—"}</b><span>kg</span></div></div>
     <div class="hl-bars">${days.map(([d, v]) => `<div><i style="height:${Math.round((v.steps || 0) / max * 100)}%"></i><small>${DAYS_FR[fromKey(d).getDay()].slice(0, 1)}</small></div>`).join("")}</div>
     <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" data-act="hlshare"${state.stepsShare ? " checked" : ""}> Montrer mes pas de la semaine au groupe</label></div>`;
@@ -340,6 +342,7 @@ function v68Act(act, b) {
   switch (act) {
     case "hlon": healthOn(); return true;
     case "hlguide": healthGuide(); return true;
+    case "hlgoal": askText("Ton objectif de pas par jour ?", "Ex. 8000", String(state.stepGoal || 8000)).then(t => { const v = Math.round(num(t) || 0); if (v >= 1000 && v <= 50000) { state.stepGoal = v; save(true); softRender(); } else if (t) toast("Entre 1 000 et 50 000"); }); return true;
     case "hltab": state.hlTab = b.dataset.v; save(true); healthGuide(b.dataset.v); return true;
     case "hlcopy": copyTxt(HEALTH_URL(), "Lien santé"); return true;
     case "hlmanual": healthManual(); return true;

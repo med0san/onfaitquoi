@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:69-->
+<!--ofq-build:70-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -868,10 +868,12 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .eq-d:not([open]) > summary::after { transform: rotate(-90deg); }
 .eq-d { margin-bottom: 6px; } .eq-d[open] > summary { margin-bottom: 10px; }
 .hl-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; } .hl-g div { display: flex; flex-direction: column; } .hl-g b { font-size: 18px; } .hl-g span { font-size: 10px; color: var(--muted); }
+.hl-goal { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 10px; } .hl-goal i { display: block; height: 100%; background: linear-gradient(90deg, #4ade80, var(--lime)); }
+.hl-gl { display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; } .hl-gl button { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 10px; color: inherit; font: inherit; padding: 2px 8px; }
 .hl-bars { display: flex; gap: 6px; align-items: flex-end; height: 70px; margin-top: 10px; } .hl-bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; } .hl-bars i { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--lime), #6b8e4e); } .hl-bars small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
 .hl-url { margin-top: 4px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 11px; word-break: break-all; user-select: all; }
 .hl-steps { margin: 12px 0 0 18px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
-#hr-pill { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); right: 12px; z-index: 900; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 2px solid #555; background: rgba(10,10,10,.85); color: #fff; font: inherit; backdrop-filter: blur(6px); }
+#hr-pill { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); right: 12px; z-index: 40; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 2px solid #555; background: rgba(10,10,10,.85); color: #fff; font: inherit; backdrop-filter: blur(6px); }
 #hr-pill b { font-size: 18px; font-variant-numeric: tabular-nums; } #hr-pill small { font-size: 11px; opacity: .8; }
 .hr-heart { animation: hrb 1s ease-in-out infinite; display: inline-block; } @keyframes hrb { 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
 .hr-zones { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; gap: 2px; }
@@ -1265,7 +1267,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 69;
+const BUILD = 70;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4610,6 +4612,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 70, d: "19 déc.", t: "Objectif de pas", items: ["🎯 Objectif de pas par jour dans la carte Santé, avec ta série de jours réussis 🔥", "Sur Discord : /connexions explique comment brancher santé, agenda et montre", "💓 Le badge du cardio ne cache plus les fenêtres", "📋 Copier un lien marche sur tous les téléphones"] },
   { v: 69, d: "19 déc.", t: "Corrections et petits plus", items: ["🐛 Le bouton 🎲 Surprise remarche (il ne faisait plus rien depuis 2 versions)", "💓 Pendant le repos, avec une ceinture cardio : l'appli te dit quand tu as récupéré ✅", "📊 Ma semaine affiche aussi tes pas et ton sommeil si ta santé est branchée", "📥 Import depuis Fitbod en plus de Hevy et Strong", "Météo et santé : message clair si le réseau ne répond pas"] },
   { v: 68, d: "19 déc.", t: "Les connexions 🔌", items: ["❤️ Santé : tes pas, ton poids, ton sommeil et ton cardio arrivent tout seuls depuis Apple Santé (iPhone, Apple Watch, avec l'appli Raccourcis) ou Health Connect (Android : Samsung Health, Google Fit, Fitbit, Garmin…). Ton poids se met à jour seul dans Suivi", "👟 Les pas de la semaine du groupe (pour ceux qui veulent les montrer) + /pas sur Discord", "📅 Ton agenda Google, iPhone ou Outlook : tes séances, qui va à la salle, la fin des défis et les anniversaires, mis à jour tout seuls", "💓 Ceinture ou montre cardio en Bluetooth (Android) : tes battements en direct pendant la séance et tes zones", "📥 Importe ton historique Hevy ou Strong, 📤 exporte tes séances pour Excel ou Google Sheets", "📲 Partage ta story de séance et ta vidéo du mois direct sur Insta, Snap ou WhatsApp", "🌦️ La météo pour le street et le footing (Séance) + /meteo sur Discord", "🤖 Compteur de reps : touche l'écran avec le nez pour les pompes, ou laisse les capteurs compter tes squats", "👑 Le chef peut lancer un BeFit surprise", "🧹 Équipe et Moi rangés en sections qu'on peut replier, récupération plus compacte, heures du bot justes même en été, stories visibles seulement par le groupe"] },
   { v: 67, d: "18 déc.", t: "Les idées des meilleures applis", items: ["📸 BeFit : chaque jour à une heure surprise, tout le monde reçoit une notif et a 5 minutes pour poster sa photo, sans filtre (comme BeReal)", "🔋 Récupération muscle par muscle en % (comme Fitbod) + bouton ⚡ Séance sur mes muscles frais", "🏅 Rangs de force de Fer à 👑 Légende sur le développé couché, le squat, le soulevé de terre, les tractions et les pompes, avec le classement du groupe", "🎬 La vidéo animée de ton mois, faite dans ton téléphone : à poster en story ou à télécharger"] },
@@ -10896,7 +10899,7 @@ async function apiAuth(path, body, method) {
   const r = await fetch(OFQ_API + path, { method: method || (body ? "POST" : "GET"), headers: Object.assign({ "x-ofq-key": state.wkey || "" }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
   const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "err"); return j;
 }
-async function copyTxt(t, what) { try { await navigator.clipboard.writeText(t); toast(`📋 ${what || "Lien"} copié`); } catch (e) { prompt("Copie ce lien :", t); } }
+async function copyTxt(t, what) { try { await navigator.clipboard.writeText(t); toast(`📋 ${what || "Lien"} copié`); } catch (e) { try { const ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast(`📋 ${what || "Lien"} copié`); } catch (e2) { toast("Copie impossible : fais un appui long sur le lien"); } } }
 
 /* ---------- ❤️ Santé ---------- */
 let health = null, healthAt = 0;
@@ -10933,6 +10936,8 @@ function healthCard() {
   const src = { iphone: "Apple Santé", android: "Health Connect", app: "à la main" }[health.src] || "";
   return `<div class="card" id="hl-card"><div class="row between"><h3>❤️ Santé</h3><button type="button" class="chip-btn" data-act="hlguide">Réglages</button></div>
     <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>
+    ${(() => { const goal = state.stepGoal || 8000, p = Math.min(1, (today.steps || 0) / goal), streak = (() => { let n = 0; for (let i = days.length - 1; i >= 0; i--) { if ((days[i][1].steps || 0) >= goal) n++; else if (i < days.length - 1) break; } return n; })();
+      return `<div class="hl-goal"><i style="width:${(p * 100).toFixed(0)}%"></i></div><div class="hl-gl"><span>${p >= 1 ? "🎉 Objectif atteint" : `encore ${fmtInt(goal - (today.steps || 0))} pas`}</span>${streak > 1 ? `<span>🔥 ${streak} j de suite</span>` : ""}<button type="button" data-act="hlgoal">🎯 ${fmtInt(goal)}</button></div>`; })()}
     <div class="hl-g"><div><b>${fmtInt(today.steps || 0)}</b><span>pas aujourd'hui</span></div><div><b>${sl ? fmt(sl[1]) + " h" : "—"}</b><span>sommeil</span></div><div><b>${rh ? rh[1] : "—"}</b><span>cardio repos</span></div><div><b>${w ? fmt(w[1]) : "—"}</b><span>kg</span></div></div>
     <div class="hl-bars">${days.map(([d, v]) => `<div><i style="height:${Math.round((v.steps || 0) / max * 100)}%"></i><small>${DAYS_FR[fromKey(d).getDay()].slice(0, 1)}</small></div>`).join("")}</div>
     <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" data-act="hlshare"${state.stepsShare ? " checked" : ""}> Montrer mes pas de la semaine au groupe</label></div>`;
@@ -11224,6 +11229,7 @@ function v68Act(act, b) {
   switch (act) {
     case "hlon": healthOn(); return true;
     case "hlguide": healthGuide(); return true;
+    case "hlgoal": askText("Ton objectif de pas par jour ?", "Ex. 8000", String(state.stepGoal || 8000)).then(t => { const v = Math.round(num(t) || 0); if (v >= 1000 && v <= 50000) { state.stepGoal = v; save(true); softRender(); } else if (t) toast("Entre 1 000 et 50 000"); }); return true;
     case "hltab": state.hlTab = b.dataset.v; save(true); healthGuide(b.dataset.v); return true;
     case "hlcopy": copyTxt(HEALTH_URL(), "Lien santé"); return true;
     case "hlmanual": healthManual(); return true;
@@ -11710,6 +11716,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:69-->
+<!--ofq-end:70-->
 </body>
 </html>

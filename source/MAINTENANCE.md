@@ -8,7 +8,7 @@ Ce dossier contient tout le code source. Avec lui, toi (ou une IA comme Claude, 
 |---|---|
 | `index.html` (racine) | L'appli **construite** (un seul fichier). C'est ce que GitHub Pages sert sur https://med0san.github.io/onfaitquoi/. Ne pas le modifier à la main. |
 | `source/src/base.html` | Le squelette : HTML, CSS et le cœur de l'appli (séance, écrans). |
-| `source/src/*.js` | Les fonctions, par fichier. Les plus récents : `v49.js`, `v52.js`, `v60.js`, `v63.js`. |
+| `source/src/*.js` | Les fonctions, par fichier. Les plus récents : `v63.js` (stories, chef), `v65.js`/`v66.js` (salle de jeux), `v67.js` (BeFit, récupération, rangs, vidéo du mois), `v68.js` (connexions). |
 | `source/src/extra.js` | Contient le `CHANGELOG` (les nouveautés affichées dans l'appli et sur Discord). |
 | `source/build.py` | Colle tout en un seul `index.html` à la racine. |
 | `source/postupd.py` | Poste la dernière nouveauté dans le salon Discord #update-log. |
@@ -41,10 +41,26 @@ Pour une IA : donne-lui ce fichier, le dossier `source/` et `server/`, et demand
 - Après avoir ajouté une commande Discord dans `server/src/index.js`, il faut l'enregistrer : ouvrir
   `https://onfaitquoi.mohamedetsonordinateur.workers.dev/api/discord?step=commands&tok=<jeton admin>`
 
+## Les connexions (santé, agenda…)
+
+- **Santé** : chaque membre crée dans l'appli (Moi › Connexions › Santé) un lien perso du type
+  `https://onfaitquoi.mohamedetsonordinateur.workers.dev/api/health/VILLEPINTE/<membre>?t=<clé>`.
+  - iPhone : un raccourci de l'appli Raccourcis envoie en POST un JSON `{ "steps": 8432, "weight": 77.6, "sleep": 7.5, "rhr": 58, "kcal": 450 }`.
+  - Android : l'appli HC Webhook (Health Connect) envoie son format à elle (listes `steps`, `weight`, `sleep`…) : le serveur comprend les deux.
+- **Agenda** : lien iCal perso `…/api/ics/VILLEPINTE/<membre>.ics?t=<clé>` (créé dans l'appli).
+- **Météo** : Open-Meteo, gratuit et sans clé.
+- Google Fit est arrêté par Google ; Health Connect ne marche que dans une appli installée, d'où HC Webhook. Strava demande un abonnement développeur payant : pas branché.
+
+## Les tests
+
+- `source/tests/fuzz.mjs` clique sur tous les boutons de tous les écrans et liste les erreurs : à lancer après chaque gros changement.
+- `source/tests/audit.mjs` vérifie que rien ne déborde de l'écran sur 3 tailles de téléphone.
+- Les tests tournent avec Playwright et un serveur local (`wrangler dev`) ; les chemins sont ceux de l'ancien poste de travail, à adapter.
+
 ## Les choses de chef (sans code)
 
 Dans l'appli : **Moi › 👑 Panneau du chef** (visible seulement par le chef du groupe) :
-remettre un score de défi à zéro, régler les séances d'avant l'appli, poster une annonce avec le bot, voir qui a relié son Discord.
+remettre un score de défi à zéro, régler les séances d'avant l'appli, lancer un BeFit surprise, poster une annonce avec le bot, voir qui a relié son Discord.
 
 ## Ce qu'il ne faut jamais faire
 

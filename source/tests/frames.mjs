@@ -3,7 +3,7 @@ const O = '/home/claude/promo';
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const p = await (await b.newContext({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 })).newPage();
 const css = `*{margin:0;box-sizing:border-box}body{width:1080px;height:1920px;background:radial-gradient(120% 80% at 50% 0%,#24361a 0%,#0b0b0c 60%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;overflow:hidden;position:relative}
-.cap{position:absolute;top:110px;left:70px;right:70px;text-align:center}.cap .k{color:#c6f19d;font-weight:800;font-size:34px;letter-spacing:4px}.cap h1{font-size:66px;line-height:1.12;font-weight:850;margin-top:18px}
+.cap{position:absolute;top:110px;left:70px;right:70px;text-align:center}.cap .k{color:#c6f19d;font-weight:800;font-size:34px;letter-spacing:4px}.cap h1{font-size:60px;line-height:1.12;font-weight:850;margin-top:18px}
 .ph{position:absolute;left:50%;top:420px;transform:translateX(-50%);width:760px;height:1440px;border-radius:64px;background:#000;border:14px solid #1e2420;box-shadow:0 30px 90px rgba(0,0,0,.6),0 0 0 2px #39453a;overflow:hidden}
 .ph img{width:100%;height:100%;object-fit:cover;object-position:top}
 .big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:80px}`;
@@ -14,6 +14,10 @@ const S = [
   ['s03', 's3_story', 'STORIES', 'Tes potes à la salle,<br>pendant 24 h 💪'],
   ['s04', 's9_recov', 'RÉCUPÉRATION 🔋', 'Quels muscles sont prêts ?<br>L\'appli te le dit'],
   ['s05', 's10_ranks', 'RANGS DE FORCE 🏅', 'De Fer à 👑 Légende,<br>qui est le plus fort ?'],
+  ['s05b', 's11_health', 'SANTÉ ❤️', 'Apple Santé, Samsung, Garmin<br>arrivent tout seuls'],
+  ['s05c', 's12_agenda', 'AGENDA 📅', 'Tes séances dans Google<br>ou ton agenda iPhone'],
+  ['s05d', 's13_meteo', 'CARDIO 💓 + MÉTÉO 🌦️', 'Ta ceinture cardio en direct,<br>la météo pour le street'],
+  ['s05e', 's14_reps', 'COMPTEUR 🤖', 'Touche l\'écran avec le nez,<br>l\'appli compte tes pompes'],
   ['s06', 's5_arcade', 'SALLE DE JEUX 🕹️', '16 jeux pour<br>le temps de repos'],
   ['s07', 's7_flappy', 'FLAPPY HALTÈRE 🏋️', 'Et 15 autres jeux<br>pour le repos'],
   ['s08', 's8_wgame', 'JEU DE LA SEMAINE 🏆', 'Le champion est annoncé<br>sur Discord le dimanche'],
