@@ -108,7 +108,7 @@ document.addEventListener("change", async e => {
   if (!e.target || e.target.id !== "bf-file") return;
   const f = e.target.files && e.target.files[0]; e.target.value = ""; if (!f) return;
   toast("📸 Envoi du BeFit…");
-  try { const blob = await shrinkImage(f, 1440, .84), id = await uploadMedia(blob, "image/jpeg"); await storyPost({ add: { media: id, kind: "image", cap: befitLive() ? "📸 BeFit" : "📸 BeFit (en retard)", befit: 1 } });
+  try { const sr = await shrinkImage(f, 1440, .84), id = await uploadMedia(sr.blob, sr.blob.type || "image/jpeg"); await storyPost({ add: { media: id, kind: "image", cap: befitLive() ? "📸 BeFit" : "📸 BeFit (en retard)", befit: 1 } });
     state.storyN = (state.storyN || 0) + 1; save(true); profTouch({ storyN: state.storyN }); toast(befitLive() ? "📸 BeFit posté à l'heure ⏱️" : "📸 BeFit posté (en retard)"); softRender(); }
   catch (er) { toast("Pas envoyé : vérifie ta connexion"); }
 });

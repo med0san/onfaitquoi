@@ -53,6 +53,9 @@ function healthCard() {
       return `<div class="hl-goal"><i style="width:${(p * 100).toFixed(0)}%"></i></div><div class="hl-gl"><span>${p >= 1 ? "🎉 Objectif atteint" : `encore ${fmtInt(goal - (today.steps || 0))} pas`}</span>${streak > 1 ? `<span>🔥 ${streak} j de suite</span>` : ""}<button type="button" data-act="hlgoal">🎯 ${fmtInt(goal)}</button></div>`; })()}
     <div class="hl-g"><div><b>${fmtInt(today.steps || 0)}</b><span>pas aujourd'hui</span></div><div><b>${sl ? fmt(sl[1]) + " h" : "—"}</b><span>sommeil</span></div><div><b>${rh ? rh[1] : "—"}</b><span>cardio repos</span></div><div><b>${w ? fmt(w[1]) : "—"}</b><span>kg</span></div></div>
     <div class="hl-bars">${days.map(([d, v]) => `<div><i style="height:${Math.round((v.steps || 0) / max * 100)}%"></i><small>${DAYS_FR[fromKey(d).getDay()].slice(0, 1)}</small></div>`).join("")}</div>
+    ${(() => { const ex = Object.entries(health.days || {}).flatMap(([d, o]) => (o.ex || []).map(e => Object.assign({ d }, e))).sort((a, b) => (a.s < b.s ? 1 : -1)).slice(0, 3);
+      const T = t => ({ running: "🏃 Course", walking: "🚶 Marche", biking: "🚴 Vélo", cycling: "🚴 Vélo", swimming: "🏊 Natation", hiking: "🥾 Rando", strength_training: "🏋️ Muscu", weightlifting: "🏋️ Muscu", football: "⚽ Foot", soccer: "⚽ Foot", basketball: "🏀 Basket", yoga: "🧘 Yoga" })[String(t || "").toLowerCase().replace(/^exercise_type_/, "")] || "🏅 " + String(t || "Activité").replace(/_/g, " ").toLowerCase();
+      return ex.length ? `<p class="lbl" style="margin-top:12px">Activités reçues (Strava, Fit, montre…)</p>${ex.map(e => `<div class="row between small" style="padding:3px 0"><span>${esc(T(e.t))}</span><span class="muted">${e.km ? fmt(e.km) + " km · " : ""}${e.min} min · ${esc(DAYS_FR[fromKey(e.d).getDay()])}</span></div>`).join("")}` : ""; })()}
     <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" data-act="hlshare"${state.stepsShare ? " checked" : ""}> Montrer mes pas de la semaine au groupe</label></div>`;
 }
 async function healthOn() {
@@ -74,8 +77,8 @@ function healthGuide(tabSel) {
       <li>Lance-le une fois : l'appli doit afficher « ✅ données reçues ».</li>
       <li>Onglet <b>Automatisation</b> › <b>Heure de la journée</b> (ex. 21 h, tous les jours) › <b>Exécuter immédiatement</b> › ton raccourci. C'est fait, tout arrive seul chaque soir.</li></ol>`
     : `<ol class="hl-steps">
-      <li>Vérifie que ton appli de santé (Samsung Health, Google Fit, Fitbit, Garmin…) envoie ses données à <b>Health Connect</b> (Paramètres › Health Connect).</li>
-      <li>Installe <b>HC Webhook</b> (« Health Connect Webhook ») depuis le Play Store, ou sa version gratuite sur GitHub (mcnaveen/health-connect-webhook).</li>
+      <li><b>Google Fit</b> : sur l'accueil de Fit, touche <b>« Synchroniser Fit avec Santé Connect » › Commencer</b>. <b>Samsung Health</b> : Paramètres › Santé Connect. <b>Strava</b> : Vous › ⚙️ › Gérer les applis et appareils › Health Connect (tes courses arriveront aussi).</li>
+      <li>Installe <b>HC Webhook</b> (« Health Connect Webhook »). Sur le Play Store elle peut être payante ; elle est gratuite via l'appli <b>Obtainium</b> (ajoute github.com/mcnaveen/health-connect-webhook).</li>
       <li>Autorise : <b>Pas, Poids, Sommeil, Fréquence cardiaque au repos, Calories actives, Exercice</b>.</li>
       <li>Ajoute un webhook : colle ton lien perso.</li>
       <li>Choisis une synchro automatique (toutes les heures, par exemple), puis <b>Synchroniser maintenant</b> pour tester.</li></ol>

@@ -5,6 +5,7 @@
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 72, d: "19 déc.", t: "Stories réparées", items: ["🐛 Les photos des stories, du BeFit et des preuves de défi ne s'envoyaient pas (on voyait un écran noir) : c'est réparé, repostez vos stories", "🏃 Tes courses Strava, Google Fit ou de ta montre apparaissent dans la carte Santé (via Santé Connect, sans abonnement Strava)", "Guide Android plus clair pour Google Fit, Samsung Health et Strava"] },
   { v: 71, d: "19 déc.", t: "Rappels de séance", items: ["⏰ Quand tu prévois ta séance dans « Qui va à la salle ? », tu reçois un rappel 45 min avant, et tes potes sont prévenus que tu y vas", "📅 Bouton pour mettre ta séance prévue dans ton agenda, avec une alerte 30 min avant"] },
   { v: 70, d: "19 déc.", t: "Objectif de pas", items: ["🎯 Objectif de pas par jour dans la carte Santé, avec ta série de jours réussis 🔥", "Sur Discord : /connexions explique comment brancher santé, agenda et montre", "💓 Le badge du cardio ne cache plus les fenêtres", "📋 Copier un lien marche sur tous les téléphones"] },
   { v: 69, d: "19 déc.", t: "Corrections et petits plus", items: ["🐛 Le bouton 🎲 Surprise remarche (il ne faisait plus rien depuis 2 versions)", "💓 Pendant le repos, avec une ceinture cardio : l'appli te dit quand tu as récupéré ✅", "📊 Ma semaine affiche aussi tes pas et ton sommeil si ta santé est branchée", "📥 Import depuis Fitbod en plus de Hevy et Strong", "Météo et santé : message clair si le réseau ne répond pas"] },

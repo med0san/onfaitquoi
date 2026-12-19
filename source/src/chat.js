@@ -637,6 +637,7 @@ function mediaHtml(m) {
   return `<div class="msg-vid" style="${ratio}" data-act="noop"><video src="${esc(src)}"${poster ? ` poster="${esc(poster)}"` : ""} controls playsinline preload="${poster ? "none" : "metadata"}"></video>${md.dur ? `<span class="vdur">${Math.floor(md.dur / 60)}:${String(Math.round(md.dur % 60)).padStart(2, "0")}</span>` : ""}</div>`;
 }
 async function uploadMedia(blob, type, onProg) {
+  if (!(blob instanceof Blob) || !blob.size) throw new Error("upload: pas de fichier");
   const id = mediaId(), size = blob.size, total = Math.max(1, Math.ceil(size / MEDIA_PART));
   for (let p = 0; p < total; p++) {
     const part = blob.slice(p * MEDIA_PART, Math.min(size, (p + 1) * MEDIA_PART));

@@ -44,7 +44,7 @@ async function defiProofGo(id) {
   const btn = document.querySelector('[data-act="dfpgo"]'); if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
   try {
     let blob = dfpFile, type = dfpFile.type || "video/mp4";
-    if (type.startsWith("image") && type !== "image/gif") { blob = await shrinkImage(dfpFile, 1280); type = "image/jpeg"; }
+    if (type.startsWith("image") && type !== "image/gif") { blob = (await shrinkImage(dfpFile, 1280)).blob; type = "image/jpeg"; }
     const mid = await uploadMedia(blob, type, p => { if (btn) btn.textContent = `Envoi… ${Math.round(p * 100)} %`; });
     proofKind[mid] = type.startsWith("video") ? "video" : "image"; state.proofKind = Object.assign({}, state.proofKind, { [mid]: proofKind[mid] }); save(true);
     closeSheet(null); dfpFile = null;
@@ -109,8 +109,8 @@ async function storySend() {
   if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
   try {
     let blob = d.f, type = d.f.type || (d.video ? "video/mp4" : "image/jpeg"), w = 0, h = 0;
-    if (!d.video && type !== "image/gif") { blob = await shrinkImage(d.f, 1440, .84); type = "image/jpeg"; }
-    if (!d.video) { try { const i = await loadImg(d.url); w = i.naturalWidth; h = i.naturalHeight; } catch (e) {} }
+    if (!d.video && type !== "image/gif") { const r = await shrinkImage(d.f, 1440, .84); blob = r.blob; w = r.w; h = r.h; type = blob.type || "image/jpeg"; }
+    if (!d.video && !w) { try { const i = await loadImg(d.url); w = i.naturalWidth; h = i.naturalHeight; } catch (e) {} }
     const id = await uploadMedia(blob, type, p => { if (btn) btn.textContent = `Envoi… ${Math.round(p * 100)} %`; });
     await storyPost({ add: { media: id, kind: d.video ? "video" : "image", cap, w, h } });
     closeSheet(null); URL.revokeObjectURL(d.url); stDraft = null; toast("📸 Story publiée pour 24 h");
@@ -138,7 +138,7 @@ function storyShow() {
   const rx = Object.entries(x.rx || {});
   el.innerHTML = `<div class="stv-bars">${peers.map((_, j) => `<i><b style="width:${j < k ? 100 : 0}%"></b></i>`).join("")}</div>
     <div class="stv-head"><span>${avatar(m)}</span><b>${esc(mine ? "Toi" : m.name)}</b><small>${esc(relTime(x.at))}${x.befit === "ontime" ? " · ⏱️ BeFit à l'heure" : x.befit === "late" ? " · BeFit en retard" : ""}</small><button type="button" class="stv-x" data-stv="close" aria-label="Fermer">✕</button></div>
-    <div class="stv-media">${x.kind === "video" ? `<video id="stv-vid" src="${esc(src)}" playsinline autoplay></video>` : `<img src="${esc(src)}" alt="">`}</div>
+    <div class="stv-media">${x.kind === "video" ? `<video id="stv-vid" src="${esc(src)}" playsinline autoplay onerror="this.outerHTML='<p class=&quot;stv-miss&quot;>Vidéo indisponible 😕</p>'"></video>` : `<img src="${esc(src)}" alt="" onerror="this.outerHTML='<p class=&quot;stv-miss&quot;>Photo indisponible 😕<br><small>elle n\'a pas fini d\'être envoyée</small></p>'">`}</div>
     <button type="button" class="stv-tap l" data-stv="prev" aria-label="Précédente"></button><button type="button" class="stv-tap r" data-stv="next" aria-label="Suivante"></button>
     ${x.cap ? `<p class="stv-cap">${esc(x.cap)}</p>` : ""}
     <div class="stv-foot">${mine ? `<span class="stv-views">👁️ ${(x.views || []).length ? (x.views || []).map(v => esc((member(v) || {}).name || "?")).join(", ") : "Pas encore vue"}${rx.length ? ` · ${rx.map(([v, e]) => e).join(" ")}` : ""}</span><button type="button" class="stv-del" data-stv="del">🗑️</button>`
