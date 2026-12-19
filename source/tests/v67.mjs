@@ -31,7 +31,7 @@ const M = await phone('med', 'med', '2580');
 const I = await phone('ilyes', 'ilyes', '1357');
 for (const p of [M, I]) await p.evaluate(() => { window.secretCheck = () => {}; });
 for (const p of [M, I]) await p.evaluate(() => { window.secretCheck = () => {}; });
-await M.evaluate(() => { const y = Date.now() - 20 * 36e5; state.logs.push({ id: uid(), grp: uid(), by: 'med', date: dKey(new Date(y)), ts: y, sessionId: 'pushA', name: 'Push A', entries: { med: { dc_barre: [{ kg: 80, reps: 8 }, { kg: 85, reps: 6 }, { kg: 85, reps: 5 }], squat_barre: [{ kg: 100, reps: 5 }], tractions_bw: [{ kg: 0, reps: 9 }] } }, prs: {} }); meM().weights = [{ d: todayKey(), kg: 78 }]; go('seance'); render(true); }); await M.waitForTimeout(300);
+await M.evaluate(() => { const y = Date.now() - 20 * 36e5; state.logs.push({ id: uid(), grp: uid(), by: 'med', date: dKey(new Date(y)), ts: y, sessionId: 'pushA', name: 'Push A', entries: { med: { dc_barre: [{ kg: 80, reps: 8 }, { kg: 85, reps: 6 }, { kg: 85, reps: 5 }], squat_barre: [{ kg: 100, reps: 5 }], tractions_bw: [{ kg: 0, reps: 9 }] } }, prs: {} }); meM().weights = [{ d: todayKey(), kg: 78 }]; state.recovOpen = true; go('seance'); render(true); }); await M.waitForTimeout(300);
 log('recov', await M.evaluate(() => { const r = recoveryOf('med'); return [r.chest, r.quads, r.back, r.biceps, !!document.querySelector('.recov')]; }));
 await M.evaluate(() => { confirmDrop = async () => true; }); await M.click('[data-act="freshgo"]'); await M.waitForTimeout(500);
 log('fresh', await M.evaluate(() => [state.draft && state.draft.sessionId, (SESSIONS.c_fresh || {}).ex]));

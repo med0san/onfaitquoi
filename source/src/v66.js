@@ -148,7 +148,7 @@ async function sessStoryGo() {
     openSheet(`<p class="eyebrow">Ta séance</p><h3 id="sheet-h" style="margin-top:6px">📸 Ta story est prête</h3>
       <div class="st-prev"><img src="${url}" alt="Résumé de la séance"></div>
       <input class="input" id="st-cap" maxlength="120" placeholder="Une légende ? (facultatif)" style="margin-top:10px">
-      <div class="acts"><button type="button" class="btn primary" data-act="stsend">Publier pour le groupe</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+      <div class="acts"><button type="button" class="btn primary" data-act="stsend">Publier pour le groupe</button><button type="button" class="btn ghost" data-act="sharest">📲 Insta, Snap, WhatsApp…</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
     stDraft = { f: new File([blob], "seance.jpg", { type: "image/jpeg" }), video: false, url, sess: true };
   } catch (e) { toast("Image pas créée"); }
 }

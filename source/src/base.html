@@ -846,6 +846,9 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .wrec-g .up { color: #4ade80; } .wrec-g .down { color: #f87171; }
 .arc-week { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; border: 1px solid rgba(250, 204, 21, .4); background: rgba(250, 204, 21, .08); color: inherit; font: inherit; cursor: pointer; }
 .arc-week small { color: var(--muted); font-size: 11px; }
+.recov > summary { list-style: none; cursor: pointer; } .recov > summary::-webkit-details-marker { display: none; }
+.recov-sum { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; } .recov-sum span { font-size: 12px; padding: 3px 9px; border-radius: 12px; border: 1px solid; } .recov-sum small { margin-left: auto; font-size: 11px; }
+.recov[open] .recov-sum small { display: none; }
 .recov-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 10px; }
 .recov-g div { display: grid; grid-template-columns: 1fr 40px; align-items: center; font-size: 12px; }
 .recov-g i { grid-column: 1 / 3; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; order: 3; } .recov-g i b { display: block; height: 100%; }
@@ -856,6 +859,29 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 @keyframes bfp { 50% { box-shadow: 0 0 0 4px rgba(250, 204, 21, .18); } }
 .befit-t { text-align: center; font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; color: #facc15; margin: 6px 0; }
 .vid-prev { margin-top: 10px; max-width: 280px; margin-left: auto; margin-right: auto; }
+.eq-d > summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.eq-d > summary::-webkit-details-marker { display: none; }
+.eq-d > summary .eq-sec { flex: 1; margin: 0; }
+.eq-d > summary { margin-top: 26px; }
+.eq-d > summary small { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; }
+.eq-d > summary::after { content: "⌄"; color: var(--muted); font-size: 16px; transition: transform .2s; margin-left: 4px; }
+.eq-d:not([open]) > summary::after { transform: rotate(-90deg); }
+.eq-d { margin-bottom: 6px; } .eq-d[open] > summary { margin-bottom: 10px; }
+.hl-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; } .hl-g div { display: flex; flex-direction: column; } .hl-g b { font-size: 18px; } .hl-g span { font-size: 10px; color: var(--muted); }
+.hl-bars { display: flex; gap: 6px; align-items: flex-end; height: 70px; margin-top: 10px; } .hl-bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; } .hl-bars i { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--lime), #6b8e4e); } .hl-bars small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.hl-url { margin-top: 4px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 11px; word-break: break-all; user-select: all; }
+.hl-steps { margin: 12px 0 0 18px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
+#hr-pill { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); right: 12px; z-index: 900; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 2px solid #555; background: rgba(10,10,10,.85); color: #fff; font: inherit; backdrop-filter: blur(6px); }
+#hr-pill b { font-size: 18px; font-variant-numeric: tabular-nums; } #hr-pill small { font-size: 11px; opacity: .8; }
+.hr-heart { animation: hrb 1s ease-in-out infinite; display: inline-block; } @keyframes hrb { 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
+.hr-zones { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; gap: 2px; }
+.hr-big { text-align: center; font-size: 72px; font-weight: 800; margin: 14px 0 4px; font-variant-numeric: tabular-nums; } .hr-big small { font-size: 20px; color: var(--muted); }
+.met-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 10px; text-align: center; } .met-row div { display: flex; flex-direction: column; gap: 2px; font-size: 12px; } .met-row span { font-size: 20px; } .met-row small { font-size: 10px; color: var(--muted); } .met-row .rain { color: #60a5fa; }
+.rc-tap { margin-top: 10px; min-height: 46vh; border-radius: 24px; border: 2px dashed var(--lime); background: rgba(198,241,157,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.rc-n { text-align: center; font-size: 96px; font-weight: 900; color: var(--lime); margin: 10px 0; font-variant-numeric: tabular-nums; }
+.conn-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.conn-g > * { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.02); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.conn-g span { font-size: 24px; } .conn-g b { font-size: 13px; } .conn-g small { font-size: 10px; color: var(--muted); }
 /* v63 */
 .dfp { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(250, 204, 21, .08); border: 1px solid rgba(250, 204, 21, .25); }
 .dfp-r, .dfh-r { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -1689,7 +1715,7 @@ function viewSeance() {
   h += installBanner();
   h += notifBanner();
   secretCheck();
-  h += guideCard() + sessStoryCard() + begCard() + recoveryCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
+  h += guideCard() + sessStoryCard() + begCard() + hrCard() + meteoCard() + recoveryCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 

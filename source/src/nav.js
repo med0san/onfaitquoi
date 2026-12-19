@@ -20,7 +20,7 @@ function seanceTools() {
     T("fpqr", "🎫", "Mon QR"), T("chrono", "⏱️", "Chrono", false, 'data-t="0"'), T("plates", "🏋️", "Disques"),
     duoOn() ? "" : T("duo", "🤝", "Duo"), T("orm", "📈", "Mon max"),
     state.draft && state.draft.date === todayKey() && !doneToday() ? T("crowd", "🏟️", "Salle pleine") : "",
-    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"),
+    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("repcount", "🤖", "Compteur"), HR_OK() ? T(hr ? "hrsheet" : "hrgo", "💓", hr ? "Cardio ✓" : "Cardio", !!hr) : "", T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"),
     T("streetopen", "🏙️", "Street"), T("home", "🏠", "Maison"), T("progview", "🧠", "Programme")
   ].filter(Boolean);
   return `<div class="card tools-card"><div class="tool-grid">${tiles.join("")}</div></div>`;
@@ -35,15 +35,23 @@ function viewEquipe() {
     <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
   h += teamStrip() + befitCard() + storyRow() + bdayCard() + flameCard() + wrapCard();
   // 1. ce qui se passe maintenant
-  h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard();   // covoiturage caché (jamais utilisé)
+  h += eqSec("now", "📍 Maintenant", liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard());   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
-  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + weekGameCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
+  h += eqSec("defis", "🏆 Défis et jeux", adventCard() + defiCard() + campCard() + weekGameCard() + stepsTeamCard() + rivalCard() + pronoCard() + mvpCard());
+  h += eqSec("classe", "📊 Classements", seasonCard() + xpBoard() + leaderboard() + teamBadgesCard());
   // 3. la vie du groupe
-  h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard();
+  h += eqSec("groupe", "👥 Le groupe", recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard());
   const others = teamMembers().filter(m => m.id !== state.me);
   if (others.length) h += `<details class="acc"><summary><b>Les membres en détail</b><span class="small muted">objectifs, poids, records</span></summary><div class="body">${others.map(m => memberAcc(m, 1)).join("")}</div></details>`;
   return h;
 }
+// sections repliables d'Équipe (on se souvient de celles fermées), cachées quand elles sont vides
+function eqSec(id, title, html) {
+  if (!html || !html.replace(/<[^>]*>|\s|&nbsp;/g, "")) return "";
+  const n = (html.match(/class="card[ "]/g) || []).length, closed = (state.eqFold || {})[id];
+  return `<details class="eq-d" data-sec="${id}"${closed ? "" : " open"}><summary><h2 class="eq-sec">${title}</h2>${n > 1 ? `<small>${n}</small>` : ""}</summary>${html}</details>`;
+}
+document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.classList || !d.classList.contains("eq-d")) return; const v = !d.open; if (!!(state.eqFold || {})[d.dataset.sec] === v) return; state.eqFold = Object.assign({}, state.eqFold, { [d.dataset.sec]: v }); save(true); }, true);
 function teamStrip() {
   const list = teamMembers();
   return `<div class="team-strip">${list.map(m => { const st = memberToday(m.id), a = availOf(m); const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : "";

@@ -698,7 +698,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && is
 /* =================================================================
    Morceaux ajoutés dans les pages
    ================================================================= */
-function v49Moi() { return chefCard() + weekRecap() + vidCard() + ranksCard() + wheelCard() + goalsCard() + vacCard() + bdayMoiCard() + dlinkCard() + progCard() + liftedCard(); }
+function v49Moi() {
+  return chefCard() + eqSec("m_prog", "📊 Mes progrès", weekRecap() + ranksCard() + goalsCard() + progCard() + liftedCard() + vidCard())
+    + eqSec("m_conn", "🔌 Connexions", connCard() + healthCard() + dlinkCard())
+    + eqSec("m_fun", "🎉 Pour le fun", wheelCard() + bdayMoiCard() + vacCard());
+}
 
 /* =================================================================
    Actions

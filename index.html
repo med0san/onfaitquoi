@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:67-->
+<!--ofq-build:68-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -846,6 +846,9 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .wrec-g .up { color: #4ade80; } .wrec-g .down { color: #f87171; }
 .arc-week { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 10px; border-radius: 16px; border: 1px solid rgba(250, 204, 21, .4); background: rgba(250, 204, 21, .08); color: inherit; font: inherit; cursor: pointer; }
 .arc-week small { color: var(--muted); font-size: 11px; }
+.recov > summary { list-style: none; cursor: pointer; } .recov > summary::-webkit-details-marker { display: none; }
+.recov-sum { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 8px; } .recov-sum span { font-size: 12px; padding: 3px 9px; border-radius: 12px; border: 1px solid; } .recov-sum small { margin-left: auto; font-size: 11px; }
+.recov[open] .recov-sum small { display: none; }
 .recov-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 10px; }
 .recov-g div { display: grid; grid-template-columns: 1fr 40px; align-items: center; font-size: 12px; }
 .recov-g i { grid-column: 1 / 3; height: 6px; border-radius: 4px; background: var(--line); overflow: hidden; order: 3; } .recov-g i b { display: block; height: 100%; }
@@ -856,6 +859,29 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 @keyframes bfp { 50% { box-shadow: 0 0 0 4px rgba(250, 204, 21, .18); } }
 .befit-t { text-align: center; font-size: 46px; font-weight: 800; font-variant-numeric: tabular-nums; color: #facc15; margin: 6px 0; }
 .vid-prev { margin-top: 10px; max-width: 280px; margin-left: auto; margin-right: auto; }
+.eq-d > summary { list-style: none; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.eq-d > summary::-webkit-details-marker { display: none; }
+.eq-d > summary .eq-sec { flex: 1; margin: 0; }
+.eq-d > summary { margin-top: 26px; }
+.eq-d > summary small { font-size: 11px; color: var(--muted); border: 1px solid var(--line); border-radius: 10px; padding: 1px 7px; }
+.eq-d > summary::after { content: "⌄"; color: var(--muted); font-size: 16px; transition: transform .2s; margin-left: 4px; }
+.eq-d:not([open]) > summary::after { transform: rotate(-90deg); }
+.eq-d { margin-bottom: 6px; } .eq-d[open] > summary { margin-bottom: 10px; }
+.hl-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; } .hl-g div { display: flex; flex-direction: column; } .hl-g b { font-size: 18px; } .hl-g span { font-size: 10px; color: var(--muted); }
+.hl-bars { display: flex; gap: 6px; align-items: flex-end; height: 70px; margin-top: 10px; } .hl-bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; } .hl-bars i { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--lime), #6b8e4e); } .hl-bars small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.hl-url { margin-top: 4px; padding: 10px; border-radius: 12px; background: rgba(0,0,0,.35); border: 1px solid var(--line); font-family: ui-monospace, monospace; font-size: 11px; word-break: break-all; user-select: all; }
+.hl-steps { margin: 12px 0 0 18px; display: grid; gap: 8px; font-size: 13px; line-height: 1.45; }
+#hr-pill { position: fixed; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); right: 12px; z-index: 900; display: flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: 20px; border: 2px solid #555; background: rgba(10,10,10,.85); color: #fff; font: inherit; backdrop-filter: blur(6px); }
+#hr-pill b { font-size: 18px; font-variant-numeric: tabular-nums; } #hr-pill small { font-size: 11px; opacity: .8; }
+.hr-heart { animation: hrb 1s ease-in-out infinite; display: inline-block; } @keyframes hrb { 15% { transform: scale(1.25); } 30% { transform: scale(1); } }
+.hr-zones { display: flex; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 10px; gap: 2px; }
+.hr-big { text-align: center; font-size: 72px; font-weight: 800; margin: 14px 0 4px; font-variant-numeric: tabular-nums; } .hr-big small { font-size: 20px; color: var(--muted); }
+.met-row { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; margin-top: 10px; text-align: center; } .met-row div { display: flex; flex-direction: column; gap: 2px; font-size: 12px; } .met-row span { font-size: 20px; } .met-row small { font-size: 10px; color: var(--muted); } .met-row .rain { color: #60a5fa; }
+.rc-tap { margin-top: 10px; min-height: 46vh; border-radius: 24px; border: 2px dashed var(--lime); background: rgba(198,241,157,.06); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.rc-n { text-align: center; font-size: 96px; font-weight: 900; color: var(--lime); margin: 10px 0; font-variant-numeric: tabular-nums; }
+.conn-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+.conn-g > * { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 4px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.02); color: inherit; font: inherit; cursor: pointer; text-align: center; }
+.conn-g span { font-size: 24px; } .conn-g b { font-size: 13px; } .conn-g small { font-size: 10px; color: var(--muted); }
 /* v63 */
 .dfp { margin-top: 10px; padding: 10px; border-radius: 14px; background: rgba(250, 204, 21, .08); border: 1px solid rgba(250, 204, 21, .25); }
 .dfp-r, .dfh-r { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
@@ -1239,7 +1265,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 67;
+const BUILD = 68;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1690,7 +1716,7 @@ function viewSeance() {
   h += installBanner();
   h += notifBanner();
   secretCheck();
-  h += guideCard() + sessStoryCard() + begCard() + recoveryCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
+  h += guideCard() + sessStoryCard() + begCard() + hrCard() + meteoCard() + recoveryCard() + restCard() + tipCard() + quickCard() + aiCoachCard() + deloadCard() + adaptCard() + duoCard() + seanceTools();
   h += weekStrip();
   h += feedHTML(3);
 
@@ -4575,7 +4601,7 @@ function teamBar() {
 
 // actions qui modifient un profil : seulement le sien
 const MEMBER_ACTS = new Set(["addweight", "meas", "meassave", "run", "runsave", "water", "mday", "delmember", "usekcal", "bfgo"]);
-const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamenext", "gamequiz", "gamereflex", "quicksave", "vacgo", "scanlook", "techgo", "goalsave", "advdone", "advundo", "locgo", "scanadd", "pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego", "dfpgo", "stsend", "bansave", "chefzero", "chefpre", "chefsay", "strnext", "vidstory"]);
+const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamenext", "gamequiz", "gamereflex", "quicksave", "vacgo", "scanlook", "techgo", "goalsave", "advdone", "advundo", "locgo", "scanadd", "pin", "plbar", "defiidea", "defigo", "chrmode", "phsave", "cdtype", "remidea", "remday", "cssave", "cdsave", "remadd", "atok", "atno", "sortieidea", "sortiego", "dfpgo", "stsend", "bansave", "chefzero", "chefpre", "chefsay", "chefbefit", "strnext", "vidstory", "hltab", "hlcopy", "hlmanual", "hloff", "icspotes", "icscopy", "rcadj", "rcstop", "sharest", "sharevid"]);
 
 /* =================================================================
    v17 : journal des mises à jour, réglages machine, chrono de séance,
@@ -4584,6 +4610,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 68, d: "19 déc.", t: "Les connexions 🔌", items: ["❤️ Santé : tes pas, ton poids, ton sommeil et ton cardio arrivent tout seuls depuis Apple Santé (iPhone, Apple Watch, avec l'appli Raccourcis) ou Health Connect (Android : Samsung Health, Google Fit, Fitbit, Garmin…). Ton poids se met à jour seul dans Suivi", "👟 Les pas de la semaine du groupe (pour ceux qui veulent les montrer) + /pas sur Discord", "📅 Ton agenda Google, iPhone ou Outlook : tes séances, qui va à la salle, la fin des défis et les anniversaires, mis à jour tout seuls", "💓 Ceinture ou montre cardio en Bluetooth (Android) : tes battements en direct pendant la séance et tes zones", "📥 Importe ton historique Hevy ou Strong, 📤 exporte tes séances pour Excel ou Google Sheets", "📲 Partage ta story de séance et ta vidéo du mois direct sur Insta, Snap ou WhatsApp", "🌦️ La météo pour le street et le footing (Séance) + /meteo sur Discord", "🤖 Compteur de reps : touche l'écran avec le nez pour les pompes, ou laisse les capteurs compter tes squats", "👑 Le chef peut lancer un BeFit surprise", "🧹 Équipe et Moi rangés en sections qu'on peut replier, récupération plus compacte, heures du bot justes même en été, stories visibles seulement par le groupe"] },
   { v: 67, d: "18 déc.", t: "Les idées des meilleures applis", items: ["📸 BeFit : chaque jour à une heure surprise, tout le monde reçoit une notif et a 5 minutes pour poster sa photo, sans filtre (comme BeReal)", "🔋 Récupération muscle par muscle en % (comme Fitbod) + bouton ⚡ Séance sur mes muscles frais", "🏅 Rangs de force de Fer à 👑 Légende sur le développé couché, le squat, le soulevé de terre, les tractions et les pompes, avec le classement du groupe", "🎬 La vidéo animée de ton mois, faite dans ton téléphone : à poster en story ou à télécharger"] },
   { v: 66, d: "18 déc.", t: "Tournoi de jeux et story de séance", items: ["🏋️ Flappy Haltère et 🧱 Casse-briques : 2 nouveaux jeux (16 en tout)", "🏆 Jeu de la semaine : un jeu imposé chaque semaine, classement dans Équipe, le bot annonce le champion dimanche soir", "📸 Ta séance en story : une belle image de ta séance du jour, faite toute seule, à partager au groupe", "🔊 Petits sons dans les jeux (bouton 🔇 pour couper)", "🏅 5 nouveaux trophées : Gamer, Accro à la roue, Souple, Star, Champion de la semaine"] },
   { v: 65, d: "18 déc.", t: "La salle de jeux 🕹️", items: ["🕹️ 12 nouveaux jeux pour le repos : 2048, Snake, Memory, Cible, Calcul des disques, Stop à 5 s, Simon, Pierre-feuille-ciseaux, Exo mélangé, Qui a fait ce record ?, Plus ou moins, Vrai ou faux (Séance › 🕹️ Jeux ou le 🎮 du minuteur)", "🏆 Records des jeux visibles par tout le groupe, et un bouton pour défier les potes dans le tchat", "🎲 Séance surprise : 5 exercices tirés au sort", "🧘 Étirements guidés avec minuteur après la séance", "🎡 Roue du jour : un mini-défi par jour (Moi)", "📊 Ma semaine comparée à la semaine dernière (Moi)", "🐘 Combien tu as soulevé au total, en éléphants (Moi)", "💡 Un conseil par jour dans Séance", "Sur Discord : /jeux, /1rm, /pfc, /boule, /blague, /auhasard"] },
@@ -5643,7 +5670,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7408,7 +7435,7 @@ function seanceTools() {
     T("fpqr", "🎫", "Mon QR"), T("chrono", "⏱️", "Chrono", false, 'data-t="0"'), T("plates", "🏋️", "Disques"),
     duoOn() ? "" : T("duo", "🤝", "Duo"), T("orm", "📈", "Mon max"),
     state.draft && state.draft.date === todayKey() && !doneToday() ? T("crowd", "🏟️", "Salle pleine") : "",
-    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"),
+    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("repcount", "🤖", "Compteur"), HR_OK() ? T(hr ? "hrsheet" : "hrgo", "💓", hr ? "Cardio ✓" : "Cardio", !!hr) : "", T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"),
     T("streetopen", "🏙️", "Street"), T("home", "🏠", "Maison"), T("progview", "🧠", "Programme")
   ].filter(Boolean);
   return `<div class="card tools-card"><div class="tool-grid">${tiles.join("")}</div></div>`;
@@ -7423,15 +7450,23 @@ function viewEquipe() {
     <div class="tile"><div class="v"><span data-count="${tonnage(all, "all") / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div></div>`;
   h += teamStrip() + befitCard() + storyRow() + bdayCard() + flameCard() + wrapCard();
   // 1. ce qui se passe maintenant
-  h += `<h2 class="eq-sec">Maintenant</h2>` + liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard();   // covoiturage caché (jamais utilisé)
+  h += eqSec("now", "📍 Maintenant", liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard());   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
-  h += `<h2 class="eq-sec">Défis</h2>` + adventCard() + defiCard() + campCard() + weekGameCard() + rivalCard() + pronoCard() + mvpCard() + teamBadgesCard() + seasonCard() + xpBoard() + leaderboard();
+  h += eqSec("defis", "🏆 Défis et jeux", adventCard() + defiCard() + campCard() + weekGameCard() + stepsTeamCard() + rivalCard() + pronoCard() + mvpCard());
+  h += eqSec("classe", "📊 Classements", seasonCard() + xpBoard() + leaderboard() + teamBadgesCard());
   // 3. la vie du groupe
-  h += `<h2 class="eq-sec">Le groupe</h2>` + recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard();
+  h += eqSec("groupe", "👥 Le groupe", recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard());
   const others = teamMembers().filter(m => m.id !== state.me);
   if (others.length) h += `<details class="acc"><summary><b>Les membres en détail</b><span class="small muted">objectifs, poids, records</span></summary><div class="body">${others.map(m => memberAcc(m, 1)).join("")}</div></details>`;
   return h;
 }
+// sections repliables d'Équipe (on se souvient de celles fermées), cachées quand elles sont vides
+function eqSec(id, title, html) {
+  if (!html || !html.replace(/<[^>]*>|\s|&nbsp;/g, "")) return "";
+  const n = (html.match(/class="card[ "]/g) || []).length, closed = (state.eqFold || {})[id];
+  return `<details class="eq-d" data-sec="${id}"${closed ? "" : " open"}><summary><h2 class="eq-sec">${title}</h2>${n > 1 ? `<small>${n}</small>` : ""}</summary>${html}</details>`;
+}
+document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.classList || !d.classList.contains("eq-d")) return; const v = !d.open; if (!!(state.eqFold || {})[d.dataset.sec] === v) return; state.eqFold = Object.assign({}, state.eqFold, { [d.dataset.sec]: v }); save(true); }, true);
 function teamStrip() {
   const list = teamMembers();
   return `<div class="team-strip">${list.map(m => { const st = memberToday(m.id), a = availOf(m); const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : "";
@@ -7804,7 +7839,7 @@ const DEMO_TABS = { "seance": "seance", "séance": "seance", "equipe": "equipe",
 // boutons qu'on peut vraiment toucher pendant la démo (ils ouvrent juste quelque chose)
 const DEMO_SAFE = new Set(["prof", "profedit", "reminders", "csnew", "wuguide", "conv", "chatattach", "emopick", "notifset", "sugg", "faq", "chrono", "plates", "orm", "home", "streetopen", "duo", "rest", "gallery", "tuto", "pollopen", "gifopen", "heure", "sortienew", "inbox"]);
 // symboles des tutos → bouton exact
-const DEMO_SYM = { "＋": '[data-act="chatattach"]', "+": '[data-act="chatattach"]', "😀": '[data-act="emopick"]', "🔔": '[data-act="notifset"]', "💡": '[data-act="sugg"]', "🎤 micro": '.chat-send', "➤": '.chat-send', "🤖 Avis du coach": '[data-act="aicoach"]', "🏆 Défi de la semaine": '.defi-card, [data-act="defigo"], [data-act="defiopen"]', "🖼️ Galerie du groupe": '[data-act="gallery"]', "Thème": '[data-act="wpick"], #theme, .theme-card', "📍 À la salle": '[data-act="gymin"], [data-act="gymout"]', "📍 J'y suis": '[data-act="gymin"], [data-act="gymout"]' };
+const DEMO_SYM = { "＋": '[data-act="chatattach"]', "+": '[data-act="chatattach"]', "😀": '[data-act="emopick"]', "🔔": '[data-act="notifset"]', "💡": '[data-act="sugg"]', "🎤 micro": '.chat-send', "➤": '.chat-send', "🤖 Avis du coach": '[data-act="aicoach"]', "🏆 Défi de la semaine": '.card.defi, [data-act="defigo"]', "🖼️ Galerie du groupe": '[data-act="gallery"]', "Thème": '[data-act="theme"], [data-act="themeopen"], .theme-card', "📍 À la salle": '[data-act="gymin"], [data-act="gymout"]', "📍 J'y suis": '[data-act="gymin"], [data-act="gymout"]' };
 const DEMO_SUBS = { "jours": "jours", "labo": "labo", "repas": "repas", "poids": "poids", "suivi poids": "poids" };
 // jamais entourer un bouton qui retire, supprime ou déconnecte
 const DEMO_NEVER = /kick|del|logout|reset|leave|quit|drop|clear|remove|grpcopy|gkeysave|gymout|addweight|carneed|ssx|crowd/;
@@ -9027,7 +9062,11 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && is
 /* =================================================================
    Morceaux ajoutés dans les pages
    ================================================================= */
-function v49Moi() { return chefCard() + weekRecap() + vidCard() + ranksCard() + wheelCard() + goalsCard() + vacCard() + bdayMoiCard() + dlinkCard() + progCard() + liftedCard(); }
+function v49Moi() {
+  return chefCard() + eqSec("m_prog", "📊 Mes progrès", weekRecap() + ranksCard() + goalsCard() + progCard() + liftedCard() + vidCard())
+    + eqSec("m_conn", "🔌 Connexions", connCard() + healthCard() + dlinkCard())
+    + eqSec("m_fun", "🎉 Pour le fun", wheelCard() + bdayMoiCard() + vacCard());
+}
 
 /* =================================================================
    Actions
@@ -9782,7 +9821,7 @@ const STORY_API = () => OFQ_API + "story/" + grpKey();
 async function storyFetch(force) {
   if (!isMe() || (!force && Date.now() - storyAt < 60000)) return;
   storyAt = Date.now();
-  try { const r = await fetch(STORY_API()); if (r.ok) { const j = await r.json(); stories = j.list || []; if (j.befit !== undefined) befit = j.befit; const el = document.getElementById("st-row"); if (el) el.outerHTML = storyRow(); } } catch (e) {}
+  try { const r = await fetch(STORY_API() + "/" + encodeURIComponent(state.me), { headers: { "x-ofq-key": state.wkey || "" } }); if (r.ok) { const j = await r.json(); stories = j.list || []; if (j.befit !== undefined) befit = j.befit; const el = document.getElementById("st-row"); if (el) el.outerHTML = storyRow(); } } catch (e) {}
 }
 async function storyPost(body) {
   const r = await fetch(STORY_API() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify(body) });
@@ -10023,6 +10062,7 @@ function chefRender() {
     <p class="lbl" style="margin-top:16px">📅 Séances d'avant l'appli</p>
     <p class="xs muted">Mets le total de passages (ex. sur l'appli Fitness Park). Les séances notées dans l'appli sont déduites toutes seules.</p>
     ${sel("ch-pm")}<input class="input" id="ch-pt" inputmode="numeric" placeholder="Total de passages (ex. 70)" style="margin-top:6px"><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefpre">Enregistrer</button>
+    <p class="lbl" style="margin-top:16px">📸 BeFit surprise</p><p class="xs muted">Tout le monde reçoit une notif et a 5 minutes pour poster sa photo.</p><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefbefit">Lancer un BeFit maintenant</button>
     ${chefData.discord ? `<p class="lbl" style="margin-top:16px">📣 Annonce Discord (salon du groupe)</p>
     <textarea class="input" id="ch-say" rows="3" maxlength="1800" placeholder="Ton message, posté par le bot"></textarea>
     <label class="row small" style="gap:8px;margin-top:6px"><input type="checkbox" id="ch-every"> Notifier tout le serveur (@everyone)</label>
@@ -10041,12 +10081,15 @@ async function chefDo(act) {
     } else if (act === "chefpre") {
       const m = v("ch-pm"), t = Math.round(num(v("ch-pt"))); if (!(t >= 0) || !v("ch-pt")) { toast("Tape un nombre de passages"); return; }
       const r = await chefPost({ do: "setpre", mid: m, total: t }); chefData = await chefPost({ do: "status" }); toast(`✅ ${chefData.people[m].name} : ${r.app} dans l'appli + ${r.pre} d'avant`); chefRender();
+    } else if (act === "chefbefit") {
+      if (!(await ask("Lancer un BeFit maintenant pour tout le groupe ?", [{ label: "Lancer 📸", value: true }, { label: "Annuler", value: false }]))) { chefRender(); return; }
+      await chefPost({ do: "befit" }); await storyFetch(true); toast("📸 BeFit lancé : 5 minutes !"); closeSheet(null); go("equipe");
     } else if (act === "chefsay") {
       const t = v("ch-say").trim(), every = (document.getElementById("ch-every") || {}).checked; if (!t) { toast("Écris le message"); return; }
       if (!(await ask(every ? "Poster ce message et notifier tout le serveur ?" : "Poster ce message sur Discord ?", [{ label: "Poster", value: true }, { label: "Annuler", value: false }]))) { chefRender(); return; }
       await chefPost({ do: "say", t, everyone: !!every }); toast("📣 Message posté sur Discord"); chefRender();
     }
-  } catch (e) { toast(e.message === "none" ? "Pas de score à remettre pour lui" : "Pas fait : vérifie ta connexion"); }
+  } catch (e) { toast(e.message === "none" ? "Pas de score à remettre pour lui" : e.message === "deja" ? "Un BeFit vient déjà d'être lancé" : "Pas fait : vérifie ta connexion"); }
 }
 
 /* ---------- actions ---------- */
@@ -10066,7 +10109,7 @@ function v63Act(act, b) {
     case "begoff": state.begOff = true; state.beg = null; save(true); softRender(); return true;
     case "autogymset": autoGymSet(); return true;
     case "chefopen": chefOpen(); return true;
-    case "chefzero": case "chefpre": case "chefsay": chefDo(act); return true;
+    case "chefzero": case "chefpre": case "chefsay": case "chefbefit": chefDo(act); return true;
     case "autogymoff": state.autoGym = null; save(true); toast("Arrivée automatique coupée"); hardRender(); return true;
   }
   return false;
@@ -10604,7 +10647,7 @@ async function sessStoryGo() {
     openSheet(`<p class="eyebrow">Ta séance</p><h3 id="sheet-h" style="margin-top:6px">📸 Ta story est prête</h3>
       <div class="st-prev"><img src="${url}" alt="Résumé de la séance"></div>
       <input class="input" id="st-cap" maxlength="120" placeholder="Une légende ? (facultatif)" style="margin-top:10px">
-      <div class="acts"><button type="button" class="btn primary" data-act="stsend">Publier pour le groupe</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
+      <div class="acts"><button type="button" class="btn primary" data-act="stsend">Publier pour le groupe</button><button type="button" class="btn ghost" data-act="sharest">📲 Insta, Snap, WhatsApp…</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
     stDraft = { f: new File([blob], "seance.jpg", { type: "image/jpeg" }), video: false, url, sess: true };
   } catch (e) { toast("Image pas créée"); }
 }
@@ -10665,10 +10708,12 @@ function recoveryCard() {
   if (list.every(x => x.v === 100) && !state.logs.some(l => l.entries && l.entries[state.me])) return "";
   const col = v => v >= 85 ? "#4ade80" : v >= 55 ? "#facc15" : "#f87171";
   const fresh = list.filter(x => x.v >= 85).length;
-  return `<div class="card recov"><div class="row between"><h3>🔋 Récupération</h3><span class="tag">${fresh}/${list.length} frais</span></div>
-    <p class="xs muted" style="margin-top:2px">Calculé avec tes séances des 5 derniers jours : vert = prêt, rouge = laisse reposer</p>
+  const tired = list.slice().sort((a, b) => a.v - b.v).filter(x => x.v < 85).slice(0, 3);
+  return `<details class="card recov"${state.recovOpen ? " open" : ""}><summary><div class="row between"><h3>🔋 Récupération</h3><span class="tag">${fresh}/${list.length} frais</span></div>
+    <div class="recov-sum">${tired.length ? tired.map(x => `<span style="border-color:${col(x.v)}">${esc(x.n)} ${x.v} %</span>`).join("") : `<span style="border-color:#4ade80">Tout est reposé 💪</span>`}<small class="muted">détail ⌄</small></div></summary>
+    <p class="xs muted" style="margin-top:8px">Calculé avec tes séances des 5 derniers jours : vert = prêt, rouge = laisse reposer</p>
     <div class="recov-g">${list.sort((a, b) => a.v - b.v).map(x => `<div><span>${esc(x.n)}</span><i><b style="width:${x.v}%;background:${col(x.v)}"></b></i><small>${x.v} %</small></div>`).join("")}</div>
-    <button type="button" class="btn primary sm" style="margin-top:10px;width:100%" data-act="freshgo">⚡ Séance sur mes muscles frais</button></div>`;
+    <button type="button" class="btn primary sm" style="margin-top:10px;width:100%" data-act="freshgo">⚡ Séance sur mes muscles frais</button></details>`;
 }
 function freshGo() {
   const r = recoveryOf(state.me), street = isStreet(meM()), wk = muscleSets(state.me, wkMon());
@@ -10685,6 +10730,7 @@ function freshGo() {
     toast(`⚡ ${groups.map(k => MUSC.find(m => m[0] === k)[1]).join(", ")} : tout est reposé`); });
 }
 
+document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("recov") && !!state.recovOpen !== e.target.open) { state.recovOpen = e.target.open; save(true); } }, true);
 /* ---------- 🏅 Rangs de force ---------- */
 const TIERS = [["🪨", "Fer"], ["🥉", "Bronze"], ["🥈", "Argent"], ["🥇", "Or"], ["💠", "Platine"], ["💎", "Diamant"], ["👑", "Légende"]];
 const RANK_LIFTS = [
@@ -10798,7 +10844,7 @@ async function vidMake() {
   vidOut = { blob, type, url, ext: type === "video/mp4" ? "mp4" : "webm" };
   openSheet(`<p class="eyebrow">Ta vidéo</p><h3 id="sheet-h" style="margin-top:6px">🎬 Ta vidéo du mois est prête</h3>
     <div class="vid-prev"><video src="${url}" controls playsinline autoplay loop muted style="width:100%;border-radius:14px"></video></div>
-    <div class="acts"><button type="button" class="btn primary" data-act="vidstory">📸 La poster en story</button><a class="btn ghost" href="${url}" download="ma-video-${ym}.${vidOut.ext}" style="text-align:center">⬇️ Télécharger</a><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+    <div class="acts"><button type="button" class="btn primary" data-act="vidstory">📸 La poster en story</button><button type="button" class="btn ghost" data-act="sharevid">📲 Insta, Snap, WhatsApp…</button><a class="btn ghost" href="${url}" download="ma-video-${ym}.${vidOut.ext}" style="text-align:center">⬇️ Télécharger</a><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
 }
 async function vidStory() {
   if (!vidOut) return; const btn = document.querySelector('[data-act="vidstory"]'); if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
@@ -10813,6 +10859,365 @@ function v67Act(act, b) {
     case "ranksall": ranksAll(); return true;
     case "vidmake": vidMake(); return true;
     case "vidstory": vidStory(); return true;
+  }
+  return false;
+}
+
+/* =================================================================
+   v68 : les connexions
+   ❤️ Santé (Apple Santé par Raccourcis, Health Connect par HC Webhook)
+   📅 agenda Google / Apple / Outlook (abonnement iCal)
+   💓 ceinture ou montre cardio en Bluetooth (Android, Chrome)
+   📥 import Hevy / Strong · 📤 export CSV · 📲 partage vers Insta, Snap, WhatsApp
+   🌦️ météo (Open-Meteo) · 🤖 compteur de reps avec les capteurs
+   ================================================================= */
+
+const randHex = n => [...crypto.getRandomValues(new Uint8Array(n))].map(x => x.toString(16).padStart(2, "0")).join("");
+async function apiAuth(path, body, method) {
+  const r = await fetch(OFQ_API + path, { method: method || (body ? "POST" : "GET"), headers: Object.assign({ "x-ofq-key": state.wkey || "" }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "err"); return j;
+}
+async function copyTxt(t, what) { try { await navigator.clipboard.writeText(t); toast(`📋 ${what || "Lien"} copié`); } catch (e) { prompt("Copie ce lien :", t); } }
+
+/* ---------- ❤️ Santé ---------- */
+let health = null, healthAt = 0;
+const HEALTH_URL = () => `${OFQ_API}health/${grpKey()}/${encodeURIComponent(state.me)}?t=${state.healthTok || ""}`;
+async function healthFetch(force) {
+  if (!isMe() || (!force && Date.now() - healthAt < 5 * 6e4)) return;
+  healthAt = Date.now();
+  try { health = await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`); healthSyncWeight(); healthShareSteps(); const el = document.getElementById("hl-card"); if (el) el.outerHTML = healthCard(); } catch (e) {}
+}
+function healthDays(n) { const out = []; for (let i = n - 1; i >= 0; i--) { const d = dKey(addDays(new Date(), -i)); out.push([d, (health && health.days && health.days[d]) || {}]); } return out; }
+function healthLast(f) { const ds = Object.keys((health && health.days) || {}).sort().reverse(); for (const d of ds) if (health.days[d][f] != null) return [d, health.days[d][f]]; return null; }
+// le poids pesé par la balance connectée arrive tout seul dans Suivi
+function healthSyncWeight() {
+  const w = healthLast("weight"), m = meM(); if (!w || !m) return;
+  const [d, kg] = w, last = (m.weights || []).slice(-1)[0];
+  if (last && last.d >= d) return;
+  m.weights = (m.weights || []).filter(x => x.d !== d).concat({ d, kg }).sort((a, b) => a.d < b.d ? -1 : 1);
+  touch(m); profDirty(m); save(true); toast(`⚖️ Poids reçu de Santé : ${fmt(kg)} kg`);
+}
+function healthShareSteps() {
+  if (!state.stepsShare) return;
+  const wk = wkMon(), n = healthDays(7).filter(([d]) => d >= wk).reduce((a, [, v]) => a + (v.steps || 0), 0), cur = (meM() || {}).stepsWk;
+  if (!cur || cur.wk !== wk || cur.n !== n) profTouch({ stepsWk: { wk, n } });
+}
+function healthCard() {
+  if (!isMe()) return "";
+  if (!health) { healthFetch(true); return `<div class="card" id="hl-card"><h3>❤️ Santé</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
+  if (!health.linked) return `<div class="card" id="hl-card"><h3>❤️ Santé et montre</h3>
+    <p class="small muted" style="margin-top:4px">Reçois automatiquement tes pas, ton poids, ton sommeil et ton cardio depuis <b>Apple Santé</b> (iPhone, Apple Watch) ou <b>Health Connect</b> (Android : Samsung Health, Google Fit, Fitbit, Garmin…).</p>
+    <button type="button" class="btn primary sm" style="margin-top:10px" data-act="hlon">Brancher ma santé</button></div>`;
+  const days = healthDays(7), today = days[6][1], max = Math.max(1000, ...days.map(([, v]) => v.steps || 0)), w = healthLast("weight"), sl = healthLast("sleep"), rh = healthLast("rhr");
+  const src = { iphone: "Apple Santé", android: "Health Connect", app: "à la main" }[health.src] || "";
+  return `<div class="card" id="hl-card"><div class="row between"><h3>❤️ Santé</h3><button type="button" class="chip-btn" data-act="hlguide">Réglages</button></div>
+    <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>
+    <div class="hl-g"><div><b>${fmtInt(today.steps || 0)}</b><span>pas aujourd'hui</span></div><div><b>${sl ? fmt(sl[1]) + " h" : "—"}</b><span>sommeil</span></div><div><b>${rh ? rh[1] : "—"}</b><span>cardio repos</span></div><div><b>${w ? fmt(w[1]) : "—"}</b><span>kg</span></div></div>
+    <div class="hl-bars">${days.map(([d, v]) => `<div><i style="height:${Math.round((v.steps || 0) / max * 100)}%"></i><small>${DAYS_FR[fromKey(d).getDay()].slice(0, 1)}</small></div>`).join("")}</div>
+    <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" data-act="hlshare"${state.stepsShare ? " checked" : ""}> Montrer mes pas de la semaine au groupe</label></div>`;
+}
+async function healthOn() {
+  const t = randHex(16);
+  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: t }); state.healthTok = t; save(true); health = null; healthGuide(); healthFetch(true); }
+  catch (e) { toast("Pas de connexion, réessaie"); }
+}
+function healthGuide(tabSel) {
+  const tab = tabSel || state.hlTab || "iphone", url = state.healthTok ? HEALTH_URL() : "";
+  openSheet(`<p class="eyebrow">Connexion santé</p><h3 id="sheet-h" style="margin-top:6px">❤️ Brancher ta santé</h3>
+    <div class="seg" style="margin-top:10px"><button type="button" data-act="hltab" data-v="iphone" aria-pressed="${tab === "iphone"}">🍎 iPhone</button><button type="button" data-act="hltab" data-v="android" aria-pressed="${tab === "android"}">🤖 Android</button></div>
+    ${url ? `<p class="lbl" style="margin-top:12px">Ton lien perso (garde-le pour toi)</p><div class="hl-url">${esc(url)}</div><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="hlcopy">📋 Copier le lien</button>`
+      : `<p class="small muted" style="margin-top:12px">Pour revoir ton lien, il faut en créer un nouveau (l'ancien s'arrête).</p><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="hlon">🔄 Créer un nouveau lien</button>`}
+    ${tab === "iphone" ? `<ol class="hl-steps">
+      <li>Ouvre l'appli <b>Raccourcis</b> › <b>＋</b> pour un nouveau raccourci, appelle-le « On fait quoi santé ».</li>
+      <li>Ajoute <b>Rechercher des échantillons de santé</b> : type <b>Nombre de pas</b>, date de début <b>aujourd'hui</b>. Puis <b>Calculer des statistiques</b> › <b>Somme</b>.</li>
+      <li>Ajoute encore <b>Rechercher des échantillons de santé</b> : type <b>Poids</b>, trié du plus récent, limite <b>1</b> (et si tu veux : <b>Fréquence cardiaque au repos</b>, <b>Sommeil</b>).</li>
+      <li>Ajoute <b>Obtenir le contenu de l'URL</b> : colle ton lien, méthode <b>POST</b>, corps <b>JSON</b> avec les champs <b>steps</b> (la somme des pas), <b>weight</b> (le poids), et si tu les as <b>rhr</b>, <b>sleep</b> (heures), <b>kcal</b>.</li>
+      <li>Lance-le une fois : l'appli doit afficher « ✅ données reçues ».</li>
+      <li>Onglet <b>Automatisation</b> › <b>Heure de la journée</b> (ex. 21 h, tous les jours) › <b>Exécuter immédiatement</b> › ton raccourci. C'est fait, tout arrive seul chaque soir.</li></ol>`
+    : `<ol class="hl-steps">
+      <li>Vérifie que ton appli de santé (Samsung Health, Google Fit, Fitbit, Garmin…) envoie ses données à <b>Health Connect</b> (Paramètres › Health Connect).</li>
+      <li>Installe <b>HC Webhook</b> (« Health Connect Webhook ») depuis le Play Store, ou sa version gratuite sur GitHub (mcnaveen/health-connect-webhook).</li>
+      <li>Autorise : <b>Pas, Poids, Sommeil, Fréquence cardiaque au repos, Calories actives, Exercice</b>.</li>
+      <li>Ajoute un webhook : colle ton lien perso.</li>
+      <li>Choisis une synchro automatique (toutes les heures, par exemple), puis <b>Synchroniser maintenant</b> pour tester.</li></ol>
+      <p class="xs muted">L'appli Google Fit est en train d'être arrêtée par Google : Health Connect est la méthode qui marche maintenant.</p>`}
+    <p class="lbl" style="margin-top:14px">Ou à la main</p>
+    <div class="row" style="gap:6px"><input class="input" id="hl-st" inputmode="numeric" placeholder="Pas du jour"><input class="input" id="hl-sl" inputmode="decimal" placeholder="Sommeil (h)"></div>
+    <div class="acts"><button type="button" class="btn primary" data-act="hlmanual">Enregistrer</button>${state.healthTok || (health && health.linked) ? `<button type="button" class="btn ghost" data-act="hloff">Débrancher</button>` : ""}<button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+}
+async function healthManual() {
+  const st = num((document.getElementById("hl-st") || {}).value), sl = num((document.getElementById("hl-sl") || {}).value);
+  if (!st && !sl) { toast("Tape tes pas ou ton sommeil"); return; }
+  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { steps: st || undefined, sleep: sl || undefined }); toast("✅ Enregistré"); closeSheet(null); healthFetch(true); } catch (e) { toast("Pas de connexion"); }
+}
+async function healthOff() {
+  if (!(await ask("Débrancher la santé ? Ton lien perso ne marchera plus.", [{ label: "Débrancher", value: true, cls: "danger" }, { label: "Annuler", value: false }]))) { healthGuide(); return; }
+  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: "" }); state.healthTok = ""; save(true); health = null; closeSheet(null); toast("Santé débranchée"); softRender(); } catch (e) { toast("Pas de connexion"); }
+}
+function stepsTeamCard() {
+  if (!isMe()) return "";
+  const wk = wkMon(), rows = teamMembers().map(m => ({ m, s: m.id === state.me && state.stepsShare && health ? { wk, n: healthDays(7).filter(([d]) => d >= wk).reduce((a, [, v]) => a + (v.steps || 0), 0) } : m.stepsWk })).filter(r => r.s && r.s.wk === wk && r.s.n > 0).sort((a, b) => b.s.n - a.s.n);
+  if (rows.length < 2) return "";
+  return `<div class="card"><h3>👟 Les pas de la semaine</h3><p class="xs muted" style="margin-top:2px">Pour ceux qui ont branché leur santé et choisi de les montrer</p>
+    ${rows.slice(0, 6).map((r, i) => `<div class="row between small" style="padding:4px 0"><span>${["🥇", "🥈", "🥉"][i] || "▫️"} ${esc(r.m.id === state.me ? "Toi" : r.m.name)}</span><b>${fmtInt(r.s.n)}</b></div>`).join("")}</div>`;
+}
+setTimeout(() => { if (isMe() && (state.healthTok || state.stepsShare)) healthFetch(true); }, 7000);
+
+/* ---------- 📅 Agenda ---------- */
+async function icsMake() {
+  try { const j = await apiAuth(`icstok/${grpKey()}/${encodeURIComponent(state.me)}`, {}); state.icsTok = j.t; save(true); icsSheet(); } catch (e) { toast("Pas de connexion, réessaie"); }
+}
+function icsUrl(potes) { return `${OFQ_API}ics/${grpKey()}/${encodeURIComponent(state.me)}.ics?t=${state.icsTok}${potes ? "&potes=1" : ""}`; }
+function icsSheet() {
+  if (!state.icsTok) { icsMake(); return; }
+  const potes = !!state.icsPotes, https = icsUrl(potes), webcal = https.replace(/^https?:/, "webcal:");
+  openSheet(`<p class="eyebrow">Agenda</p><h3 id="sheet-h" style="margin-top:6px">📅 Dans ton agenda</h3>
+    <p class="small muted" style="margin-top:6px">Tes séances, les créneaux « Qui va à la salle ? », la fin des défis et les anniversaires du groupe arrivent dans ton agenda, et se mettent à jour tout seuls.</p>
+    <label class="row small" style="gap:8px;margin-top:10px"><input type="checkbox" data-act="icspotes"${potes ? " checked" : ""}> Ajouter aussi les séances des potes</label>
+    <div class="acts" style="flex-direction:column"><a class="btn primary" style="text-align:center;text-decoration:none" href="${esc(webcal)}">🍎 Agenda iPhone / Mac</a>
+      <a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/r?cid=${encodeURIComponent(webcal)}">📆 Google Agenda</a>
+      <a class="btn ghost" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://outlook.live.com/calendar/0/addfromweb?url=${encodeURIComponent(https)}&name=${encodeURIComponent("On fait quoi ?")}">📧 Outlook</a>
+      <button type="button" class="btn ghost" data-act="icscopy">📋 Copier le lien</button><button type="button" class="btn ghost" data-close>Fermer</button></div>
+    <p class="xs muted">Sur Android, Google Agenda ajoute l'abonnement depuis l'ordinateur (calendar.google.com) : colle le lien dans « Autres agendas › À partir de l'URL ».</p>`);
+}
+// une séance prévue : ajouter juste cet événement
+function icsOne(title, date, hm, min) {
+  const [h, m] = (hm || "18:00").split(":"), st = `${date.replace(/-/g, "")}T${h.padStart(2, "0")}${m}00`, en = `${date.replace(/-/g, "")}T${String(Math.min(23, +h + Math.floor((+m + (min || 90)) / 60))).padStart(2, "0")}${String((+m + (min || 90)) % 60).padStart(2, "0")}00`;
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//On fait quoi//FR", "BEGIN:VEVENT", `UID:${uid()}@onfaitquoi`, `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "")}`, `DTSTART;TZID=Europe/Paris:${st}`, `DTEND;TZID=Europe/Paris:${en}`, `SUMMARY:${title}`, "BEGIN:VALARM", "TRIGGER:-PT30M", "ACTION:DISPLAY", "DESCRIPTION:Séance dans 30 min 💪", "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "seance.ics"; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+}
+
+/* ---------- 💓 Cardio Bluetooth ---------- */
+let hr = null;
+const HR_OK = () => !!(navigator.bluetooth && navigator.bluetooth.requestDevice);
+function hrMax() { const m = meM() || {}, age = +m.age || 30; return 220 - age; }
+function hrZone(b) { const p = b / hrMax(); return p < .6 ? 1 : p < .7 ? 2 : p < .8 ? 3 : p < .9 ? 4 : 5; }
+const HR_COL = ["", "#60a5fa", "#4ade80", "#facc15", "#fb923c", "#ef4444"];
+async function hrConnect() {
+  if (!HR_OK()) { toast("Le Bluetooth marche avec Chrome sur Android (pas sur iPhone)"); return; }
+  try {
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ services: ["heart_rate"] }] });
+    const srv = await dev.gatt.connect(), svc = await srv.getPrimaryService("heart_rate"), ch = await svc.getCharacteristic("heart_rate_measurement");
+    hr = { dev, ch, bpm: 0, name: dev.name || "Cardio" };
+    ch.addEventListener("characteristicvaluechanged", e => { const v = e.target.value, f = v.getUint8(0), b = f & 1 ? v.getUint16(1, true) : v.getUint8(1); hrTick(b); });
+    dev.addEventListener("gattserverdisconnected", () => { toast("💓 Cardio déconnecté"); hr = null; hrPill(); });
+    await ch.startNotifications(); toast(`💓 ${hr.name} connecté`); hrPill();
+  } catch (e) { if (e && e.name !== "NotFoundError") toast("Connexion impossible : la ceinture est allumée et proche ?"); }
+}
+function hrTick(b) {
+  if (!hr || !(b > 25 && b < 240)) return;
+  hr.bpm = b; const d = todayKey(), L = state.hrDay && state.hrDay.d === d ? state.hrDay : { d, max: 0, sum: 0, n: 0, z: [0, 0, 0, 0, 0, 0] };
+  const now = Date.now(), dt = hr.last ? Math.min(5, (now - hr.last) / 1000) : 1; hr.last = now;
+  L.max = Math.max(L.max, b); L.sum += b; L.n++; L.z[hrZone(b)] += dt; state.hrDay = L;
+  if (L.n % 30 === 0) save(true);
+  hrPill();
+  if (L.n % 20 === 0 && typeof publish === "function") try { publish({ k: "hr", bpm: b }); } catch (e) {}
+}
+function hrPill() {
+  let el = document.getElementById("hr-pill");
+  if (!hr) { if (el) el.remove(); return; }
+  if (!el) { el = document.createElement("button"); el.id = "hr-pill"; el.type = "button"; el.dataset.act = "hrsheet"; document.body.appendChild(el); }
+  const z = hr.bpm ? hrZone(hr.bpm) : 0; el.style.borderColor = HR_COL[z] || "#555";
+  el.innerHTML = `<span class="hr-heart">❤️</span><b>${hr.bpm || "--"}</b><small>${z ? "Z" + z : "bpm"}</small>`;
+}
+function hrCard() {
+  const L = state.hrDay; if (!isMe() || !L || L.d !== todayKey() || L.n < 20) return "";
+  const tot = L.z.reduce((a, b) => a + b, 0) || 1, N = ["", "Échauffement", "Facile", "Aérobie", "Seuil", "Max"];
+  return `<div class="card"><h3>💓 Ton cardio aujourd'hui</h3><p class="small" style="margin-top:4px">Moyenne <b>${Math.round(L.sum / L.n)}</b> bpm · max <b>${L.max}</b> bpm</p>
+    <div class="hr-zones">${[1, 2, 3, 4, 5].map(z => `<i style="flex:${Math.max(.02, L.z[z] / tot)};background:${HR_COL[z]}" title="${N[z]}"></i>`).join("")}</div>
+    <div class="row between xs muted" style="margin-top:4px">${[1, 2, 3, 4, 5].map(z => `<span>Z${z} ${Math.round(L.z[z] / 60)}′</span>`).join("")}</div></div>`;
+}
+function hrSheet() {
+  openSheet(`<h3 id="sheet-h">💓 ${esc(hr ? hr.name : "Cardio")}</h3><p class="hr-big" style="color:${HR_COL[hr && hr.bpm ? hrZone(hr.bpm) : 0] || "#fff"}">${hr ? hr.bpm : "--"}<small> bpm</small></p>
+    <p class="small muted" style="text-align:center">Zone ${hr && hr.bpm ? hrZone(hr.bpm) : "-"} · max estimé ${hrMax()} bpm${(meM() || {}).age ? "" : " (mets ton âge dans ton profil pour être précis)"}</p>
+    <div class="acts"><button type="button" class="btn ghost" data-act="hroff">Déconnecter</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+}
+
+/* ---------- 📥 Import Hevy / Strong · 📤 export ---------- */
+function csvParse(txt) {
+  const first = txt.split(/\r?\n/)[0] || "", sep = (first.match(/;/g) || []).length > (first.match(/,/g) || []).length ? ";" : ",";
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < txt.length; i++) { const c = txt[i];
+    if (q) { if (c === '"' && txt[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true; else if (c === sep) { row.push(f); f = ""; } else if (c === "\n" || c === "\r") { if (c === "\r" && txt[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; } else f += c; }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  const head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+  return rows.filter(r => r.length > 1).map(r => Object.fromEntries(head.map((h, i) => [h, (r[i] || "").trim()])));
+}
+const normEx = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ").trim();
+const EX_MAP = [
+  [/incline.*(bench|press).*dumbbell|dumbbell.*incline/, "dci_halt"], [/incline.*smith/, "dci_smith"], [/incline.*(machine|chest press)/, "dci_machine"],
+  [/bench press.*dumbbell|dumbbell bench/, "dc_halt"], [/bench press.*smith|smith.*bench/, "dc_smith"], [/bench press/, "dc_barre"], [/chest press/, "chest_press"],
+  [/pec deck|butterfly|chest fly.*machine/, "pec_deck"], [/cable (fly|crossover)|crossover/, "ecarte_poulie"],
+  [/triceps dip|^dips?\b|chest dip|dip assist/, "dips"], [/bench dip/, "dips_banc"],
+  [/chin up|chinup/, "chin_up"], [/negative pull/, "tractions_neg"], [/assisted pull|pull up.*assist|band.*pull up/, "tractions"], [/pull up|pullup/, "tractions_bw"],
+  [/lat pulldown.*close|close grip.*pulldown|v bar pulldown/, "tirage_serre"], [/lat pulldown.*machine/, "tirage_machine"], [/pulldown/, "tirage_vert"],
+  [/bent over row|barbell row|pendlay/, "rowing_barre"], [/dumbbell row|one arm row|single arm row/, "rowing_halt"], [/seated (cable )?row|cable row/, "rowing_poulie"], [/chest supported row|\bt bar\b|row.*machine|machine row/, "rowing_machine"], [/inverted row/, "rowing_aus"],
+  [/overhead press|military press|standing press|\bohp\b/, "dev_mil_barre"], [/shoulder press.*dumbbell|dumbbell shoulder|seated dumbbell press|arnold/, "dev_mil_halt"], [/shoulder press/, "dev_machine"],
+  [/lateral raise.*cable|cable lateral/, "elev_lat_poulie"], [/lateral raise.*machine/, "elev_lat_mach"], [/lateral raise/, "elev_lat_halt"],
+  [/face pull/, "face_pull"], [/reverse (fly|pec deck)|rear delt.*machine/, "oiseau_machine"], [/rear delt|bent over.*fly/, "oiseau_halt"],
+  [/hack squat/, "hack_squat"], [/smith.*squat|squat.*smith/, "squat_smith"], [/goblet/, "goblet"], [/front squat|back squat|squat.*barbell|^squat$/, "squat_barre"], [/bodyweight squat|air squat/, "squat_pdc"], [/jump squat/, "squat_saute"], [/pistol/, "pistol_assist"],
+  [/single leg press/, "presse_unilat"], [/leg press/, "presse"], [/romanian deadlift.*dumbbell|\brdl\b.*dumbbell/, "sdt_roumain_h"], [/romanian|\brdl\b|stiff leg/, "sdt_roumain"], [/single leg deadlift/, "sdt_1j"],
+  [/back extension|hyperextension/, "hyperext"], [/hip thrust.*machine|glute drive/, "hip_machine"], [/hip thrust.*smith/, "hip_smith"], [/hip thrust/, "hip_thrust"], [/glute bridge.*single|single leg.*bridge/, "pont_1j"], [/glute bridge/, "pont_fessier"],
+  [/bulgarian/, "fentes_bulg"], [/walking lunge|lunge/, "fentes_march"], [/lying leg curl|leg curl.*lying/, "leg_curl_all"], [/seated leg curl|leg curl/, "leg_curl_assis"], [/leg extension/, "leg_ext"], [/nordic/, "nordic"],
+  [/hip abduct|abductor/, "abducteurs"], [/glute kickback|cable kickback/, "kickback"], [/seated calf/, "mollets_assis"], [/calf press/, "mollets_presse"], [/calf/, "mollets_debout"],
+  [/incline.*curl/, "curl_incline"], [/ez bar curl|ez.*curl|preacher/, "curl_ez"], [/cable curl|curl.*cable/, "curl_poulie"], [/hammer curl.*rope|rope hammer/, "curl_marteau_p"], [/hammer/, "curl_marteau"], [/bicep curl|biceps curl|dumbbell curl|barbell curl|curl/, "curl_halt"],
+  [/overhead.*(triceps|extension)|triceps.*overhead/, "ext_nuque"], [/skull ?crusher|lying triceps/, "barre_front"], [/pushdown|triceps extension|tricep extension/, "ext_tri_poulie"],
+  [/cable crunch|crunch.*cable/, "crunch_poulie"], [/hanging (knee|leg) raise/, "releves_barre"], [/captain|knee raise|leg raise/, "releves_jambes"], [/ab wheel|rollout/, "ab_wheel"], [/side plank/, "gainage_lat"], [/plank/, "gainage"], [/hollow/, "hollow"], [/mountain climber/, "mountain"], [/burpee/, "burpees"],
+  [/diamond push/, "pompes_diam"], [/decline push/, "pompes_declin"], [/incline push/, "pompes_incl"], [/archer/, "pompes_archer"], [/pike push/, "pike"], [/handstand push/, "hspu_mur"], [/push ?up/, "pompes"]
+];
+function exMatch(name) {
+  const n = normEx(name); if (!n) return null;
+  for (const [re, id] of EX_MAP) if (re.test(n) && EX[id]) return id;
+  // noms français (export Hevy ou Strong en français)
+  let best = null, bs = 0; const toks = new Set(n.split(" ").filter(t => t.length > 2));
+  for (const [id, e] of Object.entries(EX)) { const en = normEx(e.n), et = en.split(" ").filter(t => t.length > 2); if (en === n) return id; const inter = et.filter(t => toks.has(t)).length, sc = inter / Math.max(et.length, toks.size); if (sc > bs) { bs = sc; best = id; } }
+  return bs >= .6 ? best : null;
+}
+function parseWhen(s) {
+  if (!s) return null; let t = Date.parse(s.replace(" ", "T")); if (t) return t; t = Date.parse(s); if (t) return t;
+  const m = s.match(/(\d{1,2}) ([A-Za-zéû]+)\.? (\d{4}),? (\d{1,2}):(\d{2})/); if (m) { const M = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], F = ["janv", "fevr", "mars", "avr", "mai", "juin", "juil", "aout", "sept", "oct", "nov", "dec"], k = normEx(m[2]).slice(0, 4); let mi = M.findIndex(x => k.startsWith(x)); if (mi < 0) mi = F.findIndex(x => k.startsWith(x.slice(0, 3))); if (mi >= 0) return new Date(+m[3], mi, +m[1], +m[4], +m[5]).getTime(); }
+  const d = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); if (d) return new Date(+d[3], +d[2] - 1, +d[1], 12).getTime();
+  return null;
+}
+async function importFile(f) {
+  const txt = await f.text(), rows = csvParse(txt); if (!rows.length) { toast("Fichier vide ou pas reconnu"); return; }
+  const h = Object.keys(rows[0]), hevy = h.includes("exercise_title"), strong = h.includes("exercise name");
+  if (!hevy && !strong) { toast("Fichier pas reconnu : exporte depuis Hevy ou Strong (CSV)"); return; }
+  const lbs = hevy ? !h.includes("weight_kg") && h.includes("weight_lbs") : /lb/i.test(h.find(x => x.startsWith("weight")) || "");
+  const W = {}, unknown = {};
+  for (const r of rows) {
+    const name = hevy ? r.exercise_title : r["exercise name"], id = exMatch(name); if (!id) { unknown[name] = (unknown[name] || 0) + 1; continue; }
+    const when = parseWhen(hevy ? r.start_time : r.date); if (!when) continue;
+    const wname = (hevy ? r.title : r["workout name"]) || "Séance importée", key = dKey(new Date(when)) + "|" + wname;
+    if (hevy && /warm/i.test(r.set_type || "")) continue;
+    let kg = num(hevy ? (r.weight_kg || r.weight_lbs) : (r["weight"] || r["weight (kg)"] || r["weight (lbs)"])) || 0; if (lbs) kg = Math.round(kg * 0.4536 * 4) / 4;
+    const reps = Math.round(num(r.reps) || 0), secs = num(hevy ? r.duration_seconds : r.seconds) || 0;
+    if (!reps && !kg && !secs) continue;
+    const w = W[key] = W[key] || { date: dKey(new Date(when)), ts: when, name: wname, e: {} };
+    (w.e[id] = w.e[id] || []).push(EX[id].k === "bw" ? { kg: kg || 0, reps: reps || Math.round(secs) } : { kg, reps: reps || 1 });
+  }
+  const list = Object.values(W), have = new Set(state.logs.filter(l => l.entries && l.entries[state.me]).map(l => l.date));
+  const fresh = list.filter(w => !have.has(w.date));
+  if (!fresh.length) { toast(list.length ? "Ces séances sont déjà dans l'appli" : "Aucune séance reconnue"); return; }
+  const unk = Object.entries(unknown).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
+  const ok = await ask(`Importer ${fresh.length} séance${fresh.length > 1 ? "s" : ""} depuis ${hevy ? "Hevy" : "Strong"} ?${unk.length ? `\n\nPas reconnus (ignorés) : ${unk.join(", ")}${Object.keys(unknown).length > 6 ? "…" : ""}` : ""}${list.length > fresh.length ? `\n\n${list.length - fresh.length} jour${list.length - fresh.length > 1 ? "s" : ""} déjà dans l'appli (gardés tels quels).` : ""}`, [{ label: "Importer", value: true }, { label: "Annuler", value: false }]);
+  if (!ok) return;
+  for (const w of fresh) state.logs.push({ id: uid(), grp: uid(), by: state.me, date: w.date, ts: w.ts, sessionId: null, name: w.name, entries: { [state.me]: w.e }, prs: {}, imp: hevy ? "hevy" : "strong" });
+  state.logs.sort((a, b) => (a.ts || 0) - (b.ts || 0)); save(true); try { pushMine(); } catch (e) {}
+  toast(`📥 ${fresh.length} séance${fresh.length > 1 ? "s" : ""} importée${fresh.length > 1 ? "s" : ""} 💪`); hardRender();
+}
+document.addEventListener("change", e => { if (e.target && e.target.id === "imp-file") { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) importFile(f).catch(() => toast("Import raté : fichier abîmé ?")); } });
+function exportCsv() {
+  const rows = [["date", "seance", "exercice", "serie", "kg", "reps"]];
+  for (const l of state.logs.slice().sort((a, b) => (a.ts || 0) - (b.ts || 0))) { const e = l.entries && l.entries[state.me]; if (!e) continue; const sn = l.name || (SESSIONS[l.sessionId] || {}).name || "Séance";
+    for (const [id, ss] of Object.entries(e)) (ss || []).forEach((s, i) => rows.push([l.date, sn, (EX[id] || {}).n || id, i + 1, s.kg || 0, s.reps || 0])); }
+  if (rows.length < 2) { toast("Pas encore de séance à exporter"); return; }
+  const csv = "\ufeff" + rows.map(r => r.map(v => /[";,\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(";")).join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); a.download = `mes-seances-${todayKey()}.csv`; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500);
+  toast(`📤 ${rows.length - 1} séries exportées (Excel, Google Sheets)`);
+}
+
+/* ---------- 📲 Partager vers Insta, Snap, WhatsApp ---------- */
+async function shareFile(blob, name, text) {
+  try { const f = new File([blob], name, { type: blob.type }); if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], text }); return true; } } catch (e) { if (e && e.name === "AbortError") return true; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 500); toast("Enregistré : partage-le depuis ta galerie"); return false;
+}
+
+/* ---------- 🌦️ Météo (Open-Meteo, sans clé) ---------- */
+let meteo = null, meteoAt = 0;
+const WMO = c => c === 0 ? ["☀️", "Grand soleil"] : c <= 2 ? ["🌤️", "Peu nuageux"] : c === 3 ? ["☁️", "Couvert"] : c <= 48 ? ["🌫️", "Brouillard"] : c <= 57 ? ["🌦️", "Bruine"] : c <= 67 ? ["🌧️", "Pluie"] : c <= 77 ? ["🌨️", "Neige"] : c <= 82 ? ["🌧️", "Averses"] : c <= 86 ? ["🌨️", "Averses de neige"] : ["⛈️", "Orage"];
+async function meteoFetch() {
+  if (Date.now() - meteoAt < 30 * 6e4) return; meteoAt = Date.now();
+  const p = state.autoGym || state.meteoPos || { lat: 48.962, lon: 2.533 };
+  try { const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${p.lat.toFixed(3)}&longitude=${p.lon.toFixed(3)}&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=Europe%2FParis`); if (!r.ok) return; meteo = await r.json(); const el = document.getElementById("meteo-card"); if (el) el.outerHTML = meteoCard(); } catch (e) {}
+}
+function meteoCard() {
+  if (!isMe() || !(isStreet(meM()) || state.meteoOn)) return "";
+  if (!meteo) { meteoFetch(); return `<div class="card" id="meteo-card"><h3>🌦️ Météo</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
+  const c = meteo.current || {}, [ic, txt] = WMO(c.weather_code || 0), H = meteo.hourly || {}, now = Date.now();
+  const next = (H.time || []).map((t, i) => ({ t: Date.parse(t), h: t.slice(11, 16), temp: H.temperature_2m[i], p: H.precipitation_probability[i], c: H.weather_code[i] })).filter(x => x.t > now - 36e5).slice(0, 12).filter((_, i) => i % 2 === 0);
+  const rainSoon = next.slice(0, 3).some(x => x.p >= 50), best = next.filter(x => x.p < 30 && +x.h.slice(0, 2) >= 8 && +x.h.slice(0, 2) <= 21)[0];
+  return `<div class="card" id="meteo-card"><div class="row between"><h3>${ic} Météo · ${Math.round(c.temperature_2m)}°</h3><small class="muted">${esc(txt)} · vent ${Math.round(c.wind_speed_10m || 0)} km/h</small></div>
+    <div class="met-row">${next.map(x => `<div><small>${x.h}</small><span>${WMO(x.c)[0]}</span><b>${Math.round(x.temp)}°</b><small class="${x.p >= 50 ? "rain" : ""}">${x.p}%</small></div>`).join("")}</div>
+    <p class="small" style="margin-top:8px">${rainSoon ? `🌧️ Pluie dans les prochaines heures : ${isStreet(meM()) ? "séance maison ou sous un abri" : "prends un k-way"}.` : best ? `👍 Bon créneau dehors vers <b>${best.h}</b>.` : "Pas de souci pour sortir."}</p></div>`;
+}
+
+/* ---------- 🤖 Compteur de reps avec les capteurs ---------- */
+let rc = null;
+async function repStart(kind) {
+  let denied = false;
+  try { if (typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission && /iP(hone|ad|od)/.test(navigator.userAgent)) { const p = await DeviceMotionEvent.requestPermission(); denied = p !== "granted"; } } catch (e) {}
+  if (denied) { toast("Autorise « Mouvements et orientation » pour compter"); return; }
+  if (rc) repStop();
+  rc = { kind, n: 0, hi: false, base: null, last: 0, f: 0 };
+  const TH = { squats: [1.3, .6], abdos: [1.1, .5], tractions: [1.2, .5] }[kind] || [1.2, .5];
+  if (kind === "pompes") { rc.tap = true; try { rc.wl = await navigator.wakeLock.request("screen"); } catch (e) {} repSheet(); return; }
+  rc.h = e => { const a = e.accelerationIncludingGravity || e.acceleration; if (!a) return; const m = Math.sqrt((a.x || 0) ** 2 + (a.y || 0) ** 2 + (a.z || 0) ** 2); rc.f = rc.f ? rc.f * .5 + m * .5 : m; rc.base = rc.base == null ? rc.f : rc.base * .995 + rc.f * .005; const d = rc.f - rc.base, now = Date.now();
+    if (!rc.hi && d > TH[0] && now - rc.last > 500) { rc.hi = true; } else if (rc.hi && d < -TH[1]) { rc.hi = false; rc.n++; rc.last = now; vib(15); try { sfx("ok"); } catch (er) {} const el = document.getElementById("rc-n"); if (el) el.textContent = rc.n; } };
+  window.addEventListener("devicemotion", rc.h);
+  rc.got = false; const h0 = rc.h; rc.h = e => { rc.got = true; h0(e); }; window.removeEventListener("devicemotion", h0); window.addEventListener("devicemotion", rc.h);
+  setTimeout(() => { if (rc && !rc.got && !rc.done) toast("Ton téléphone ne donne pas ses mouvements à l'appli 😕 : compte avec +1"); }, 3000);
+  try { rc.wl = await navigator.wakeLock.request("screen"); } catch (e) {}
+  repSheet();
+}
+function repTap() { if (!rc || !rc.tap || rc.done) return; const now = Date.now(); if (now - rc.last < 450) return; rc.last = now; rc.n++; vib(20); try { sfx("ok"); } catch (e) {} const el = document.getElementById("rc-n"); if (el) el.textContent = rc.n; }
+document.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest("#rc-tap")) { e.preventDefault(); repTap(); } });
+function repStop() { if (!rc) return; if (rc.h) window.removeEventListener("devicemotion", rc.h); try { rc.wl && rc.wl.release(); } catch (e) {} }
+function repSheet() {
+  const on = !!rc && !rc.done, n = rc ? rc.n : 0, d = defiList ? defiList()[0] : null;
+  openSheet(`<p class="eyebrow">Compteur auto · expérimental</p><h3 id="sheet-h" style="margin-top:6px">🤖 Compte tes reps</h3>
+    ${on && rc.tap ? `<div class="rc-tap" id="rc-tap"><p class="rc-n" id="rc-n">${n}</p><p class="small">Pose le téléphone par terre sous ton visage et touche l'écran avec ton nez (ou ton menton) à chaque pompe 👃</p></div>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:8px"><button type="button" class="chip-btn" data-act="rcadj" data-v="-1">−1</button></div>
+      <div class="acts"><button type="button" class="btn primary" data-act="rcstop">Terminer</button></div>`
+    : on ? `<p class="rc-n" id="rc-n">${n}</p><p class="small muted" style="text-align:center">${{ pompes: "", squats: "Téléphone dans ta poche ou tenu contre ta poitrine", abdos: "Téléphone tenu contre ta poitrine", tractions: "Téléphone dans ta poche" }[rc.kind]}. Un bip à chaque rep.</p>
+      <div class="row" style="gap:8px;justify-content:center;margin-top:8px"><button type="button" class="chip-btn" data-act="rcadj" data-v="-1">−1</button><button type="button" class="chip-btn" data-act="rcadj" data-v="1">+1</button></div>
+      <div class="acts"><button type="button" class="btn primary" data-act="rcstop">Terminer</button></div>`
+    : rc && rc.done ? `<p class="rc-n">${n}</p><p class="small muted" style="text-align:center">${esc(rc.kind)}</p>
+      <div class="acts">${d && n ? `<button type="button" class="btn primary" data-act="rcdefi">🏆 +${n} au défi « ${esc(d.t)} »</button>` : ""}<button type="button" class="btn ghost" data-act="rcgo" data-v="${esc(rc.kind)}">Recommencer</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`
+    : `<p class="small muted" style="margin-top:6px">Le téléphone sent tes mouvements et compte tout seul. Choisis l'exercice :</p>
+      <div class="att-opts" style="margin-top:10px">${[["pompes", "💪 Pompes"], ["squats", "🦵 Squats"], ["abdos", "🔥 Abdos"], ["tractions", "🧗 Tractions"]].map(([k, l]) => `<button type="button" class="att-opt" data-act="rcgo" data-v="${k}"><b>${l}</b></button>`).join("")}</div>
+      <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`}`);
+}
+
+/* ---------- 🔌 Connexions (dans Moi) ---------- */
+function connCard() {
+  if (!isMe()) return "";
+  return `<div class="card conn"><h3>🔌 Connexions</h3><p class="xs muted" style="margin-top:2px">Branche tes applis et tes appareils</p>
+    <div class="conn-g">
+      <button type="button" data-act="hlguide"><span>❤️</span><b>Santé</b><small>${health && health.linked ? "branchée ✓" : "Apple, Android"}</small></button>
+      <button type="button" data-act="icsopen"><span>📅</span><b>Agenda</b><small>${state.icsTok ? "branché ✓" : "Google, Apple"}</small></button>
+      <button type="button" data-act="hrgo"><span>💓</span><b>Cardio</b><small>${hr ? "connecté ✓" : HR_OK() ? "Bluetooth" : "Android seulement"}</small></button>
+      <label><span>📥</span><b>Importer</b><small>Hevy, Strong</small><input type="file" id="imp-file" accept=".csv,text/csv" hidden></label>
+      <button type="button" data-act="expcsv"><span>📤</span><b>Exporter</b><small>Excel, Sheets</small></button>
+      <button type="button" data-act="meteotog"><span>🌦️</span><b>Météo</b><small>${isStreet(meM()) || state.meteoOn ? "affichée ✓" : "dans Séance"}</small></button>
+    </div></div>`;
+}
+
+function v68Act(act, b) {
+  switch (act) {
+    case "hlon": healthOn(); return true;
+    case "hlguide": healthGuide(); return true;
+    case "hltab": state.hlTab = b.dataset.v; save(true); healthGuide(b.dataset.v); return true;
+    case "hlcopy": copyTxt(HEALTH_URL(), "Lien santé"); return true;
+    case "hlmanual": healthManual(); return true;
+    case "hloff": healthOff(); return true;
+    case "hlshare": state.stepsShare = !!b.checked; save(true); if (state.stepsShare) healthShareSteps(); else profTouch({ stepsWk: null }); toast(state.stepsShare ? "👟 Tes pas seront visibles par le groupe" : "Tes pas restent privés"); return true;
+    case "icsopen": icsSheet(); return true;
+    case "icspotes": state.icsPotes = !!b.checked; save(true); icsSheet(); return true;
+    case "icscopy": copyTxt(icsUrl(!!state.icsPotes), "Lien d'agenda"); return true;
+    case "hrgo": hrConnect(); return true;
+    case "hrsheet": hrSheet(); return true;
+    case "hroff": try { hr && hr.dev.gatt.disconnect(); } catch (e) {} hr = null; hrPill(); closeSheet(null); return true;
+    case "expcsv": exportCsv(); return true;
+    case "meteotog": state.meteoOn = !state.meteoOn; save(true); toast(state.meteoOn ? "🌦️ La météo s'affiche dans Séance" : "Météo masquée"); softRender(); return true;
+    case "repcount": repSheet(); return true;
+    case "rcgo": rc = null; repStart(b.dataset.v); return true;
+    case "rcadj": if (rc) { rc.n = Math.max(0, rc.n + +b.dataset.v); const el = document.getElementById("rc-n"); if (el) el.textContent = rc.n; } return true;
+    case "rcstop": repStop(); if (rc) rc.done = true; repSheet(); return true;
+    case "sharest": if (stDraft && stDraft.f) shareFile(stDraft.f, "ma-seance.jpg", "Ma séance du jour 💪 #OnFaitQuoi"); return true;
+    case "sharevid": if (vidOut) shareFile(vidOut.blob, `mon-mois.${vidOut.ext}`, "Mon mois à la salle 💪 #OnFaitQuoi"); return true;
+    case "rcdefi": { const d = defiList()[0]; if (d && rc) { closeSheet(null); defiAdd(rc.n, d.id); } return true; }
   }
   return false;
 }
@@ -11279,6 +11684,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:67-->
+<!--ofq-end:68-->
 </body>
 </html>

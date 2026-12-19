@@ -67,7 +67,7 @@ const STORY_API = () => OFQ_API + "story/" + grpKey();
 async function storyFetch(force) {
   if (!isMe() || (!force && Date.now() - storyAt < 60000)) return;
   storyAt = Date.now();
-  try { const r = await fetch(STORY_API()); if (r.ok) { const j = await r.json(); stories = j.list || []; if (j.befit !== undefined) befit = j.befit; const el = document.getElementById("st-row"); if (el) el.outerHTML = storyRow(); } } catch (e) {}
+  try { const r = await fetch(STORY_API() + "/" + encodeURIComponent(state.me), { headers: { "x-ofq-key": state.wkey || "" } }); if (r.ok) { const j = await r.json(); stories = j.list || []; if (j.befit !== undefined) befit = j.befit; const el = document.getElementById("st-row"); if (el) el.outerHTML = storyRow(); } } catch (e) {}
 }
 async function storyPost(body) {
   const r = await fetch(STORY_API() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "Content-Type": "application/json", "x-ofq-key": state.wkey || "" }, body: JSON.stringify(body) });
@@ -308,6 +308,7 @@ function chefRender() {
     <p class="lbl" style="margin-top:16px">📅 Séances d'avant l'appli</p>
     <p class="xs muted">Mets le total de passages (ex. sur l'appli Fitness Park). Les séances notées dans l'appli sont déduites toutes seules.</p>
     ${sel("ch-pm")}<input class="input" id="ch-pt" inputmode="numeric" placeholder="Total de passages (ex. 70)" style="margin-top:6px"><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefpre">Enregistrer</button>
+    <p class="lbl" style="margin-top:16px">📸 BeFit surprise</p><p class="xs muted">Tout le monde reçoit une notif et a 5 minutes pour poster sa photo.</p><button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefbefit">Lancer un BeFit maintenant</button>
     ${chefData.discord ? `<p class="lbl" style="margin-top:16px">📣 Annonce Discord (salon du groupe)</p>
     <textarea class="input" id="ch-say" rows="3" maxlength="1800" placeholder="Ton message, posté par le bot"></textarea>
     <label class="row small" style="gap:8px;margin-top:6px"><input type="checkbox" id="ch-every"> Notifier tout le serveur (@everyone)</label>
@@ -326,12 +327,15 @@ async function chefDo(act) {
     } else if (act === "chefpre") {
       const m = v("ch-pm"), t = Math.round(num(v("ch-pt"))); if (!(t >= 0) || !v("ch-pt")) { toast("Tape un nombre de passages"); return; }
       const r = await chefPost({ do: "setpre", mid: m, total: t }); chefData = await chefPost({ do: "status" }); toast(`✅ ${chefData.people[m].name} : ${r.app} dans l'appli + ${r.pre} d'avant`); chefRender();
+    } else if (act === "chefbefit") {
+      if (!(await ask("Lancer un BeFit maintenant pour tout le groupe ?", [{ label: "Lancer 📸", value: true }, { label: "Annuler", value: false }]))) { chefRender(); return; }
+      await chefPost({ do: "befit" }); await storyFetch(true); toast("📸 BeFit lancé : 5 minutes !"); closeSheet(null); go("equipe");
     } else if (act === "chefsay") {
       const t = v("ch-say").trim(), every = (document.getElementById("ch-every") || {}).checked; if (!t) { toast("Écris le message"); return; }
       if (!(await ask(every ? "Poster ce message et notifier tout le serveur ?" : "Poster ce message sur Discord ?", [{ label: "Poster", value: true }, { label: "Annuler", value: false }]))) { chefRender(); return; }
       await chefPost({ do: "say", t, everyone: !!every }); toast("📣 Message posté sur Discord"); chefRender();
     }
-  } catch (e) { toast(e.message === "none" ? "Pas de score à remettre pour lui" : "Pas fait : vérifie ta connexion"); }
+  } catch (e) { toast(e.message === "none" ? "Pas de score à remettre pour lui" : e.message === "deja" ? "Un BeFit vient déjà d'être lancé" : "Pas fait : vérifie ta connexion"); }
 }
 
 /* ---------- actions ---------- */
@@ -351,7 +355,7 @@ function v63Act(act, b) {
     case "begoff": state.begOff = true; state.beg = null; save(true); softRender(); return true;
     case "autogymset": autoGymSet(); return true;
     case "chefopen": chefOpen(); return true;
-    case "chefzero": case "chefpre": case "chefsay": chefDo(act); return true;
+    case "chefzero": case "chefpre": case "chefsay": case "chefbefit": chefDo(act); return true;
     case "autogymoff": state.autoGym = null; save(true); toast("Arrivée automatique coupée"); hardRender(); return true;
   }
   return false;

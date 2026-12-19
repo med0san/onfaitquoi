@@ -27,10 +27,12 @@ function recoveryCard() {
   if (list.every(x => x.v === 100) && !state.logs.some(l => l.entries && l.entries[state.me])) return "";
   const col = v => v >= 85 ? "#4ade80" : v >= 55 ? "#facc15" : "#f87171";
   const fresh = list.filter(x => x.v >= 85).length;
-  return `<div class="card recov"><div class="row between"><h3>🔋 Récupération</h3><span class="tag">${fresh}/${list.length} frais</span></div>
-    <p class="xs muted" style="margin-top:2px">Calculé avec tes séances des 5 derniers jours : vert = prêt, rouge = laisse reposer</p>
+  const tired = list.slice().sort((a, b) => a.v - b.v).filter(x => x.v < 85).slice(0, 3);
+  return `<details class="card recov"${state.recovOpen ? " open" : ""}><summary><div class="row between"><h3>🔋 Récupération</h3><span class="tag">${fresh}/${list.length} frais</span></div>
+    <div class="recov-sum">${tired.length ? tired.map(x => `<span style="border-color:${col(x.v)}">${esc(x.n)} ${x.v} %</span>`).join("") : `<span style="border-color:#4ade80">Tout est reposé 💪</span>`}<small class="muted">détail ⌄</small></div></summary>
+    <p class="xs muted" style="margin-top:8px">Calculé avec tes séances des 5 derniers jours : vert = prêt, rouge = laisse reposer</p>
     <div class="recov-g">${list.sort((a, b) => a.v - b.v).map(x => `<div><span>${esc(x.n)}</span><i><b style="width:${x.v}%;background:${col(x.v)}"></b></i><small>${x.v} %</small></div>`).join("")}</div>
-    <button type="button" class="btn primary sm" style="margin-top:10px;width:100%" data-act="freshgo">⚡ Séance sur mes muscles frais</button></div>`;
+    <button type="button" class="btn primary sm" style="margin-top:10px;width:100%" data-act="freshgo">⚡ Séance sur mes muscles frais</button></details>`;
 }
 function freshGo() {
   const r = recoveryOf(state.me), street = isStreet(meM()), wk = muscleSets(state.me, wkMon());
@@ -47,6 +49,7 @@ function freshGo() {
     toast(`⚡ ${groups.map(k => MUSC.find(m => m[0] === k)[1]).join(", ")} : tout est reposé`); });
 }
 
+document.addEventListener("toggle", e => { if (e.target && e.target.classList && e.target.classList.contains("recov") && !!state.recovOpen !== e.target.open) { state.recovOpen = e.target.open; save(true); } }, true);
 /* ---------- 🏅 Rangs de force ---------- */
 const TIERS = [["🪨", "Fer"], ["🥉", "Bronze"], ["🥈", "Argent"], ["🥇", "Or"], ["💠", "Platine"], ["💎", "Diamant"], ["👑", "Légende"]];
 const RANK_LIFTS = [
@@ -160,7 +163,7 @@ async function vidMake() {
   vidOut = { blob, type, url, ext: type === "video/mp4" ? "mp4" : "webm" };
   openSheet(`<p class="eyebrow">Ta vidéo</p><h3 id="sheet-h" style="margin-top:6px">🎬 Ta vidéo du mois est prête</h3>
     <div class="vid-prev"><video src="${url}" controls playsinline autoplay loop muted style="width:100%;border-radius:14px"></video></div>
-    <div class="acts"><button type="button" class="btn primary" data-act="vidstory">📸 La poster en story</button><a class="btn ghost" href="${url}" download="ma-video-${ym}.${vidOut.ext}" style="text-align:center">⬇️ Télécharger</a><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+    <div class="acts"><button type="button" class="btn primary" data-act="vidstory">📸 La poster en story</button><button type="button" class="btn ghost" data-act="sharevid">📲 Insta, Snap, WhatsApp…</button><a class="btn ghost" href="${url}" download="ma-video-${ym}.${vidOut.ext}" style="text-align:center">⬇️ Télécharger</a><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
 }
 async function vidStory() {
   if (!vidOut) return; const btn = document.querySelector('[data-act="vidstory"]'); if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }

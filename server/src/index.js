@@ -90,6 +90,7 @@ export class DB extends DurableObject {
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   kget(k) { const r = this.one("SELECT v FROM kv WHERE k = ?", k); return r ? r.v : null; }
   kjson(k) { const v = this.kget(k); try { return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+  kdel(k) { this.sql.exec("DELETE FROM kv WHERE k = ?", k); }
   kset(k, v) { this.sql.exec("INSERT OR REPLACE INTO kv (k, v) VALUES (?, ?)", k, typeof v === "string" ? v : JSON.stringify(v)); }
   backup(grp, mid) { const r = this.one("SELECT body FROM backups WHERE grp = ? AND mid = ?", grp, mid); try { return r ? JSON.parse(r.body) : null; } catch (e) { return null; } }
   async authed(grp, mid, req) {
@@ -139,6 +140,9 @@ export class DB extends DurableObject {
       if (what === "defi") return await this.defiApi(req, a, b);
       if (what === "story") return await this.storyApi(req, a, b);
       if (what === "chef") return await this.chefApi(req, a, b);
+      if (what === "health") return await this.healthApi(req, a, b, u);
+      if (what === "ics") return await this.icsApi(req, a, b, u);
+      if (what === "icstok") return await this.icsTok(req, a, b);
       if (what === "grp") return await this.grpApi(req, a, b);
       if (what === "sortie") return await this.sortieApi(req, a, b);
       if (what === "ai") return await this.aiApi(req, a, b, c);
@@ -966,6 +970,8 @@ export class DB extends DurableObject {
         { name: "pileouface", description: "Pile ou face" },
         { name: "fait", description: "Valider ta séance en 1 tap (compte relié)", options: [{ type: 4, name: "duree", description: "Durée en minutes" }] },
         { name: "ajoute", description: "Ajouter des points au défi de la semaine (compte relié)", options: [{ type: 4, name: "nombre", description: "Combien (100 max, validé par un pote au-delà de 50)", required: true }] },
+        { name: "pas", description: "Le classement des pas de la semaine (santé branchée)" },
+        { name: "meteo", description: "La météo à Villepinte pour le street ou le footing" },
         { name: "pfc", description: "Pierre-feuille-ciseaux contre le bot", options: [{ type: 3, name: "coup", description: "Ton coup", required: false, choices: [{ name: "Pierre ✊", value: "pierre" }, { name: "Feuille ✋", value: "feuille" }, { name: "Ciseaux ✌️", value: "ciseaux" }] }] },
         { name: "boule", description: "La boule magique muscu répond à ta question", options: [{ type: 3, name: "question", description: "Ta question", required: false }] },
         { name: "1rm", description: "Calcule ton max estimé", options: [{ type: 10, name: "poids", description: "Poids soulevé (kg)", required: true }, { type: 4, name: "reps", description: "Nombre de reps", required: true }] },
@@ -1054,7 +1060,7 @@ export class DB extends DurableObject {
     for (const r of this.all("SELECT k, v FROM kv WHERE k LIKE ?", `dlink/${grp}/%`)) { try { const j = JSON.parse(r.v); if (j && j.id) map[j.id] = r.k.split("/")[2]; } catch (e) {} }
     return map;
   }
-  dToday() { return new Date(Date.now() + 3600e3).toISOString().slice(0, 10); }
+  dToday() { return new Date(parisTs(Date.now())).toISOString().slice(0, 10); }
   bkEdit(grp, mid, fn) {
     const r = this.one("SELECT body, kh FROM backups WHERE grp = ? AND mid = ?", grp, mid); if (!r) return false;
     let b; try { b = JSON.parse(r.body); } catch (e) { return false; }
@@ -1095,6 +1101,19 @@ export class DB extends DurableObject {
     const prs = (id, from) => logs.filter(l => l.date >= from).reduce((a, l) => a + (((l.prs || {})[id] || []).length), 0);
     const medal = i => ["🥇", "🥈", "🥉"][i] || "▫️";
 
+    if (cmd === "pas") {
+      const { people } = this.dTeam(), wk = weekKey(), L = Object.values(people).filter(p => p.steps && p.steps.wk === wk && p.steps.n > 0).sort((a, b) => b.steps.n - a.steps.n);
+      return { embeds: [{ color: 0x4ADE80, title: "👟 Les pas de la semaine", description: (L.length ? L.slice(0, 10).map((p, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${p.name}** : ${p.steps.n.toLocaleString("fr-FR")} pas`).join("\n") : "Personne n'a encore partagé ses pas.") + "\n\n_Branche ta santé dans l'appli : Moi › 🔌 Connexions › ❤️ Santé, puis coche « Montrer mes pas »._" }] };
+    }
+    if (cmd === "meteo") {
+      const W = c => c === 0 ? "☀️ grand soleil" : c <= 2 ? "🌤️ peu nuageux" : c === 3 ? "☁️ couvert" : c <= 48 ? "🌫️ brouillard" : c <= 57 ? "🌦️ bruine" : c <= 67 ? "🌧️ pluie" : c <= 77 ? "🌨️ neige" : c <= 82 ? "🌧️ averses" : c <= 86 ? "🌨️ averses de neige" : "⛈️ orage";
+      try {
+        const r = await fetch("https://api.open-meteo.com/v1/forecast?latitude=48.962&longitude=2.533&current=temperature_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=2&timezone=Europe%2FParis"), j = await r.json(), c = j.current, H = j.hourly, now = parisTs(Date.now());
+        const next = H.time.map((t, i) => ({ t: Date.parse(t + ":00Z"), h: t.slice(11, 13) + " h", temp: Math.round(H.temperature_2m[i]), p: H.precipitation_probability[i], c: H.weather_code[i] })).filter(x => x.t > now - 36e5).slice(0, 12).filter((_, i) => i % 2 === 0);
+        const best = next.find(x => x.p < 30 && +x.h.slice(0, 2) >= 8 && +x.h.slice(0, 2) <= 21);
+        return { embeds: [{ color: 0x60A5FA, title: `🌦️ Météo à Villepinte : ${Math.round(c.temperature_2m)}°, ${W(c.weather_code)}`, description: next.map(x => `**${x.h}** ${W(x.c).split(" ")[0]} ${x.temp}° · 💧${x.p}%`).join("\n") + `\n\n${best ? `👍 Bon créneau pour le street ou le footing : **${best.h}**` : "🏠 Plutôt une séance à l'intérieur aujourd'hui"}\n_Vent ${Math.round(c.wind_speed_10m)} km/h · données Open-Meteo_` }] };
+      } catch (e) { return { content: "Météo indisponible pour l'instant.", flags: 64 }; }
+    }
     if (cmd === "pfc") {
       const H = { pierre: "✊", feuille: "✋", ciseaux: "✌️" }, ks = Object.keys(H), mine = opt("coup") || ks[Math.floor(Math.random() * 3)], bot = ks[Math.floor(Math.random() * 3)], r = (ks.indexOf(mine) - ks.indexOf(bot) + 3) % 3;
       return { content: `${H[mine]} contre ${H[bot]} : ${r === 0 ? "égalité 🤝" : r === 1 ? "tu gagnes 🔥" : "le bot gagne 🤖"}` };
@@ -1131,7 +1150,7 @@ export class DB extends DurableObject {
       { name: "📊 Stats", value: "`/records` records de la salle\n`/classement` top semaine, mois ou année\n`/compare @pote` toi contre un pote\n`/flamme` flamme du groupe\n`/semaine` séances de la semaine\n`/profil` stats d'un membre\n`/stats` les chiffres du groupe" },
       { name: "📅 Orga", value: "`/salle` qui est à la salle\n`/qui` à la salle + prévu aujourd'hui\n`/jyvais 18h30` dire quand tu y vas\n`/chaud` sondage « qui est chaud ce soir ? »\n`/relance @pote` un 👋 sur son téléphone" },
       { name: "🎮 Fun", value: "`/quiz` question muscu, le plus rapide gagne\n`/roast @pote` une petite vanne\n`/pari @pote` qui fera le plus de séances\n`/seance` une séance au hasard\n`/motivation` une phrase pour se bouger\n`/pileouface`" },
-      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi (100 max)\n`/defi` le défi de la semaine\n`/duel @pote` duel de séances sur 7 jours\n`/seance-du-jour` une séance prête\n`/1rm` ton max estimé · `/jeux` champions des jeux\n`/pfc` `/boule` `/blague` `/auhasard` pour rigoler\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
+      { name: "📲 Avec l'appli", value: "`/fait` valider ta séance en 1 tap\n`/ajoute 20` ajouter au défi (100 max)\n`/defi` le défi de la semaine\n`/duel @pote` duel de séances sur 7 jours\n`/seance-du-jour` une séance prête\n`/1rm` ton max estimé · `/jeux` champions des jeux · `/meteo` la météo · `/pas` les pas\n`/pfc` `/boule` `/blague` `/auhasard` pour rigoler\n`/max dc 80 5` ton max et les pourcentages\n`/disques 100` les disques à mettre\n`/android` · `/iphone` installer l'appli (avec tuto)\n`/appli` le lien · `/code` le code du groupe" }],
       footer: { text: "/fait, /ajoute, /jyvais et /relance demandent d'avoir relié ton compte (Moi › Discord dans l'appli)" } }] };
 
     if (cmd === "records") {
@@ -1166,7 +1185,7 @@ export class DB extends DurableObject {
     if (cmd === "jyvais") {
       if (!me) return needMe();
       const m = String(opt("heure") || "").trim().toLowerCase().replace("h", ":").match(/^(\d{1,2})(?::(\d{0,2}))?$/); if (!m || +m[1] > 23) return { content: "Écris une heure, par exemple 18h30.", flags: 64 };
-      const hh = `${m[1].padStart(2, "0")}:${(m[2] || "00").padEnd(2, "0")}`, day = opt("jour") === "demain" ? new Date(Date.now() + 3600e3 + 864e5).toISOString().slice(0, 10) : today;
+      const hh = `${m[1].padStart(2, "0")}:${(m[2] || "00").padEnd(2, "0")}`, day = opt("jour") === "demain" ? new Date(parisTs(Date.now()) + 864e5).toISOString().slice(0, 10) : today;
       this.bkEdit(grp, me, b => { const mm = (b.members || []).find(x => x && x.id === me); if (mm) { mm.plan = Object.assign({}, mm.plan || {}, { [day]: hh }); mm.upd = Date.now(); } });
       return { content: `📅 **${nm(me)}** va à la salle ${day === today ? "aujourd'hui" : "demain"} à **${hh.replace(":", "h")}**. Qui vient ? 💪` };
     }
@@ -1288,7 +1307,7 @@ export class DB extends DurableObject {
       const k = "crowd/" + grp; let L = (this.kjson(k) || []).filter(x => now - x.at < 120 * 864e5);
       if (body && [0, 1, 2].includes(body.lv)) { L = L.filter(x => !(x.mid === mid && now - x.at < 30 * 60000)); L.push({ mid, lv: body.lv, at: now }); L = L.slice(-600); this.kset(k, L); }
       const grid = {};
-      for (const x of L) { const d = new Date(x.at + 3600e3), key = d.getUTCDay() + "-" + d.getUTCHours(); const g = grid[key] || (grid[key] = [0, 0]); g[0] += x.lv; g[1]++; }
+      for (const x of L) { const d = new Date(parisTs(x.at)), key = d.getUTCDay() + "-" + d.getUTCHours(); const g = grid[key] || (grid[key] = [0, 0]); g[0] += x.lv; g[1]++; }
       const recent = L.filter(x => now - x.at < 90 * 60000);
       return json({ now: recent.length ? { lv: Math.round(recent.reduce((a, x) => a + x.lv, 0) / recent.length), n: recent.length, at: recent[recent.length - 1].at, by: recent[recent.length - 1].mid } : null, grid });
     }
@@ -1300,7 +1319,7 @@ export class DB extends DurableObject {
       return json({ items: L });
     }
     if (what === "daily") {
-      const day = new Date(now + 3600e3).toISOString().slice(0, 10), k = "daily/" + grp;
+      const day = new Date(parisTs(now)).toISOString().slice(0, 10), k = "daily/" + grp;
       let D = this.kjson(k) || {};
       for (const d of Object.keys(D)) if (now - Date.parse(d) > 14 * 864e5) delete D[d];
       if (body && typeof body.img === "string" && /^[a-z0-9_-]{6,80}$/i.test(body.img)) { D[day] = Object.assign({}, D[day] || {}, { [mid]: { img: body.img, t: String(body.t || "").slice(0, 80), at: now } }); this.kset(k, D); }
@@ -1342,7 +1361,7 @@ export class DB extends DurableObject {
   // ---------- annonces auto : anniversaires, rappel de 17 h, récap du mois ----------
   async v60Cron() {
     if (!this.env.DISCORD_TOKEN) return;
-    const grp = this.dGroup(), p = new Date(Date.now() + 3600e3), day = p.toISOString().slice(0, 10), hm = p.getUTCHours() * 60 + p.getUTCMinutes();
+    const grp = this.dGroup(), p = new Date(parisTs(Date.now())), day = p.toISOString().slice(0, 10), hm = p.getUTCHours() * 60 + p.getUTCMinutes();
     try { await this.roleSync(false); } catch (e) {}
     // 🎂 anniversaires à 9 h
     if (hm >= 540 && hm < 555 && this.kget("bdaypost/" + grp) !== day) {
@@ -1361,7 +1380,8 @@ export class DB extends DurableObject {
       const { people, logs } = this.dTeam(), wk0 = weekKey(), list = Object.values(people);
       const rows = list.map(x => { const ls = logs.filter(l => l.entries[x.id] && l.date >= wk0); return { x, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[x.id] || []).length), 0) }; }).filter(r => r.n).sort((a, b) => b.n - a.n || b.pr - a.pr);
       const d0 = this.kjson("defi/" + grp), dl = d0 && d0.wk === wk0 ? `\n\n🏆 Défi « ${d0.t} » : ` + Object.entries(d0.prog || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([m, v]) => `${(people[m] || {}).name || m} ${v}`).join(" · ") : "";
-      const wg = weekGameLine(people, wk0), gl = wg.r.length ? `\n\n🕹️ Jeu de la semaine (${wg.n}) : 👑 **${wg.r[0].name}** avec ${wg.r[0].gw.v}${wg.r[1] ? ` · ${wg.r[1].name} ${wg.r[1].gw.v}` : ""}` : "";
+      const sp = Object.values(people).filter(p => p.steps && p.steps.wk === wk0 && p.steps.n > 0).sort((a, b) => b.steps.n - a.steps.n), stl = sp.length ? `\n👟 Le plus de pas : **${sp[0].name}** (${sp[0].steps.n.toLocaleString("fr-FR")})` : "";
+      const wg = weekGameLine(people, wk0), gl = (wg.r.length ? `\n\n🕹️ Jeu de la semaine (${wg.n}) : 👑 **${wg.r[0].name}** avec ${wg.r[0].gw.v}${wg.r[1] ? ` · ${wg.r[1].name} ${wg.r[1].gw.v}` : ""}` : "") + stl;
       const ch = await this.dChannel();
       if (rows.length || dl || gl) await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "📅 Le classement de la semaine", description: (rows.length ? rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") : "Personne cette semaine… on se rattrape lundi !") + dl + gl + "\n\nNouvelle semaine demain, bon courage à tous 💪" }] }).catch(() => null);
     }
@@ -1418,7 +1438,7 @@ export class DB extends DurableObject {
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
       const me = (p.members || []).find(m => m && m.id === r.mid);
-      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null, gw: me && me.gw || null };
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null, gw: me && me.gw || null, steps: me && me.stepsWk || null };
       for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
     }
     const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1432,7 +1452,7 @@ export class DB extends DurableObject {
     if (cmd === "salle") {
       const here = list.filter(p => p.gym && p.gym.at > now - 3 * 36e5 && !(p.gym.out > p.gym.at)).sort((a, b) => a.gym.at - b.gym.at);
       const t = ts => new Date(ts).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Paris" });
-      const today = new Date(now + 3600e3).toISOString().slice(0, 10), av = v => list.filter(p => p.avail && p.avail.day === today && p.avail.v === v).map(p => p.name);
+      const today = new Date(parisTs(now)).toISOString().slice(0, 10), av = v => list.filter(p => p.avail && p.avail.day === today && p.avail.v === v).map(p => p.name);
       const fields = [["yes", "🟢 Dispo ce soir"], ["maybe", "🟡 Peut-être"], ["no", "🔴 Pas ce soir"]].map(([v, n]) => ({ name: n, value: av(v).join(", ") || "—", inline: true })).filter(f => f.value !== "—");
       return { embeds: [{ color: C, title: "📍 À la salle en ce moment", description: here.length ? here.map(p => `• **${p.name}** depuis ${t(p.gym.at)}`).join("\n") : "Personne pour l'instant. Qui est chaud ? 💪", fields }] };
     }
@@ -1450,7 +1470,7 @@ export class DB extends DurableObject {
     if (cmd === "profil") {
       const q = norm(String(opt("membre") || "")), p = list.find(x => norm(x.name) === q) || list.find(x => norm(x.name).startsWith(q));
       if (!p) return { content: `Je ne connais personne qui s'appelle « ${opt("membre")} » dans le groupe. Membres : ${list.map(x => x.name).join(", ")}.`, flags: 64 };
-      const mine = logs.filter(l => l.entries[p.id]), month = new Date(now + 3600e3).toISOString().slice(0, 7);
+      const mine = logs.filter(l => l.entries[p.id]), month = new Date(parisTs(now)).toISOString().slice(0, 7);
       const last = mine.slice().sort((a, b) => b.date.localeCompare(a.date))[0], prs = mine.reduce((a, l) => a + (((l.prs || {})[p.id] || []).length), 0);
       return { embeds: [{ color: p.color ? parseInt(String(p.color).replace("#", ""), 16) || C : C, title: `💪 ${p.name}`, fields: [
         { name: "Cette semaine", value: `${new Set(mine.filter(inWeek).map(l => l.date)).size} séance(s)`, inline: true },
@@ -1469,6 +1489,90 @@ export class DB extends DurableObject {
     return { content: "Commande inconnue", flags: 64 };
   }
 
+  // ---------- ❤️ Santé : Apple Santé (Raccourcis), Health Connect (HC Webhook), saisie libre ----------
+  async healthApi(req, grp, mid, url) {
+    if (!grp || !ID.test(grp) || !mid || !ID.test(mid)) return json({ error: "bad id" }, 400);
+    const kk = `health/${grp}/${mid}`, tk = `healthtok/${grp}/${mid}`;
+    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
+    const keyOk = !!(r && r.kh && k.length >= 20 && r.kh === await sha(k));
+    const t = url.searchParams.get("t") || req.headers.get("x-ofq-health") || "", tokOk = t.length >= 16 && this.kget(tk) === await sha("hl:" + t);
+    if (req.method === "GET") { if (!keyOk) return json({ error: "locked" }, 403); return json(Object.assign({ linked: !!this.kget(tk) }, this.kjson(kk) || { days: {} })); }
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    if (b && b.settoken !== undefined) {
+      if (!keyOk) return json({ error: "locked" }, 403);
+      if (!b.settoken) { this.kdel(tk); return json({ ok: true, linked: false }); }
+      if (String(b.settoken).length < 16) return json({ error: "bad" }, 400);
+      this.kset(tk, await sha("hl:" + b.settoken)); return json({ ok: true, linked: true });
+    }
+    if (!tokOk && !keyOk) return json({ error: "locked" }, 403);
+    const H = this.kjson(kk) || { days: {} }, day = ts => new Date(parisTs(ts)).toISOString().slice(0, 10);
+    const num = v => { const n = parseFloat(String(v == null ? "" : v).replace(",", ".").replace(/[^0-9.\-]/g, "")); return isFinite(n) ? n : null; };
+    const put = (d, f, v, mode) => { if (v == null || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const o = H.days[d] = H.days[d] || {}; o[f] = mode === "add" ? Math.round(((o[f] || 0) + v) * 10) / 10 : mode === "max" ? Math.max(o[f] || 0, v) : v; };
+    const tsOf = x => Date.parse(x) || Date.now();
+    let n = 0;
+    // format « Health Connect » (HC Webhook) : des listes d'échantillons
+    if (Array.isArray(b.steps) || Array.isArray(b.weight) || Array.isArray(b.sleep) || Array.isArray(b.heart_rate) || Array.isArray(b.resting_heart_rate) || Array.isArray(b.active_calories) || Array.isArray(b.exercise)) {
+      const stepDay = {}; for (const x of b.steps || []) { const d = day(tsOf(x.end_time || x.start_time) - 1000); stepDay[d] = (stepDay[d] || 0) + (num(x.count) || 0); }
+      for (const [d, v] of Object.entries(stepDay)) { put(d, "steps", Math.round(v), "max"); n++; }
+      for (const x of b.weight || []) { const v = num(x.kilograms); if (v > 20 && v < 400) { put(day(tsOf(x.time)), "weight", Math.round(v * 10) / 10); n++; } }
+      for (const x of b.sleep || []) { const v = num(x.duration_seconds); if (v > 0) { put(day(tsOf(x.session_end_time || x.end_time)), "sleep", Math.round(v / 360) / 10, "max"); n++; } }
+      for (const x of b.resting_heart_rate || []) { const v = num(x.bpm); if (v > 25 && v < 200) { put(day(tsOf(x.time)), "rhr", Math.round(v)); n++; } }
+      const kc = {}; for (const x of b.active_calories || []) { const d = day(tsOf(x.end_time || x.start_time) - 1000); kc[d] = (kc[d] || 0) + (num(x.calories) || 0); }
+      for (const [d, v] of Object.entries(kc)) { put(d, "kcal", Math.round(v), "max"); n++; }
+      for (const x of (b.exercise || []).slice(-30)) { const d = day(tsOf(x.start_time)), o = H.days[d] = H.days[d] || {}; o.ex = (o.ex || []).filter(e => e.s !== x.start_time).concat([{ s: x.start_time, t: String(x.type || "").slice(0, 40), min: Math.round((num(x.duration_seconds) || 0) / 60), km: x.distance_meters ? Math.round(num(x.distance_meters) / 100) / 10 : undefined }]).slice(-6); n++; }
+      if (Array.isArray(b.heart_rate) && b.heart_rate.length) { const hs = b.heart_rate.map(x => num(x.bpm)).filter(v => v > 25 && v < 230); if (hs.length) { const d = day(tsOf(b.heart_rate[b.heart_rate.length - 1].time)); put(d, "hrmax", Math.max(...hs), "max"); n++; } }
+    } else {
+      // format simple (Raccourci iPhone ou saisie) : { steps, weight, sleep, rhr, kcal, date }
+      const d = /^\d{4}-\d{2}-\d{2}$/.test(b.date || "") ? b.date : day(Date.now());
+      const st = num(b.steps), w = num(b.weight), sl = num(b.sleep), rh = num(b.rhr), kc = num(b.kcal);
+      if (st != null && st >= 0 && st < 200000) { put(d, "steps", Math.round(st)); n++; }
+      if (w != null && w > 20 && w < 400) { put(d, "weight", Math.round(w * 10) / 10); n++; }
+      if (sl != null && sl > 0 && sl < 24 * 60) { put(d, "sleep", Math.round((sl > 24 ? sl / 60 : sl) * 10) / 10); n++; }
+      if (rh != null && rh > 25 && rh < 200) { put(d, "rhr", Math.round(rh)); n++; }
+      if (kc != null && kc >= 0 && kc < 20000) { put(d, "kcal", Math.round(kc)); n++; }
+    }
+    const keep = Object.keys(H.days).sort().slice(-90); H.days = Object.fromEntries(keep.map(d => [d, H.days[d]])); H.at = Date.now(); H.src = tokOk ? (Array.isArray(b.steps) || Array.isArray(b.weight) ? "android" : "iphone") : "app";
+    this.kset(kk, H);
+    return json({ ok: true, saved: n, message: n ? `✅ ${n} donnée${n > 1 ? "s" : ""} reçue${n > 1 ? "s" : ""} par On fait quoi ?` : "Rien de reconnu dans l'envoi" });
+  }
+  // ---------- 📅 Agenda : abonnement iCal (Google, Apple, Outlook) ----------
+  async icsApi(req, grp, mid, url) {
+    if (!grp || !ID.test(grp) || !mid || !/^[A-Za-z0-9_-]+(\.ics)?$/.test(mid)) return new Response("bad", { status: 400 });
+    mid = mid.replace(/\.ics$/, "");
+    const t = url.searchParams.get("t") || "";
+    if (t.length < 16 || this.kget(`icstok/${grp}/${mid}`) !== await sha("ics:" + t)) return new Response("Lien d'agenda invalide : recrée-le dans l'appli (Moi › Connexions).", { status: 403 });
+    const esc = v => String(v || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+    const dt = ts => new Date(ts).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const dd = d => d.replace(/-/g, ""), next = d => new Date(Date.parse(d + "T12:00:00Z") + 864e5).toISOString().slice(0, 10).replace(/-/g, "");
+    const ev = [], stamp = dt(Date.now());
+    const add = (uid, a) => ev.push(["BEGIN:VEVENT", `UID:${uid}@onfaitquoi`, `DTSTAMP:${stamp}`].concat(a).concat(["END:VEVENT"]).join("\r\n"));
+    // mes séances des 60 derniers jours + séances des potes
+    const people = {}, logs = [];
+    for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) { try { const j = JSON.parse(r.body), m = (j.members || []).find(x => x && x.id === r.mid); if (m) people[r.mid] = m; for (const l of j.logs || []) if (l && l.entries && l.entries[r.mid] && l.date) logs.push([r.mid, l]); } catch (e) {} }
+    const since = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10), seen = new Set();
+    for (const [m, l] of logs) { if (l.date < since || seen.has(m + l.date)) continue; seen.add(m + l.date);
+      const nm = (people[m] || {}).name || m, mine = m === mid, n = Object.keys(l.entries[m] || {}).length;
+      if (!mine && !url.searchParams.get("potes")) continue;
+      add(`s-${m}-${l.date}`, [`DTSTART;VALUE=DATE:${dd(l.date)}`, `DTEND;VALUE=DATE:${next(l.date)}`, `SUMMARY:${esc((mine ? "💪 " : "🏋️ " + nm + " : ") + (l.name || "Séance") + (n ? ` (${n} exos)` : ""))}`, "TRANSP:TRANSPARENT"]); }
+    // anniversaires du groupe
+    for (const [m, p] of Object.entries(people)) { if (!p.bday || !/^\d{2}-\d{2}$/.test(p.bday)) continue; const y = new Date().getUTCFullYear(), d = `${y}${p.bday.replace("-", "")}`;
+      add(`b-${m}`, [`DTSTART;VALUE=DATE:${d}`, `RRULE:FREQ=YEARLY`, `SUMMARY:${esc("🎂 Anniversaire de " + p.name)}`, "TRANSP:TRANSPARENT"]); }
+    // défi en cours : date de fin
+    const df = this.kjson("defi/" + grp); if (df && df.wk) { const end = new Date(Date.parse(df.wk + "T12:00:00Z") + 6 * 864e5).toISOString().slice(0, 10); add(`d-${df.wk}`, [`DTSTART;VALUE=DATE:${dd(end)}`, `DTEND;VALUE=DATE:${next(end)}`, `SUMMARY:${esc("🏆 Fin du défi : " + df.t)}`, "TRANSP:TRANSPARENT"]); }
+    // créneaux annoncés « j'y vais » (sorties prévues)
+    // « Qui va à la salle ? » : les créneaux prévus par chacun (heure de Paris)
+    const today0 = new Date(parisTs(Date.now())).toISOString().slice(0, 10);
+    for (const [m, p] of Object.entries(people)) for (const [d, h] of Object.entries(p.plan || {})) { if (d < today0 || !/^\d{1,2}:\d{2}$/.test(String(h))) continue; const [hh, mm] = String(h).split(":"), st = `${dd(d)}T${hh.padStart(2, "0")}${mm}00`, en = `${dd(d)}T${String(Math.min(23, +hh + 1)).padStart(2, "0")}${mm}00`;
+      add(`p-${m}-${d}`, [`DTSTART;TZID=Europe/Paris:${st}`, `DTEND;TZID=Europe/Paris:${en}`, `SUMMARY:${esc((m === mid ? "📍 Salle" : "📍 " + p.name + " va à la salle"))}`]); }
+    const body = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//On fait quoi//FR", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", "X-WR-CALNAME:On fait quoi ? 💪", "X-WR-TIMEZONE:Europe/Paris", "REFRESH-INTERVAL;VALUE=DURATION:PT6H", "X-PUBLISHED-TTL:PT6H"].concat(ev).concat(["END:VCALENDAR"]).join("\r\n");
+    return new Response(body, { headers: { "content-type": "text/calendar; charset=utf-8", "cache-control": "max-age=1800", "access-control-allow-origin": "*" } });
+  }
+  async icsTok(req, grp, mid) {
+    const au = await this.authed(grp, mid, req); if (au) return json({ error: au }, 403);
+    const t = [...crypto.getRandomValues(new Uint8Array(18))].map(x => x.toString(16).padStart(2, "0")).join("");
+    this.kset(`icstok/${grp}/${mid}`, await sha("ics:" + t)); return json({ t });
+  }
   // ---------- 👑 panneau du chef (dans l'appli, sans jeton admin) ----------
   async chefApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || !mid || !ID.test(mid) || req.method !== "POST") return json({ error: "bad" }, 400);
@@ -1495,6 +1599,14 @@ export class DB extends DurableObject {
       if (d) this.kset("defi/" + grp, d); if (xs) this.kset("defis/" + grp, xs);
       return json({ ok: true, was });
     }
+    if (b.do === "befit") {
+      const day = new Date(parisTs(Date.now())).toISOString().slice(0, 10), plan = this.kjson("befitplan/" + grp) || {};
+      const cur = this.kjson("befit/" + grp); if (cur && Date.now() - cur.at < 30 * 6e4) return json({ error: "deja" }, 409);
+      this.kset("befitplan/" + grp, Object.assign(plan, { day, done: true })); this.kset("befit/" + grp, { day, at: Date.now() });
+      await this.pushGroup(grp, null, null, { text: "📸 BeFit lancé par le chef ! 5 minutes pour montrer ce que tu fais" }).catch(() => null);
+      if (grp === this.dGroup()) await this.discordFeed(grp, "📸 **BeFit surprise lancé par le chef !** 5 minutes pour poster votre photo dans l'appli 😄").catch(() => null);
+      return json({ ok: true });
+    }
     if (b.do === "say") {
       if (grp !== this.dGroup()) return json({ error: "discord" }, 400);
       const t = String(b.t || "").trim().slice(0, 1800); if (!t) return json({ error: "t" }, 400);
@@ -1505,7 +1617,7 @@ export class DB extends DurableObject {
   }
   // ---------- 📸 BeFit : une heure surprise par jour, 5 min pour poster sa photo ----------
   async befitCron() {
-    const grp = this.dGroup(), p = new Date(Date.now() + 3600e3), day = p.toISOString().slice(0, 10), hm = p.getUTCHours() * 60 + p.getUTCMinutes();
+    const grp = this.dGroup(), p = new Date(parisTs(Date.now())), day = p.toISOString().slice(0, 10), hm = p.getUTCHours() * 60 + p.getUTCMinutes();
     let plan = this.kjson("befitplan/" + grp);
     if (!plan || plan.day !== day) { plan = { day, hm: 11 * 60 + 15 * Math.floor(Math.random() * 40), done: false }; this.kset("befitplan/" + grp, plan); }
     if (plan.done || hm < plan.hm || hm > plan.hm + 40) return;
@@ -1518,11 +1630,12 @@ export class DB extends DurableObject {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
     const kk = "story/" + grp, now = Date.now();
     let list = (this.kjson(kk) || []).filter(x => now - x.at < 864e5);
-    const bf = this.kjson("befit/" + grp), pd = new Date(now + 3600e3).toISOString().slice(0, 10), bfo = bf && bf.day === pd ? bf : null;
-    if (req.method === "GET") return json({ list, befit: bfo });
+    const bf = this.kjson("befit/" + grp), pd = new Date(parisTs(now)).toISOString().slice(0, 10), bfo = bf && bf.day === pd ? bf : null;
+    const k = req.headers.get("x-ofq-key") || "", r = mid ? this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid) : null;
+    const ok = !!(r && r.kh && k.length >= 20 && r.kh === await sha(k));
+    if (req.method === "GET") return json(ok ? { list, befit: bfo } : { list: [], befit: bfo, locked: true });
     if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
-    const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
-    if (!r || !r.kh || k.length < 20 || r.kh !== await sha(k)) return json({ error: "locked" }, 403);
+    if (!ok) return json({ error: "locked" }, 403);
     let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
     if (b.add) {
       const a = b.add; if (!MED.test(a.media || "") || !/^(image|video)$/.test(a.kind || "")) return json({ error: "bad" }, 400);
@@ -1678,6 +1791,8 @@ const SEANCES = {
 const WEEK_GAMES = [["snake", "🐍 Snake"], ["flappy", "🏋️ Flappy Haltère"], ["g2048", "🔢 2048"], ["aim", "🎯 Cible"], ["brick", "🧱 Casse-briques"], ["plates", "⚖️ Calcul des disques"], ["simon", "🎨 Simon"], ["ana", "🔤 Exo mélangé"], ["tf", "✅ Vrai ou faux"], ["pfc", "✊ Pierre-feuille-ciseaux"]];
 function weekGame(wk) { return WEEK_GAMES[Math.floor(Date.parse(wk + "T00:00:00Z") / (7 * 864e5)) % WEEK_GAMES.length]; }
 function weekGameLine(people, wk) { const [id, n] = weekGame(wk), r = Object.values(people).filter(p => p.gw && p.gw.wk === wk && p.gw.id === id).sort((a, b) => b.gw.v - a.gw.v); return { n, r }; }
+// heure de Paris (été comme hiver) : renvoie un horodatage dont les champs UTC donnent l'heure de Paris
+function parisTs(ts) { try { const s = new Date(ts).toLocaleString("sv-SE", { timeZone: "Europe/Paris" }), v = Date.parse(s.replace(" ", "T") + "Z"); if (v > 0 && Math.abs(v - ts) < 3 * 36e5) return v; } catch (e) {} return ts + 36e5; }
 const DEFI_CAP = 100, DEFI_CHECK = 50;
 const IMPORT_HASH = "dc33510a7b5839a40875ca407ed293cf060324155bad74340ae8598fb20a4d5c";
 
@@ -1685,7 +1800,7 @@ const unhex = h => Uint8Array.from((h.match(/../g) || []).map(x => parseInt(x, 1
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
 function weekKey() {   // lundi de la semaine en cours, heure de Paris
-  const d = new Date(Date.now() + 3600e3), day = (d.getUTCDay() + 6) % 7;
+  const d = new Date(parisTs(Date.now())), day = (d.getUTCDay() + 6) % 7;
   return new Date(d.getTime() - day * 864e5).toISOString().slice(0, 10);
 }
 
