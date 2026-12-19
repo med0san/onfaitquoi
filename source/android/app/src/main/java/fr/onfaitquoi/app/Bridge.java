@@ -124,4 +124,34 @@ public class Bridge {
       try { JSONArray e = new JSONArray(endpoints); for (int i = 0; i < e.length(); i++) WebPush.send(e.getString(i)); } catch (Exception ignored) {}
     }).start();
   }
+
+  /** Nouvelle appli Android en une touche. */
+  @JavascriptInterface public String installApk(String url) { return ApkInstall.start(a, url); }
+
+  /* ---------- ❤️ Santé Connect, directement dans l'appli ---------- */
+  @JavascriptInterface public String healthStatus() { return Health.status(a); }
+  @JavascriptInterface public String healthInfo() {
+    android.content.SharedPreferences p = Health.prefs(a);
+    return "{\"status\":\"" + Health.status(a) + "\",\"url\":" + (p.getString("url", "").isEmpty() ? "false" : "true") + ",\"last\":" + p.getLong("last", 0) + ",\"code\":" + p.getInt("code", 0) + ",\"bg\":" + (Build.VERSION.SDK_INT >= 34 && Health.granted(a, Health.BG)) + "}";
+  }
+  /** Retient le lien perso, demande les autorisations, puis synchronise. */
+  @JavascriptInterface public void healthConnect(String url) {
+    Health.prefs(a).edit().putString("url", url == null ? "" : url).apply();
+    a.runOnUiThread(() -> {
+      if (a instanceof MainActivity) ((MainActivity) a).healthAsk();
+    });
+  }
+  @JavascriptInterface public void healthSync() {
+    new Thread(() -> { String r = Health.sync(a); if (a instanceof MainActivity) ((MainActivity) a).js("window.__healthSynced && window.__healthSynced(" + r + ")"); }).start();
+  }
+  @JavascriptInterface public void healthSettings() {
+    a.runOnUiThread(() -> {
+      try { a.startActivity(new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, a.getPackageName())); }
+      catch (Exception e) { try { a.startActivity(new Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")); } catch (Exception ignored) {} }
+    });
+  }
+  @JavascriptInterface public void healthStop() {
+    Health.prefs(a).edit().remove("url").apply();
+    try { a.getSystemService(android.app.job.JobScheduler.class).cancel(4242); } catch (Throwable ignored) {}
+  }
 }

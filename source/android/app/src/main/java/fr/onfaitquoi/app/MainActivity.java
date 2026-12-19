@@ -154,6 +154,11 @@ public class MainActivity extends Activity {
 
   /** Notification touchée : on ouvre le bon onglet (ex. le tchat). */
   private void openTab(Intent i, long delay) {
+    if (i != null && "android.intent.action.VIEW_PERMISSION_USAGE".equals(i.getAction()) && web != null) {   // depuis Santé Connect : « pourquoi ces données ? »
+      i.setAction(Intent.ACTION_MAIN);
+      web.postDelayed(() -> web.evaluateJavascript("window.__hlPrivacy && window.__hlPrivacy()", null), delay);
+      return;
+    }
     final String tab = i == null ? null : i.getStringExtra("tab");
     if (tab == null || tab.isEmpty() || web == null) return;
     i.removeExtra("tab");
@@ -163,8 +168,37 @@ public class MainActivity extends Activity {
 
   @Override protected void onPause() { super.onPause(); LiveService.appVisible = false; }
 
+  /** Exécute du JS dans la page (depuis n'importe quel fil). */
+  void js(String code) { if (web != null) web.post(() -> web.evaluateJavascript(code, null)); }
+  private int healthTries = 0;
+  /** Santé Connect : demande les autorisations (ou ouvre ses réglages si Android ne montre plus la fenêtre). */
+  void healthAsk() {
+    String st = Health.status(this);
+    if ("unsupported".equals(st)) { js("window.__healthPerm && window.__healthPerm('unsupported')"); return; }
+    if ("ok".equals(st) && healthTries > 0) { healthDone(); return; }
+    healthTries++;
+    java.util.ArrayList<String> p = new java.util.ArrayList<>(java.util.Arrays.asList(Health.PERMS));
+    p.add(Health.BG);
+    requestPermissions(p.toArray(new String[0]), 79);
+  }
+  private void healthDone() {
+    String st = Health.status(this);
+    js("window.__healthPerm && window.__healthPerm('" + st + "')");
+    if (!"ok".equals(st)) return;
+    Health.schedule(this);
+    new Thread(() -> { String r = Health.sync(this); js("window.__healthSynced && window.__healthSynced(" + r + ")"); }).start();
+  }
+  /** À chaque ouverture (au plus toutes les 15 min) : envoie les pas du jour. */
+  private void healthAuto() {
+    android.content.SharedPreferences hp = Health.prefs(this);
+    if (hp.getString("url", "").isEmpty() || System.currentTimeMillis() - hp.getLong("last", 0) < 15 * 60 * 1000L || !"ok".equals(Health.status(this))) return;
+    hp.edit().putLong("last", System.currentTimeMillis()).apply();
+    new Thread(() -> { String r = Health.sync(this); js("window.__healthSynced && window.__healthSynced(" + r + ")"); }).start();
+  }
+
   @Override protected void onResume() {
     super.onResume();
+    healthAuto();
     LiveService.appVisible = true;
     Notif.clearAll(this);
     LiveService.sync(this);
@@ -221,6 +255,14 @@ public class MainActivity extends Activity {
       return;
     }
     if (req == 78) { startCapture(pendingVid); return; }
+    if (req == 79) {
+      if (!"ok".equals(Health.status(this))) {   // refusé, ou Android ne montre plus la fenêtre : on ouvre les réglages Santé Connect
+        js("window.__healthPerm && window.__healthPerm('need')");
+        if (healthTries >= 2) try { startActivity(new Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, getPackageName())); } catch (Exception ignored) {}
+        return;
+      }
+      healthDone(); return;
+    }
     web.evaluateJavascript("window.__notifChanged && window.__notifChanged()", null);
   }
 

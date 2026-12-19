@@ -20,8 +20,8 @@ function upSilent() {
 // une seule bannière, qui peut proposer les deux : la nouvelle page et la nouvelle appli Android
 function upRender() {
   // plus jamais de bannière « nouvelle APK » : tout se met à jour par la page, l'APK installée suffit
-  if (false) upBanner(`<span>📲 <b>Nouvelle appli Android (v${apkPending})</b><small>${updPending > BUILD ? "L'appli se met aussi à jour toute seule. " : ""}Installe-la par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Télécharger</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
-  else if (updPending > BUILD) upSilent();
+  apkBanner();
+  if (updPending > BUILD) upSilent();
 }
 window.__ofqUpdate = b => {
   if (b > BUILD) { updPending = b; upRender(); }
@@ -31,7 +31,7 @@ window.__ofqUpdate = b => {
 };
 window.__ofqApk = (code, url) => {
   if (!/^https:\/\/([\w.-]+\.netlify\.app|med0san\.github\.io)\//.test(url)) return;
-  state.apkUrl = url; apkPending = code; upRender();
+  state.apkUrl = url; apkPending = code; if (state.apkPend !== code) { state.apkPend = code; save(true); } upRender();
 };
 // Android : on demande à l'appli de vérifier souvent (toutes les 3 min au plus), sans message si rien de neuf
 function nativeCheck() {

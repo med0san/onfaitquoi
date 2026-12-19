@@ -74,3 +74,10 @@ Le fichier de signature `release.jks` et son mot de passe ne sont **pas** dans l
 Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
+
+## Appli Android v22 : Santé Connect natif (19 déc.)
+- `Health.java` lit Santé Connect directement (API du système, Android 14+) : pas et calories par jour (agrégats dédoublonnés), poids, sommeil, cardio au repos, exercices + distance. Envoi au serveur en format `{ daily: [...], exercise: [...] }` sur le lien santé perso (`/api/health/GRP/mid?t=…`).
+- Envoi : à chaque ouverture de l'appli (au plus toutes les 15 min), et toutes les heures par `HealthJob` si Android donne la lecture en arrière-plan (Android 15+).
+- Pont JS : `OFQ.healthStatus()` (unsupported / need / ok), `healthInfo()`, `healthConnect(url)`, `healthSync()`, `healthSettings()`, `healthStop()`. Côté page : `src/v74.js` (bouton « Connecter Santé Connect », proposition unique, écran confidentialité `__hlPrivacy`).
+- `ApkInstall.java` : `OFQ.installApk(url)` télécharge et installe la nouvelle APK par PackageInstaller (une touche ; sans confirmation quand l'appli s'est installée elle-même, Android 12+).
+- Pour publier une nouvelle APK : monter versionCode dans `android/app/build.gradle` et `APK` dans `build.py`, construire (`OFQ_KS_PASS=… gradle assembleRelease`), copier l'APK en `OnFaitQuoi.apk` à la racine. Le bandeau « Nouvelle appli Android » s'affiche tout seul.

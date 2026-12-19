@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:73-->
+<!--ofq-build:74-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -868,6 +868,9 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .eq-d:not([open]) > summary::after { transform: rotate(-90deg); }
 .eq-d { margin-bottom: 6px; } .eq-d[open] > summary { margin-bottom: 10px; }
 .hl-g { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; text-align: center; } .hl-g div { display: flex; flex-direction: column; } .hl-g b { font-size: 18px; } .hl-g span { font-size: 10px; color: var(--muted); }
+.hc-box { margin-top: 10px; padding: 12px; border-radius: 14px; border: 1px solid color-mix(in srgb, var(--lime) 45%, var(--line)); background: color-mix(in srgb, var(--lime) 8%, transparent); display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.hc-box > b { font-size: 14px; } .hc-box > small { font-size: 12px; color: var(--muted); line-height: 1.45; } .hc-box > .btn { margin-top: 6px; }
+.hc-box.ok { border-color: color-mix(in srgb, #4ade80 50%, var(--line)); background: color-mix(in srgb, #4ade80 8%, transparent); }
 .hl-goal { height: 8px; border-radius: 6px; background: var(--line); overflow: hidden; margin-top: 10px; } .hl-goal i { display: block; height: 100%; background: linear-gradient(90deg, #4ade80, var(--lime)); }
 .hl-gl { display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 11px; color: var(--muted); white-space: nowrap; } .hl-gl button { margin-left: auto; background: none; border: 1px solid var(--line); border-radius: 10px; color: inherit; font: inherit; padding: 2px 8px; }
 .hl-bars { display: flex; gap: 6px; align-items: flex-end; height: 70px; margin-top: 10px; } .hl-bars div { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 3px; } .hl-bars i { width: 100%; min-height: 2px; border-radius: 4px 4px 2px 2px; background: linear-gradient(var(--lime), #6b8e4e); } .hl-bars small { font-size: 10px; color: var(--muted); text-transform: uppercase; }
@@ -1268,7 +1271,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 73;
+const BUILD = 74;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -4613,6 +4616,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 74, d: "19 déc.", t: "Nouvelle appli Android : tes pas tout seuls", items: ["📲 Nouvelle appli Android (v22) : installe-la par-dessus avec le bandeau, rien n'est perdu", "⚡ Santé Connect en 1 touche : pas, poids, sommeil, cardio et tes courses (Strava, Google Fit, Samsung Health, montre) arrivent tout seuls, sans autre appli à installer", "🔄 Envoi à chaque ouverture de l'appli, et toutes les heures si ton téléphone l'autorise", "📲 Les prochaines versions de l'appli Android s'installent en une touche, sans passer par Chrome"] },
   { v: 73, d: "19 déc.", t: "Santé plus réactive", items: ["❤️ La carte Santé se met à jour dès que tu reviens dans l'appli après une synchro (HC Webhook ou raccourci iPhone)"] },
   { v: 72, d: "19 déc.", t: "Stories réparées", items: ["🐛 Les photos des stories, du BeFit et des preuves de défi ne s'envoyaient pas (on voyait un écran noir) : c'est réparé, repostez vos stories", "🏃 Tes courses Strava, Google Fit ou de ta montre apparaissent dans la carte Santé (via Santé Connect, sans abonnement Strava)", "Guide Android plus clair pour Google Fit, Samsung Health et Strava"] },
   { v: 71, d: "19 déc.", t: "Rappels de séance", items: ["⏰ Quand tu prévois ta séance dans « Qui va à la salle ? », tu reçois un rappel 45 min avant, et tes potes sont prévenus que tu y vas", "📅 Bouton pour mettre ta séance prévue dans ton agenda, avec une alerte 30 min avant"] },
@@ -5679,7 +5683,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7558,8 +7562,8 @@ function upSilent() {
 // une seule bannière, qui peut proposer les deux : la nouvelle page et la nouvelle appli Android
 function upRender() {
   // plus jamais de bannière « nouvelle APK » : tout se met à jour par la page, l'APK installée suffit
-  if (false) upBanner(`<span>📲 <b>Nouvelle appli Android (v${apkPending})</b><small>${updPending > BUILD ? "L'appli se met aussi à jour toute seule. " : ""}Installe-la par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Télécharger</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
-  else if (updPending > BUILD) upSilent();
+  apkBanner();
+  if (updPending > BUILD) upSilent();
 }
 window.__ofqUpdate = b => {
   if (b > BUILD) { updPending = b; upRender(); }
@@ -7569,7 +7573,7 @@ window.__ofqUpdate = b => {
 };
 window.__ofqApk = (code, url) => {
   if (!/^https:\/\/([\w.-]+\.netlify\.app|med0san\.github\.io)\//.test(url)) return;
-  state.apkUrl = url; apkPending = code; upRender();
+  state.apkUrl = url; apkPending = code; if (state.apkPend !== code) { state.apkPend = code; save(true); } upRender();
 };
 // Android : on demande à l'appli de vérifier souvent (toutes les 3 min au plus), sans message si rien de neuf
 function nativeCheck() {
@@ -10937,11 +10941,11 @@ function healthCard() {
   if (!health) { healthFetch(); return `<div class="card" id="hl-card"><h3>❤️ Santé</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
   if (!health.linked) return `<div class="card" id="hl-card"><h3>❤️ Santé et montre</h3>
     <p class="small muted" style="margin-top:4px">Reçois automatiquement tes pas, ton poids, ton sommeil et ton cardio depuis <b>Apple Santé</b> (iPhone, Apple Watch) ou <b>Health Connect</b> (Android : Samsung Health, Google Fit, Fitbit, Garmin…).</p>
-    <button type="button" class="btn primary sm" style="margin-top:10px" data-act="hlon">Brancher ma santé</button></div>`;
+    ${hcBlock("card")}<button type="button" class="btn ${hcStatus() === "need" || NATIVE ? "ghost" : "primary"} sm" style="margin-top:10px" data-act="hlon">${hcStatus() === "need" ? "Autre méthode (HC Webhook, iPhone)" : "Brancher ma santé"}</button></div>`;
   const days = healthDays(7), today = days[6][1], max = Math.max(1000, ...days.map(([, v]) => v.steps || 0)), w = healthLast("weight"), sl = healthLast("sleep"), rh = healthLast("rhr");
-  const src = { iphone: "Apple Santé", android: "Health Connect", app: "à la main" }[health.src] || "";
+  const src = { iphone: "Apple Santé", android: "Health Connect", "android-app": "Santé Connect", app: "à la main" }[health.src] || "";
   return `<div class="card" id="hl-card"><div class="row between"><h3>❤️ Santé</h3><button type="button" class="chip-btn" data-act="hlguide">Réglages</button></div>
-    <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>
+    <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>${hcNative() && hcStatus() !== "unsupported" ? hcBlock("card") : ""}
     ${(() => { const goal = state.stepGoal || 8000, p = Math.min(1, (today.steps || 0) / goal), streak = (() => { let n = 0; for (let i = days.length - 1; i >= 0; i--) { if ((days[i][1].steps || 0) >= goal) n++; else if (i < days.length - 1) break; } return n; })();
       return `<div class="hl-goal"><i style="width:${(p * 100).toFixed(0)}%"></i></div><div class="hl-gl"><span>${p >= 1 ? "🎉 Objectif atteint" : `encore ${fmtInt(goal - (today.steps || 0))} pas`}</span>${streak > 1 ? `<span>🔥 ${streak} j de suite</span>` : ""}<button type="button" data-act="hlgoal">🎯 ${fmtInt(goal)}</button></div>`; })()}
     <div class="hl-g"><div><b>${fmtInt(today.steps || 0)}</b><span>pas aujourd'hui</span></div><div><b>${sl ? fmt(sl[1]) + " h" : "—"}</b><span>sommeil</span></div><div><b>${rh ? rh[1] : "—"}</b><span>cardio repos</span></div><div><b>${w ? fmt(w[1]) : "—"}</b><span>kg</span></div></div>
@@ -10969,7 +10973,7 @@ function healthGuide(tabSel) {
       <li>Ajoute <b>Obtenir le contenu de l'URL</b> : colle ton lien, méthode <b>POST</b>, corps <b>JSON</b> avec les champs <b>steps</b> (la somme des pas), <b>weight</b> (le poids), et si tu les as <b>rhr</b>, <b>sleep</b> (heures), <b>kcal</b>.</li>
       <li>Lance-le une fois : l'appli doit afficher « ✅ données reçues ».</li>
       <li>Onglet <b>Automatisation</b> › <b>Heure de la journée</b> (ex. 21 h, tous les jours) › <b>Exécuter immédiatement</b> › ton raccourci. C'est fait, tout arrive seul chaque soir.</li></ol>`
-    : `<ol class="hl-steps">
+    : `${hcBlock("guide")}<p class="lbl" style="margin-top:12px">${hcStatus() === "need" || hcStatus() === "ok" ? "Sinon, avec HC Webhook" : "Avec l'appli HC Webhook"}</p><ol class="hl-steps">
       <li><b>Google Fit</b> : sur l'accueil de Fit, touche <b>« Synchroniser Fit avec Santé Connect » › Commencer</b>. <b>Samsung Health</b> : Paramètres › Santé Connect. <b>Strava</b> : Vous › ⚙️ › Gérer les applis et appareils › Health Connect (tes courses arriveront aussi).</li>
       <li>Installe <b>HC Webhook</b> (« Health Connect Webhook »). Sur le Play Store elle peut être payante ; elle est gratuite via l'appli <b>Obtainium</b> (ajoute github.com/mcnaveen/health-connect-webhook).</li>
       <li>Autorise : <b>Pas, Poids, Sommeil, Fréquence cardiaque au repos, Calories actives, Exercice</b>.</li>
@@ -10987,7 +10991,7 @@ async function healthManual() {
 }
 async function healthOff() {
   if (!(await ask("Débrancher la santé ? Ton lien perso ne marchera plus.", [{ label: "Débrancher", value: true, cls: "danger" }, { label: "Annuler", value: false }]))) { healthGuide(); return; }
-  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: "" }); state.healthTok = ""; save(true); health = null; closeSheet(null); toast("Santé débranchée"); softRender(); } catch (e) { toast("Pas de connexion"); }
+  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: "" }); state.healthTok = ""; save(true); health = null; try { if (hcNative()) NATIVE.healthStop(); } catch (e2) {} closeSheet(null); toast("Santé débranchée"); softRender(); } catch (e) { toast("Pas de connexion"); }
 }
 function stepsTeamCard() {
   if (!isMe()) return "";
@@ -11262,6 +11266,111 @@ function v68Act(act, b) {
     case "sharest": if (stDraft && stDraft.f) shareFile(stDraft.f, "ma-seance.jpg", "Ma séance du jour 💪 #OnFaitQuoi"); return true;
     case "sharevid": if (vidOut) shareFile(vidOut.blob, `mon-mois.${vidOut.ext}`, "Mon mois à la salle 💪 #OnFaitQuoi"); return true;
     case "rcdefi": { const d = defiList()[0]; if (d && rc) { closeSheet(null); defiAdd(rc.n, d.id); } return true; }
+  }
+  return false;
+}
+
+/* =================================================================
+   v74 : Santé Connect directement dans l'appli Android (1 touche)
+   + nouvelle appli Android installée en une touche
+   ================================================================= */
+
+const hcNative = () => !!(NATIVE && typeof NATIVE.healthStatus === "function");
+function hcStatus() { try { return hcNative() ? NATIVE.healthStatus() : "none"; } catch (e) { return "none"; } }
+function hcInfo() { try { return hcNative() ? JSON.parse(NATIVE.healthInfo()) : null; } catch (e) { return null; } }
+const nativeVer = () => { try { return NATIVE && typeof NATIVE.nativeVersion === "function" ? NATIVE.nativeVersion() : 0; } catch (e) { return 0; } };
+let hcBusy = false;
+
+/* ---------- la nouvelle appli Android ---------- */
+const APK_URL = () => (state.apkUrl && /^https:\/\/med0san\.github\.io\//.test(state.apkUrl) ? state.apkUrl : APP_SITE + "OnFaitQuoi.apk");
+function apkGo() {
+  if (NATIVE && typeof NATIVE.installApk === "function") {
+    const r = NATIVE.installApk(APK_URL());
+    if (r === "perm") toast("Autorise « Installer des applis » pour On fait quoi, puis reviens et touche encore Installer");
+    else if (r === "start") toast("📲 Téléchargement de la nouvelle appli…");
+    else if (r === "busy") toast("Déjà en cours…");
+    return;
+  }
+  const a = document.createElement("a"); a.href = APK_URL(); a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove();
+  toast("📲 Le téléchargement s'ouvre : installe par-dessus, rien n'est perdu");
+}
+window.__apkInstall = r => { if (r !== "ok") toast("Installation impossible : réessaie (" + String(r).replace(/^err:/, "").slice(0, 40) + ")"); else toast("Touche « Mettre à jour » pour finir"); };
+function apkBanner() {
+  if (!NATIVE || !apkPending || apkPending <= nativeVer() || (state.apkSkip || 0) >= apkPending) return false;
+  upBanner(`<span>📲 <b>Nouvelle appli Android</b><small>Tes pas, ta montre et Strava arrivent tout seuls. Installe par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Installer</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
+  return true;
+}
+
+/* ---------- ❤️ Santé Connect en 1 touche ---------- */
+async function hcGo() {
+  const st = hcStatus();
+  if (st === "none") { apkGo(); return; }
+  if (st === "unsupported") { toast("Santé Connect direct : il faut Android 14. Utilise HC Webhook 👇"); state.hlTab = "android"; healthGuide("android"); return; }
+  if (!state.healthTok) {
+    const t = randHex(16);
+    try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: t }); state.healthTok = t; save(true); }
+    catch (e) { toast("Pas de connexion, réessaie"); return; }
+  }
+  const sh = document.getElementById("hc-share"); if (sh) { state.stepsShare = !!sh.checked; save(true); }
+  state.hcAsked = 1; save(true); closeSheet(null);
+  hcBusy = true; toast("Autorise tout dans Santé Connect 👇");
+  try { NATIVE.healthConnect(HEALTH_URL()); } catch (e) { hcBusy = false; toast("Impossible d'ouvrir Santé Connect"); }
+}
+function hcSync() { if (!hcNative()) return; hcBusy = true; toast("🔄 Synchro…"); try { NATIVE.healthSync(); } catch (e) { hcBusy = false; } }
+window.__healthPerm = st => {
+  if (st === "ok") toast("✅ Santé Connect branché, envoi de tes données…");
+  else if (st === "need") { hcBusy = false; toast("Il faut autoriser les données : touche encore « Connecter » ou ouvre les réglages Santé Connect"); }
+  else if (st === "unsupported") { hcBusy = false; toast("Il faut Android 14 pour le mode 1 touche"); }
+  const el = document.getElementById("hl-card"); if (el) el.outerHTML = healthCard();
+};
+window.__healthSynced = r => {
+  r = r || {};
+  if (r.ok) { if (hcBusy) toast(`✅ Santé à jour (${r.days || 0} jour${r.days > 1 ? "s" : ""} reçus)`); healthFetch(true); }
+  else if (hcBusy) toast(r.error === "perm" ? "Autorise les données dans Santé Connect" : r.error === "nourl" ? "Touche « Connecter » d'abord" : "Envoi raté, réessaie plus tard");
+  hcBusy = false;
+};
+window.__hlPrivacy = () => openSheet(`<p class="eyebrow">Santé Connect</p><h3 id="sheet-h" style="margin-top:6px">🔒 Ce que l'appli lit et pourquoi</h3>
+  <ul class="small" style="margin:10px 0 0 18px;line-height:1.6">
+    <li><b>Pas, calories actives</b> : ta carte Santé, ton objectif de pas et (si tu le coches) le total de la semaine visible par le groupe.</li>
+    <li><b>Poids</b> : il arrive tout seul dans Suivi (graphique de poids).</li>
+    <li><b>Sommeil, cardio au repos</b> : ta récup du jour.</li>
+    <li><b>Exercices et distance</b> (course, vélo, Strava…) : la liste « Activités reçues ».</li></ul>
+  <p class="small muted" style="margin-top:10px">Seuls les totaux par jour (7 derniers jours) partent sur le serveur du groupe, avec ton lien perso. Rien n'est vendu ni partagé ailleurs. Pour tout arrêter : Moi › Connexions › Santé › Débrancher, ou retire les autorisations dans Santé Connect.</p>
+  <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);
+// petit bloc en haut de la carte et du guide
+function hcBlock(where) {
+  const st = hcStatus(), inf = hcInfo();
+  if (st === "none") {
+    if (NATIVE) return `<div class="hc-box"><b>⚡ Le plus simple : mets à jour l'appli Android</b><small>Avec la nouvelle appli, tes pas, ton poids, ton sommeil et tes courses Strava arrivent tout seuls. Une seule installation, par-dessus (rien n'est perdu).</small><button type="button" class="btn primary sm" data-act="upapk">📲 Installer la nouvelle appli</button></div>`;
+    if (/Android/i.test(navigator.userAgent)) return `<div class="hc-box"><b>⚡ Le plus simple : l'appli Android</b><small>Installe l'appli On fait quoi (pas besoin du Play Store) : ensuite, une touche suffit pour recevoir tes pas, ton poids et tes courses.</small><button type="button" class="btn primary sm" data-act="upapk">📲 Installer l'appli</button></div>`;
+    return "";
+  }
+  if (st === "unsupported") return where === "guide" ? `<p class="xs muted" style="margin-top:10px">Ton Android est trop ancien pour le mode 1 touche (il faut Android 14) : utilise HC Webhook ci-dessous.</p>` : "";
+  if (inf && inf.url && st === "ok") return `<div class="hc-box ok"><b>⚡ Santé Connect branché</b><small>${inf.last ? "Dernier envoi " + esc(relTime(inf.last)) + ". " : ""}${inf.bg ? "Envoi automatique toutes les heures." : "Envoi à chaque ouverture de l'appli."}</small><div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn ghost sm" data-act="hcsync">🔄 Synchroniser</button><button type="button" class="btn ghost sm" data-act="hcset">⚙️ Autorisations</button></div></div>`;
+  return `<div class="hc-box"><b>⚡ Santé Connect en 1 touche</b><small>Pas, poids, sommeil, cardio, courses (Strava, Google Fit, Samsung Health, montre…) : tout arrive seul, sans autre appli.</small>
+    <label class="row small" style="gap:8px;margin-top:8px"><input type="checkbox" id="hc-share"${state.stepsShare !== false ? " checked" : ""}> Montrer mes pas de la semaine au groupe</label>
+    <button type="button" class="btn primary sm" style="margin-top:8px" data-act="hcgo">⚡ Connecter Santé Connect</button></div>`;
+}
+// proposé une fois, à l'ouverture, aux Android qui ont la nouvelle appli
+function hcPropose(n) {
+  if (!isMe() || state.hcAsked || hcStatus() !== "need") return;
+  if (!health || health.err || document.querySelector("#sheet.on") || document.hidden) { if ((n || 0) < 12) setTimeout(() => hcPropose((n || 0) + 1), 5000); if (!health) healthFetch(true); return; }
+  const inf = hcInfo(); if (inf && inf.url) return;
+  state.hcAsked = 1; save(true);
+  openSheet(`<p class="eyebrow">Nouveau</p><h3 id="sheet-h" style="margin-top:6px">❤️ Tes pas arrivent tout seuls</h3>
+    <p class="small muted" style="margin-top:8px">L'appli lit Santé Connect : pas, poids, sommeil, cardio et tes courses (Strava, Google Fit, Samsung Health, montre). Ça se fait en une touche, plus besoin d'autre appli.</p>
+    ${hcBlock("sheet")}<div class="acts"><button type="button" class="btn ghost" data-close>Plus tard</button></div>`);
+}
+setTimeout(() => { try { if (NATIVE && (state.apkPend || 0) > nativeVer()) { apkPending = Math.max(apkPending, state.apkPend); apkBanner(); } } catch (e) {} }, 4000);
+setTimeout(() => { try { if (hcNative()) { if (!health) healthFetch(true); setTimeout(hcPropose, 2500); } } catch (e) {} }, 6000);
+
+function v74Act(act, b) {
+  switch (act) {
+    case "hcgo": hcGo(); return true;
+    case "hcsync": hcSync(); return true;
+    case "hcset": try { NATIVE.healthSettings(); } catch (e) {} return true;
+    case "upapk": apkGo(); return true;
+    case "upclose": state.apkSkip = apkPending; save(true); upClose(); return true;
   }
   return false;
 }
@@ -11728,6 +11837,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:73-->
+<!--ofq-end:74-->
 </body>
 </html>

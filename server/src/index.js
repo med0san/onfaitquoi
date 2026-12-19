@@ -1523,6 +1523,17 @@ export class DB extends DurableObject {
     const put = (d, f, v, mode) => { if (v == null || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return; const o = H.days[d] = H.days[d] || {}; o[f] = mode === "add" ? Math.round(((o[f] || 0) + v) * 10) / 10 : mode === "max" ? Math.max(o[f] || 0, v) : v; };
     const tsOf = x => Date.parse(x) || Date.now();
     let n = 0;
+    // format « appli Android » : totaux par jour lus directement dans Santé Connect (déjà dédoublonnés)
+    if (Array.isArray(b.daily)) {
+      for (const x of b.daily.slice(-14)) { const d = String((x && x.date) || ""); if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) continue;
+        const st = num(x.steps), w = num(x.weight), sl = num(x.sleep), rh = num(x.rhr), kc = num(x.kcal);
+        if (st != null && st >= 0 && st < 200000) { put(d, "steps", Math.round(st)); n++; }
+        if (w != null && w > 20 && w < 400) { put(d, "weight", Math.round(w * 10) / 10); n++; }
+        if (sl != null && sl > 0 && sl < 24) { put(d, "sleep", Math.round(sl * 10) / 10); n++; }
+        if (rh != null && rh > 25 && rh < 200) { put(d, "rhr", Math.round(rh)); n++; }
+        if (kc != null && kc >= 0 && kc < 20000) { put(d, "kcal", Math.round(kc)); n++; } }
+      for (const x of (Array.isArray(b.exercise) ? b.exercise : []).slice(-30)) { if (!x || !x.start_time) continue; const d = day(tsOf(x.start_time)), o = H.days[d] = H.days[d] || {}; o.ex = (o.ex || []).filter(e => e.s !== x.start_time).concat([{ s: x.start_time, t: String(x.type || "").slice(0, 40), min: Math.round((num(x.duration_seconds) || 0) / 60), km: x.distance_meters ? Math.round(num(x.distance_meters) / 100) / 10 : undefined }]).slice(-6); n++; }
+    } else
     // format « Health Connect » (HC Webhook) : des listes d'échantillons
     if (Array.isArray(b.steps) || Array.isArray(b.weight) || Array.isArray(b.sleep) || Array.isArray(b.heart_rate) || Array.isArray(b.resting_heart_rate) || Array.isArray(b.active_calories) || Array.isArray(b.exercise)) {
       const stepDay = {}; for (const x of b.steps || []) { const d = day(tsOf(x.end_time || x.start_time) - 1000); stepDay[d] = (stepDay[d] || 0) + (num(x.count) || 0); }
@@ -1544,7 +1555,7 @@ export class DB extends DurableObject {
       if (rh != null && rh > 25 && rh < 200) { put(d, "rhr", Math.round(rh)); n++; }
       if (kc != null && kc >= 0 && kc < 20000) { put(d, "kcal", Math.round(kc)); n++; }
     }
-    const keep = Object.keys(H.days).sort().slice(-90); H.days = Object.fromEntries(keep.map(d => [d, H.days[d]])); H.at = Date.now(); H.src = tokOk ? (Array.isArray(b.steps) || Array.isArray(b.weight) ? "android" : "iphone") : "app";
+    const keep = Object.keys(H.days).sort().slice(-90); H.days = Object.fromEntries(keep.map(d => [d, H.days[d]])); H.at = Date.now(); H.src = tokOk ? (Array.isArray(b.daily) ? "android-app" : Array.isArray(b.steps) || Array.isArray(b.weight) ? "android" : "iphone") : "app";
     this.kset(kk, H); hlog("ok", { saved: n, keys: Object.keys(b || {}).slice(0, 12), arr: Object.fromEntries(Object.entries(b || {}).filter(([, v]) => Array.isArray(v)).map(([k, v]) => [k, v.length])) });
     return json({ ok: true, saved: n, message: n ? `✅ ${n} donnée${n > 1 ? "s" : ""} reçue${n > 1 ? "s" : ""} par On fait quoi ?` : "Rien de reconnu dans l'envoi" });
   }

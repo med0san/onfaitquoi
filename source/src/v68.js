@@ -44,11 +44,11 @@ function healthCard() {
   if (!health) { healthFetch(); return `<div class="card" id="hl-card"><h3>❤️ Santé</h3><p class="small muted" style="margin-top:4px">Chargement…</p></div>`; }
   if (!health.linked) return `<div class="card" id="hl-card"><h3>❤️ Santé et montre</h3>
     <p class="small muted" style="margin-top:4px">Reçois automatiquement tes pas, ton poids, ton sommeil et ton cardio depuis <b>Apple Santé</b> (iPhone, Apple Watch) ou <b>Health Connect</b> (Android : Samsung Health, Google Fit, Fitbit, Garmin…).</p>
-    <button type="button" class="btn primary sm" style="margin-top:10px" data-act="hlon">Brancher ma santé</button></div>`;
+    ${hcBlock("card")}<button type="button" class="btn ${hcStatus() === "need" || NATIVE ? "ghost" : "primary"} sm" style="margin-top:10px" data-act="hlon">${hcStatus() === "need" ? "Autre méthode (HC Webhook, iPhone)" : "Brancher ma santé"}</button></div>`;
   const days = healthDays(7), today = days[6][1], max = Math.max(1000, ...days.map(([, v]) => v.steps || 0)), w = healthLast("weight"), sl = healthLast("sleep"), rh = healthLast("rhr");
-  const src = { iphone: "Apple Santé", android: "Health Connect", app: "à la main" }[health.src] || "";
+  const src = { iphone: "Apple Santé", android: "Health Connect", "android-app": "Santé Connect", app: "à la main" }[health.src] || "";
   return `<div class="card" id="hl-card"><div class="row between"><h3>❤️ Santé</h3><button type="button" class="chip-btn" data-act="hlguide">Réglages</button></div>
-    <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>
+    <p class="xs muted" style="margin-top:2px">${health.at ? `Reçu ${esc(relTime(health.at))}${src ? " · " + src : ""}` : "Rien reçu pour l'instant : lance ton raccourci ou ton appli une fois"}</p>${hcNative() && hcStatus() !== "unsupported" ? hcBlock("card") : ""}
     ${(() => { const goal = state.stepGoal || 8000, p = Math.min(1, (today.steps || 0) / goal), streak = (() => { let n = 0; for (let i = days.length - 1; i >= 0; i--) { if ((days[i][1].steps || 0) >= goal) n++; else if (i < days.length - 1) break; } return n; })();
       return `<div class="hl-goal"><i style="width:${(p * 100).toFixed(0)}%"></i></div><div class="hl-gl"><span>${p >= 1 ? "🎉 Objectif atteint" : `encore ${fmtInt(goal - (today.steps || 0))} pas`}</span>${streak > 1 ? `<span>🔥 ${streak} j de suite</span>` : ""}<button type="button" data-act="hlgoal">🎯 ${fmtInt(goal)}</button></div>`; })()}
     <div class="hl-g"><div><b>${fmtInt(today.steps || 0)}</b><span>pas aujourd'hui</span></div><div><b>${sl ? fmt(sl[1]) + " h" : "—"}</b><span>sommeil</span></div><div><b>${rh ? rh[1] : "—"}</b><span>cardio repos</span></div><div><b>${w ? fmt(w[1]) : "—"}</b><span>kg</span></div></div>
@@ -76,7 +76,7 @@ function healthGuide(tabSel) {
       <li>Ajoute <b>Obtenir le contenu de l'URL</b> : colle ton lien, méthode <b>POST</b>, corps <b>JSON</b> avec les champs <b>steps</b> (la somme des pas), <b>weight</b> (le poids), et si tu les as <b>rhr</b>, <b>sleep</b> (heures), <b>kcal</b>.</li>
       <li>Lance-le une fois : l'appli doit afficher « ✅ données reçues ».</li>
       <li>Onglet <b>Automatisation</b> › <b>Heure de la journée</b> (ex. 21 h, tous les jours) › <b>Exécuter immédiatement</b> › ton raccourci. C'est fait, tout arrive seul chaque soir.</li></ol>`
-    : `<ol class="hl-steps">
+    : `${hcBlock("guide")}<p class="lbl" style="margin-top:12px">${hcStatus() === "need" || hcStatus() === "ok" ? "Sinon, avec HC Webhook" : "Avec l'appli HC Webhook"}</p><ol class="hl-steps">
       <li><b>Google Fit</b> : sur l'accueil de Fit, touche <b>« Synchroniser Fit avec Santé Connect » › Commencer</b>. <b>Samsung Health</b> : Paramètres › Santé Connect. <b>Strava</b> : Vous › ⚙️ › Gérer les applis et appareils › Health Connect (tes courses arriveront aussi).</li>
       <li>Installe <b>HC Webhook</b> (« Health Connect Webhook »). Sur le Play Store elle peut être payante ; elle est gratuite via l'appli <b>Obtainium</b> (ajoute github.com/mcnaveen/health-connect-webhook).</li>
       <li>Autorise : <b>Pas, Poids, Sommeil, Fréquence cardiaque au repos, Calories actives, Exercice</b>.</li>
@@ -94,7 +94,7 @@ async function healthManual() {
 }
 async function healthOff() {
   if (!(await ask("Débrancher la santé ? Ton lien perso ne marchera plus.", [{ label: "Débrancher", value: true, cls: "danger" }, { label: "Annuler", value: false }]))) { healthGuide(); return; }
-  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: "" }); state.healthTok = ""; save(true); health = null; closeSheet(null); toast("Santé débranchée"); softRender(); } catch (e) { toast("Pas de connexion"); }
+  try { await apiAuth(`health/${grpKey()}/${encodeURIComponent(state.me)}`, { settoken: "" }); state.healthTok = ""; save(true); health = null; try { if (hcNative()) NATIVE.healthStop(); } catch (e2) {} closeSheet(null); toast("Santé débranchée"); softRender(); } catch (e) { toast("Pas de connexion"); }
 }
 function stepsTeamCard() {
   if (!isMe()) return "";
