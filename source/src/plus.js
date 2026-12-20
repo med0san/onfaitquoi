@@ -123,10 +123,10 @@ const PRE_YEAR = 2026;
 function preOf(mid) { const m = member(mid); return Math.max(0, Math.round(+(m && m.pre) || 0)); }
 function trophyStats(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]), days = new Set(ls.map(l => l.date));
-  const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = runsOf(mid).concat(cardioRuns(mid)), m = member(mid);
+  const prs = ls.reduce((a, l) => a + ((l.prs && l.prs[mid]) || []).length, 0), rs = allRuns(mid), run = rs.filter(r => !r.walk), m = member(mid);
   const byWeek = {}; ls.forEach(l => { const k = dKey(monday(fromKey(l.date))); (byWeek[k] = byWeek[k] || new Set()).add(l.date); });
   const mealDays = new Set((state.meals || []).filter(x => x.mid === mid).map(x => x.day)).size;
-  return { mid, n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: rs.length, longRun: rs.reduce((a, r) => Math.max(a, r.km), 0), weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
+  return { mid, n: days.size + preOf(mid), prs, t: tonnage(ls, mid), streak: streakWeeks(mid), fullWeek: Object.values(byWeek).some(s => s.size >= 6), mealDays, runs: run.length, longRun: run.reduce((a, r) => Math.max(a, r.km), 0), longWalk: rs.filter(r => r.walk || r.slow).reduce((a, r) => Math.max(a, r.km), 0), ref: !!(m && m.ref && member(m.ref)), recruits: state.members.filter(x => x.ref === mid).length, weighs: (m.weights || []).length, meas: (m.meas || []).length, early: ls.some(l => new Date(l.ts).getHours() < 9) };
 }
 const TROPHIES = [
   ["first", "🏁", "Première séance", "Faire sa première séance", s => s.n >= 1],
@@ -150,7 +150,10 @@ const TROPHIES = [
   ["run10k", "🏃", "10 bornes", "Courir 10 km d'un coup", s => s.longRun >= 10],
   ["semi", "🥈", "Semi-marathon", "Courir 21,1 km", s => s.longRun >= 21.0975],
   ["marathon", "🥇", "Marathonien", "Courir 42,2 km", s => s.longRun >= 42.195],
-  ["early", "🌅", "Lève-tôt", "Une séance avant 9 h", s => s.early]
+  ["early", "🌅", "Lève-tôt", "Une séance avant 9 h", s => s.early],
+  ["walk10k", "🚶", "Marcheur", "10 km de marche d'un coup", s => s.longWalk >= 10],
+  ["recruit", "🤝", "Recruteur", "Faire venir un pote dans le groupe", s => s.recruits >= 1],
+  ["filleul", "🆕", "Parrainé", "Dire qui t'a fait venir", s => s.ref]
 ];
 function trophiesOf(mid) { const s = trophyStats(mid); return TROPHIES.map(([id, ic, n, d, f]) => ({ id, ic, n, d, ok: !!f(s) })); }
 function trophyCard(mid) {

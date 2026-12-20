@@ -264,6 +264,8 @@ const GUIDE = {
 
 const TUTO_DEF = { fs: 1, lfs: 1, kx: 0, ax: 0, fs2: 1 };
 const tutoCache = {};
+// v77 : les nouvelles machines reprennent le geste le plus proche
+Object.assign(ANIM, { adducteurs: ANIM.abducteurs, glute_machine: ANIM.kickback, curl_machine: ANIM.curl_incline, tri_machine: ANIM.ext_tri_poulie, dips_machine: ANIM.dips, rowing_t: ANIM.rowing_barre, lombaires_mach: ANIM.hyperext, crunch_machine: ANIM.crunch_poulie });
 function tutoNorm(id) {
   if (tutoCache[id]) return tutoCache[id];
   const a = ANIM[id]; if (!a) return null;

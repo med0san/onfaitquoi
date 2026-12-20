@@ -96,9 +96,11 @@ function restSheet(exId, def) {
 
 /* ---------- 🧩 Séances perso ---------- */
 function registerCustom(list, owner) {
+  if (owner && owner !== state.me && Array.isArray(list)) potesCS()[owner] = list.filter(c => c && /^c_[a-z0-9]{4,20}$/.test(c.id) && Array.isArray(c.ex)).slice(0, 20);
   (list || []).forEach(c => { if (!c || !/^c_[a-z0-9]{4,20}$/.test(c.id) || !Array.isArray(c.ex)) return; const ex = c.ex.filter(id => EX[id]).slice(0, CS_MAX); if (!ex.length) return;
     const pl = c.p && typeof c.p === "object" ? c.p : {}, plan = id => csClean(pl[id], EX[id]), hasPlan = ex.some(id => plan(id));
-    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `${hasPlan ? "Sur mesure" : "Séance perso"}${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => { const it = [id, i === 0 ? "main" : "acc"], q = plan(id); if (q) it.push(undefined, q); return it; }), custom: 1 }; });
+    SESSIONS[c.id] = { name: String(c.name || "Ma séance").slice(0, 30), short: "★", focus: `${hasPlan ? "Sur mesure" : "Séance perso"}${owner && member(owner) && owner !== state.me ? " de " + member(owner).name : ""} · ${ex.length} exercices`, items: ex.map((id, i) => { const it = [id, i === 0 ? "main" : "acc"], q = plan(id); if (q) it.push(undefined, q); return it; }), custom: 1 };
+    if (owner === state.me && Array.isArray(c.ss)) { state.ss = state.ss || {}; state.ss[c.id] = csSSOf({ ex, ss: c.ss }); } });
 }
 function customSheet(editId) {
   const c = (state.customSess || []).find(x => x.id === editId) || { name: "", ex: [] }, pl = c.p || {};
@@ -108,7 +110,7 @@ function customSheet(editId) {
     <p class="small muted" style="margin-top:4px">Tu ne veux pas suivre le programme ? Choisis tes machines et mets tes séries × reps.</p>
     <input class="input" id="cs-name" maxlength="30" placeholder="Nom (ex. Bras du vendredi)" value="${esc(c.name)}" style="margin-top:12px">
     <div class="row between" style="margin-top:14px"><b class="small">Ta séance</b><small class="muted" id="cs-count">${ex.length ? `${ex.length} / ${CS_MAX}` : ""}</small></div>
-    <div id="cs-sel" class="cs-sel">${ex.map((id, i) => csRowHTML(id, csClean(pl[id], EX[id]), i + 1)).join("")}</div>
+    <div id="cs-sel" class="cs-sel">${ex.map((id, i) => csRowHTML(id, csClean(pl[id], EX[id]), i + 1, csSSOf(c).includes(c.ex.indexOf(id)))).join("")}</div>
     <p class="xs muted" id="cs-empty"${ex.length ? " hidden" : ""} style="margin-top:6px">Coche tes machines en dessous 👇 Elles s'ajoutent ici, dans l'ordre.</p>
     <b class="small" style="display:block;margin-top:14px">Ajouter des exercices</b>
     <input type="search" class="input" id="cs-q" placeholder="Chercher une machine, un exercice…" style="margin-top:8px" autocomplete="off">
@@ -123,7 +125,7 @@ function customCard() {
   const info = c => { const pl = c.p || {}, n = c.ex.filter(id => pl[id]).length; return `${c.ex.length} exercices${n ? " · tes séries × reps" : ""}`; };
   return `<div class="card"><div class="row between"><h3>🛠️ Séances sur mesure</h3><button type="button" class="swap" data-act="csnew">＋ Créer</button></div>
     ${list.length ? `<div class="cs-mine">${list.map(c => `<div class="row between"><span><b>${esc(c.name)}</b><small class="muted"> · ${info(c)}</small></span><span class="row" style="gap:6px"><button type="button" class="btn primary sm" data-act="csgo" data-id="${esc(c.id)}">Faire</button><button type="button" class="swap" data-act="csedit" data-id="${esc(c.id)}" aria-label="Modifier ${esc(c.name)}">✏️</button></span></div>`).join("")}</div>
-      <button type="button" class="cs-plan${own ? " on" : ""}" data-act="csplan" data-v="${own ? 0 : 1}" aria-pressed="${own}"><span>📅</span><span><b>${own ? "Ton planning suit tes séances" : "Suivre mes séances au lieu du programme"}</b><small>${own ? "Elles tournent sur tes jours d'entraînement. Touche pour revenir au programme." : "Elles tourneront sur tes jours d'entraînement, à partir d'aujourd'hui."}</small></span></button>` : `<p class="small muted" style="margin-top:6px">Tu ne veux pas suivre le programme ? Mets tes machines, tes séries et tes reps.</p>`}</div>`;
+      <button type="button" class="cs-plan${own ? " on" : ""}" data-act="csplan" data-v="${own ? 0 : 1}" aria-pressed="${own}"><span>📅</span><span><b>${own ? "Ton planning suit tes séances" : "Suivre mes séances au lieu du programme"}</b><small>${own ? "Elles tournent sur tes jours d'entraînement. Touche pour revenir au programme." : "Elles tourneront sur tes jours d'entraînement, à partir d'aujourd'hui."}</small></span></button>` : `<p class="small muted" style="margin-top:6px">Tu ne veux pas suivre le programme ? Mets tes machines, tes séries et tes reps.</p>`}${potesCSHTML()}</div>`;
 }
 
 /* ---------- 🏃 Cardio ---------- */
@@ -332,7 +334,8 @@ function featAct(act, b) {
       if (r.err) { toast(r.err); return true; }
       if (!r.ex.length) { toast("Ajoute au moins un exercice"); return true; }
       state.customSess = state.customSess || []; const cid = id || "c_" + uid().slice(0, 10).toLowerCase().replace(/[^a-z0-9]/g, "x");
-      const old = state.customSess.find(x => x.id === cid), cs = { id: cid, name, ex: r.ex, p: r.p };
+      const old = state.customSess.find(x => x.id === cid), cs = { id: cid, name, ex: r.ex, p: r.p, ss: r.ss };
+      state.ss = state.ss || {}; state.ss[cid] = r.ss;
       state.customSess = old ? state.customSess.map(x => x.id === cid ? cs : x) : state.customSess.concat(cs);
       registerCustom(state.customSess, state.me); save(true); schedulePush(500); closeSheet(null); toast("🛠️ Séance enregistrée"); hardRender(); return true; }
     case "csdel": state.customSess = (state.customSess || []).filter(x => x.id !== id); if (!state.customSess.length) state.ownPlan = 0; save(true); schedulePush(500); closeSheet(null); hardRender(); return true;

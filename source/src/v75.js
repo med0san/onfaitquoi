@@ -10,7 +10,8 @@ const CS_KIND = { mach: "machine", assist: "machine", cable: "poulie", bar: "bar
 function csZone(e) {
   const m = faqNorm(e.m || "");
   if (/pec/.test(m) && !/tricep/.test(m)) return "pecs";
-  if (/dos|lombaire/.test(m) && !/fess/.test(m)) return "dos";
+  if (/dos|lombaire|trapeze/.test(m) && !/fess/.test(m)) return "dos";
+  if (/adducteur/.test(m)) return "jambes";
   if (/epaule/.test(m)) return "epaules";
   if (/bicep|tricep|avant-bras/.test(m)) return "bras";
   if (/abdo/.test(m)) return "abdos";
@@ -67,7 +68,7 @@ function csDefault(id) {
   const e = EX[id], m = member(state.me), t = target(m ? m.goal : "seche", "acc", e);
   return { s: t.sets, r: String(t.reps).replace(/\s*s$/, "").replace(/\s+/g, "") };
 }
-function csRowHTML(id, p, n) {
+function csRowHTML(id, p, n, ss) {
   const e = EX[id]; if (!e) return "";
   p = p || csDefault(id);
   const noKg = ["bw", "time"].includes(e.k);
@@ -75,7 +76,7 @@ function csRowHTML(id, p, n) {
       <button type="button" class="swap" data-cs="up" aria-label="Monter ${esc(e.n)}">↑</button><button type="button" class="swap" data-cs="rm" aria-label="Retirer ${esc(e.n)}">✕</button></div>
     <div class="cs-rf"><label class="cs-f"><small>Séries</small><input inputmode="numeric" maxlength="2" data-p="s" value="${esc(p.s)}" aria-label="${esc(e.n)} : séries"></label><span class="cs-x">×</span>
       <label class="cs-f"><small>${e.k === "time" ? "Secondes" : "Reps"}</small><input inputmode="text" maxlength="7" data-p="r" value="${esc(p.r)}" aria-label="${esc(e.n)} : ${e.k === "time" ? "secondes" : "répétitions"}"></label>
-      ${noKg ? "<span></span>" : `<label class="cs-f"><small>${e.k === "assist" ? "Aide kg" : "Kg"} <i>(option)</i></small><input inputmode="decimal" maxlength="6" data-p="kg" value="${p.kg ? esc(fmt(p.kg)) : ""}" placeholder="—" aria-label="${esc(e.n)} : charge (facultatif)"></label>`}</div></div>`;
+      ${noKg ? "<span></span>" : `<label class="cs-f"><small>${e.k === "assist" ? "Aide kg" : "Kg"} <i>(option)</i></small><input inputmode="decimal" maxlength="6" data-p="kg" value="${p.kg ? esc(fmt(p.kg)) : ""}" placeholder="—" aria-label="${esc(e.n)} : charge (facultatif)"></label>`}</div><button type="button" class="cs-ss" data-cs="ss" aria-pressed="${!!ss}">🔗 Enchaîner avec le suivant (supersérie)</button></div>`;
 }
 function csRenum() {
   const rows = [...document.querySelectorAll("#cs-sel .cs-row")];
@@ -108,12 +109,13 @@ document.addEventListener("click", e => {
   if (b.dataset.cs === "zone") { csZoneSel = b.dataset.z || "all"; document.querySelectorAll('[data-cs="zone"]').forEach(x => x.setAttribute("aria-pressed", String(x === b))); csFilter(); return; }
   const row = b.closest(".cs-row"); if (!row) return;
   if (b.dataset.cs === "up") { const p = row.previousElementSibling; if (p && p.classList.contains("cs-row")) row.parentNode.insertBefore(row, p); }
+  else if (b.dataset.cs === "ss") { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); return; }
   else if (b.dataset.cs === "rm") { const cb = [...document.querySelectorAll(".cs-it input")].find(x => x.value === row.dataset.id); if (cb) cb.checked = false; row.remove(); }
   csRenum();
 });
 /* lit la fenêtre : renvoie { ex, p } ou un message d'erreur */
 function csRead() {
-  const rows = [...document.querySelectorAll("#cs-sel .cs-row")].slice(0, CS_MAX), ex = [], p = {};
+  const rows = [...document.querySelectorAll("#cs-sel .cs-row")].slice(0, CS_MAX), ex = [], p = {}, ssIds = new Set();
   for (const r of rows) {
     const id = r.dataset.id, e = EX[id]; if (!e || ex.includes(id)) continue;
     const val = k => { const i = r.querySelector(`[data-p="${k}"]`); return i ? i.value.trim() : ""; };
@@ -122,6 +124,7 @@ function csRead() {
     if (!c) return { err: `${e.n} : mets les séries (1 à 10) et les ${e.k === "time" ? "secondes" : "reps"} (ex. 10 ou 8-12)` };
     if (kgTxt && !c.kg) return { err: `${e.n} : charge pas comprise (ex. 40 ou 22,5)` };
     ex.push(id); p[id] = c;
+    const sb = r.querySelector('[data-cs="ss"]'); if (sb && sb.getAttribute("aria-pressed") === "true") ssIds.add(ex.length - 1);
   }
-  return { ex, p };
+  return { ex, p, ss: [...ssIds].filter(i => i < ex.length - 1) };
 }

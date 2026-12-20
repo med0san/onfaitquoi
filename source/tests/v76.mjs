@@ -9,19 +9,19 @@ async function phone(who, pre) {
   await ctx.route(/ntfy|jsonblob|pollinations|ytimg|fonts|generativelanguage|giphy|open-meteo|youtube|spotify|discord\.com|github\.io/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(e.message)); p.on('dialog', d => d.dismiss().catch(() => {}));
   await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(700);
-  await p.evaluate(async ([who, pre]) => { const m = member(who); m.pin = await makePin('2580', 1); state.wkey = await wkeyFrom('2580', who); state.seenBuild = 99; state.dlSnooze = 9e15; loginAs(who); window.secretCheck = () => {}; navigator.vibrate = () => true; if (pre) { state.trophSeen = { [who]: trophiesOf(who).filter(x => x.ok).map(x => x.id) }; member(who).cardio = [{ d: todayKey(), t: 'tapis', min: 130, km: 10 }]; } save(true); }, [who, pre]);
+  await p.evaluate(async ([who, pre]) => { const m = member(who); m.pin = await makePin('2580', 1); state.wkey = await wkeyFrom('2580', who); state.seenBuild = 99; state.dlSnooze = 9e15; loginAs(who); window.secretCheck = () => {}; navigator.vibrate = () => true; if (pre) { state.trophSeen = { [who]: trophiesOf(who).filter(x => x.ok).map(x => x.id) }; member(who).cardio = [{ d: '2026-12-19', t: 'tapis', min: 130, km: 10 }]; } save(true); }, [who, pre]);
   return p;
 }
 // 1. Riri : tapis 10 km déjà noté (comme en vrai) → trophée annoncé à l'ouverture
 const p = await phone('riri', true);
 await p.evaluate(() => { closeSheet(null); render(true); });
 await p.reload(); await p.waitForTimeout(6500);
-const pop = await p.evaluate(() => ({ sheet: document.querySelector('#sheet.on') ? document.querySelector('#sheet-box').innerText.slice(0, 80) : '', toast: document.querySelector('#toast').textContent, seen: (state.trophSeen.riri || []).includes('run10k') }));
+const pop = await p.evaluate(() => ({ sheet: document.querySelector('#sheet.on') ? document.querySelector('#sheet-box').innerText.slice(0, 300) : '', toast: document.querySelector('#toast').textContent, seen: (state.trophSeen.riri || []).includes('run10k') }));
 ok('Riri : « 10 bornes » annoncé à l\'ouverture', pop.seen && /10 bornes/.test(pop.sheet + pop.toast), pop);
 ok('visible dans ses trophées', await p.evaluate(() => trophiesOf('riri').find(x => x.id === 'run10k').ok));
 // 2. Med voit le trophée de Riri sur son téléphone
 const q = await phone('med'); await q.waitForTimeout(800);
-ok('Med voit le trophée de Riri', await q.evaluate(() => { member('riri').cardio = [{ d: todayKey(), t: 'tapis', min: 130, km: 10 }]; return trophiesOf('riri').find(x => x.id === 'run10k').ok; }));
+ok('Med voit le trophée de Riri', await q.evaluate(() => { member('riri').cardio = [{ d: '2026-12-19', t: 'tapis', min: 130, km: 10 }]; return trophiesOf('riri').find(x => x.id === 'run10k').ok; }));
 // 3. noter via le bouton Cardio : vélo 30 km → rien ; course dehors 21,1 km → semi
 await q.evaluate(() => { closeSheet(null); state.trophSeen = { med: trophiesOf('med').filter(x => x.ok).map(x => x.id) }; member('med').cardio = []; save(true); go('seance'); render(true); });
 const note = async (t, mn, km) => { await q.evaluate(() => openSheet(cardioSheet())); await q.waitForTimeout(200); await q.click(`[data-act="cdtype"][data-v="${t}"]`); await q.fill('#cd-min', mn); await q.fill('#cd-km', km); await q.click('[data-act="cdsave"]'); await q.waitForTimeout(1500); return q.evaluate(() => ({ sheet: document.querySelector('#sheet.on') ? document.querySelector('#sheet-box').innerText.slice(0, 60) : '', seen: state.trophSeen.med })); };

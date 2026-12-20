@@ -1031,6 +1031,8 @@ export class DB extends DurableObject {
       return json({ ok: true, id: m && m.id });
     }
     if (step === "defizero") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "", id = u.searchParams.get("id") || "d0"; const d = this.kjson("defi/" + grp), xs = this.kjson("defis/" + grp); const x = [d].concat((xs && xs.list) || []).find(y => y && (y.id || "d0") === id); if (!x || !x.prog || !(m in x.prog)) return json({ error: "none" }, 404); x.prog[m] = 0; this.kset("defi/" + grp, d || "null"); if (xs) this.kset("defis/" + grp, xs); return json({ ok: true, prog: x.prog }); }
+    if (step === "monthpreview") { const d = u.searchParams.get("d"); return json(this.monthRecap(d ? new Date(d + "T09:00:00Z") : new Date())); }
+    if (step === "teamweek") { const { people, logs } = this.dTeam(), r = teamWeek(Object.values(people), logs, u.searchParams.get("wk") || weekKey()); return json(r); }
     if (step === "rundiag") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "med", b = this.backup(grp, m) || {}, me = (b.members || [])[0] || {};
       return json({ at: b.at || null, runs: (b.runs || []).map(r => [r.d, r.km, r.type, r.s]), cardio: (me.cardio || []).slice(-15).map(c => [c.d, c.t, c.min, c.km]) }); }
     if (step === "healthdiag") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "med", H = this.kjson(`health/${grp}/${m}`); return json({ token: !!this.kget(`healthtok/${grp}/${m}`), at: H && H.at, src: H && H.src, days: H ? Object.entries(H.days).slice(-5).map(([d, o]) => [d, Object.keys(o).join(",")]) : [], log: this.kjson(`healthlog/${grp}/${m}`) || [] }); }
@@ -1395,8 +1397,9 @@ export class DB extends DurableObject {
       const d0 = this.kjson("defi/" + grp), dl = d0 && d0.wk === wk0 ? `\n\n🏆 Défi « ${d0.t} » : ` + Object.entries(d0.prog || {}).sort((a, b) => b[1] - a[1]).slice(0, 5).map(([m, v]) => `${(people[m] || {}).name || m} ${v}`).join(" · ") : "";
       const sp = Object.values(people).filter(p => p.steps && p.steps.wk === wk0 && p.steps.n > 0).sort((a, b) => b.steps.n - a.steps.n), stl = sp.length ? `\n👟 Le plus de pas : **${sp[0].name}** (${sp[0].steps.n.toLocaleString("fr-FR")})` : "";
       const wg = weekGameLine(people, wk0), gl = (wg.r.length ? `\n\n🕹️ Jeu de la semaine (${wg.n}) : 👑 **${wg.r[0].name}** avec ${wg.r[0].gw.v}${wg.r[1] ? ` · ${wg.r[1].name} ${wg.r[1].gw.v}` : ""}` : "") + stl;
+      const { tl, tA, kA } = teamWeek(list, logs, wk0);
       const ch = await this.dChannel();
-      if (rows.length || dl || gl) await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "📅 Le classement de la semaine", description: (rows.length ? rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") : "Personne cette semaine… on se rattrape lundi !") + dl + gl + "\n\nNouvelle semaine demain, bon courage à tous 💪" }] }).catch(() => null);
+      if (rows.length || dl || gl || tA || kA) await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0xC7F29A, title: "📅 Le classement de la semaine", description: (rows.length ? rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] || "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") : "Personne cette semaine… on se rattrape lundi !") + tl + dl + gl + "\n\nNouvelle semaine demain, bon courage à tous 💪" }] }).catch(() => null);
     }
     // ⚔️ fin des duels
     { const ds = this.kjson("duels/" + grp) || []; let ch = false;
@@ -1406,14 +1409,22 @@ export class DB extends DurableObject {
     // 📊 1er du mois à 10 h : récap du mois dernier
     if (p.getUTCDate() === 1 && hm >= 600 && hm < 615 && this.kget("monthpost/" + grp) !== day) {
       this.kset("monthpost/" + grp, day);
-      const prev = new Date(Date.UTC(p.getUTCFullYear(), p.getUTCMonth() - 1, 1)).toISOString().slice(0, 7), { people, logs } = this.dTeam(), list = Object.values(people);
-      const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
-      const rows = list.map(x => { const ls = logs.filter(l => l.entries[x.id] && l.date.startsWith(prev)); return { x, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[x.id] || []).length), 0), t: ls.reduce((a, l) => a + Object.values(l.entries[x.id] || {}).reduce((b, ss) => b + (Array.isArray(ss) ? ss.reduce((c, s) => c + (+s.kg || 0) * (+s.reps || 0), 0) : 0), 0), 0) / 1000 }; }).sort((a, b) => b.n - a.n || b.t - a.t);
-      const tot = rows.reduce((a, r) => a + r.n, 0), tt = rows.reduce((a, r) => a + r.t, 0), pr = rows.reduce((a, r) => a + r.pr, 0);
+      const mr = this.monthRecap(p);
       const ch = await this.dChannel();
-      await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0x8B5CF6, title: `📊 Le mois de ${MOIS[+prev.slice(5) - 1]}`, description: `**${tot}** séances · **${tt.toFixed(1).replace(".", ",")} t** soulevées · **${pr}** records\n\n` + rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] && r.n ? ["🥇", "🥈", "🥉"][i] : "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") + (rows[0] && rows[0].n ? `\n\n👑 MVP du mois : **${rows[0].x.name}**` : "") }] }).catch(() => null);
+      await this.dApi(`/channels/${ch}/messages`, "POST", { embeds: [{ color: 0x8B5CF6, title: mr.title, description: mr.description }] }).catch(() => null);
       await this.pushGroup(grp, null, null, { text: `📊 Ton bilan du mois est prêt dans l'appli (Suivi › Jours)` }).catch(() => null);
     }
+  }
+  monthRecap(p) {
+    const prev = new Date(Date.UTC(p.getUTCFullYear(), p.getUTCMonth() - 1, 1)).toISOString().slice(0, 7), { people, logs } = this.dTeam(), list = Object.values(people);
+    const MOIS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+    const rows = list.map(x => { const ls = logs.filter(l => l.entries[x.id] && l.date.startsWith(prev)); return { x, n: new Set(ls.map(l => l.date)).size, pr: ls.reduce((a, l) => a + (((l.prs || {})[x.id] || []).length), 0), t: tonLogs(ls, x.id) / 1000 }; }).sort((a, b) => b.n - a.n || b.t - a.t);
+    const tot = rows.reduce((a, r) => a + r.n, 0), tt = rows.reduce((a, r) => a + r.t, 0), pr = rows.reduce((a, r) => a + r.pr, 0);
+    const nextM = p.toISOString().slice(0, 7) + "-01", prevM = prev + "-01", pp = new Date(Date.UTC(p.getUTCFullYear(), p.getUTCMonth() - 2, 1)).toISOString().slice(0, 7);
+    const kmT = list.reduce((a, x) => a + kmOf(x, prevM, nextM), 0), kmTop = list.map(x => ({ x, k: kmOf(x, prevM, nextM) })).sort((a, b) => b.k - a.k)[0];
+    const prog = rows.map(r => ({ r, d: r.n - new Set(logs.filter(l => l.entries[r.x.id] && l.date.startsWith(pp)).map(l => l.date)).size })).filter(o => o.d > 0).sort((a, b) => b.d - a.d)[0];
+    const extra = (kmT > 0 ? `\n🏃 **${Math.round(kmT)} km** de cardio${kmTop && kmTop.k > 0 ? ` (le plus : **${kmTop.x.name}**, ${Math.round(kmTop.k)} km)` : ""}` : "") + (prog ? `\n📈 Plus gros progrès : **${prog.r.x.name}** (+${prog.d} séance${prog.d > 1 ? "s" : ""} par rapport à ${MOIS[+pp.slice(5) - 1]})` : "");
+    return { title: `📊 Le mois de ${MOIS[+prev.slice(5) - 1]}`, description: `**${tot}** séances · **${tt.toFixed(1).replace(".", ",")} t** soulevées · **${pr}** records${extra}\n\n` + rows.map((r, i) => `${["🥇", "🥈", "🥉"][i] && r.n ? ["🥇", "🥈", "🥉"][i] : "▫️"} **${r.x.name}** : ${r.n} séance${r.n > 1 ? "s" : ""}${r.pr ? ` · ${r.pr} record${r.pr > 1 ? "s" : ""}` : ""}`).join("\n") + (rows[0] && rows[0].n ? `\n\n👑 MVP du mois : **${rows[0].x.name}**` : "") };
   }
   async feedReacts() {
     const c = this.kjson("discord/rxcache");
@@ -1451,7 +1462,7 @@ export class DB extends DurableObject {
     for (const r of this.all("SELECT mid, body FROM backups WHERE grp = ?", grp)) {
       let p; try { p = JSON.parse(r.body); } catch (e) { continue; }
       const me = (p.members || []).find(m => m && m.id === r.mid);
-      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null, gw: me && me.gw || null, steps: me && me.stepsWk || null };
+      people[r.mid] = { id: r.mid, name: me && me.name || r.mid, color: me && me.color, gym: p.gym || null, avail: me && me.avail || null, pre: +(me && me.pre) || 0, gb: me && me.gb || null, gw: me && me.gw || null, steps: me && me.stepsWk || null, cardio: me && Array.isArray(me.cardio) ? me.cardio.slice(-120) : [], runs: Array.isArray(p.runs) ? p.runs.slice(-120) : [] };
       for (const l of p.logs || []) if (l && l.date && l.entries) logs.push(l);
     }
     const seen = new Set(), uniq = logs.filter(l => { const k = (l.id || "") + l.date + Object.keys(l.entries).sort().join(); if (seen.has(k)) return false; seen.add(k); return true; });
@@ -1842,6 +1853,19 @@ const IMPORT_HASH = "dc33510a7b5839a40875ca407ed293cf060324155bad74340ae8598fb20
 const unhex = h => Uint8Array.from((h.match(/../g) || []).map(x => parseInt(x, 16)));
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
+// v77 : tonnes comme dans l'appli (haltères ×2, poids du corps / chrono / assisté ignorés) et km de cardio
+const TON_DB = new Set(["dc_halt","dci_halt","rowing_halt","dev_mil_halt","elev_lat_halt","oiseau_halt","sdt_roumain_h","fentes_bulg","fentes_march","goblet","curl_incline","curl_halt","curl_marteau","shrug_halt"]), TON_SKIP = new Set(["dips","tractions","hyperext","releves_jambes","ab_wheel","gainage"]);
+function tonLogs(logs, mid) { let t = 0; for (const l of logs) for (const [m, ex] of Object.entries(l.entries || {})) { if (mid && m !== mid) continue; for (const [id, ss] of Object.entries(ex || {})) { if (TON_SKIP.has(id) || !Array.isArray(ss)) continue; for (const x of ss) t += (+(x && x.kg) || 0) * (+(x && x.reps) || 0) * (TON_DB.has(id) ? 2 : 1); } } return t; }
+function kmOf(p, from, to) { let k = 0; for (const c of (p && p.cardio) || []) if (c && c.d >= from && c.d < to && +c.km > 0 && +c.km < 200) k += +c.km; for (const r of (p && p.runs) || []) if (r && r.d >= from && r.d < to && +r.km > 0 && +r.km < 200) k += +r.km; return k; }
+function teamWeek(list, logs, wk0) {
+  const pw0 = dayAdd(wk0, -7), nx0 = dayAdd(wk0, 7), inW = (l, a, b) => l.date >= a && l.date < b;
+  const tA = tonLogs(logs.filter(l => inW(l, wk0, nx0))), tB = tonLogs(logs.filter(l => inW(l, pw0, wk0))), tG = Math.max(8000, Math.round(tB * 1.05 / 500) * 500);
+  const kA = list.reduce((a, x) => a + kmOf(x, wk0, nx0), 0), kB = list.reduce((a, x) => a + kmOf(x, pw0, wk0), 0), kG = Math.max(20, Math.round(kB * 1.05 / 5) * 5);
+  const f1 = v => (Math.round(v * 10) / 10).toString().replace(".", ","), okT = tA >= tG, okK = kA >= kG;
+  const tl = `\n\n🤝 Défi d'équipe : 🏋️ ${f1(tA / 1000)} / ${f1(tG / 1000)} t ${okT ? "✅" : "❌"} · 🏃 ${f1(kA)} / ${kG} km ${okK ? "✅" : "❌"}${okT && okK ? "\n**Défi réussi, bravo l'équipe !** 🎉" : ""}`;
+  return { tl, tA, tG, kA, kG };
+}
+function dayAdd(k, n) { return new Date(Date.parse(k + "T12:00:00Z") + n * 864e5).toISOString().slice(0, 10); }
 function weekKey() {   // lundi de la semaine en cours, heure de Paris
   const d = new Date(parisTs(Date.now())), day = (d.getUTCDay() + 6) % 7;
   return new Date(d.getTime() - day * 864e5).toISOString().slice(0, 10);

@@ -9,7 +9,7 @@ const bannerUrl = m => m && mediaOk(m.bannerImg) ? `${MEDIA_API}${grpKey()}/${m.
 function roleBadges(m) {
   const b = [];
   if (isLeader(m.id)) b.push({ ic: "👑", n: "Chef du groupe", d: "Il a créé le groupe et accepte les nouveaux." });
-  const st = streakWeeks(m.id); if (st >= 2) b.push({ ic: "🔥", n: `${st} semaines d'affilée`, d: "Au moins une séance chaque semaine." });
+  const st = streakWeeks(m.id); if (st >= 2) b.push({ ic: "🔥", n: `${st} semaines d'affilée`, d: `Au moins une séance chaque semaine.${(streakJk[m.id] || []).length ? ` 🃏 ${streakJk[m.id].length} joker${streakJk[m.id].length > 1 ? "s" : ""} utilisé${streakJk[m.id].length > 1 ? "s" : ""} (1 semaine ratée par mois ne casse pas la série).` : ""}` });
   const d = defi && defi.defi; if (d && ((d.prog || {})[m.id] || 0) >= d.goal) b.push({ ic: "🏆", n: "Défi de la semaine réussi", d: d.t });
   seasonChamps().filter(c => c.mid === m.id).forEach(c => b.push({ ic: "👑", n: `Champion de ${c.n}`, d: "Le plus de séances du mois" }));
   if (mvpCount(m.id)) b.push({ ic: "🏅", n: `MVP ×${mvpCount(m.id)}`, d: "Élu MVP de la semaine par le groupe" });

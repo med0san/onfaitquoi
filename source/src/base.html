@@ -1048,6 +1048,12 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .cs-x { color: var(--muted); padding-bottom: 12px; }
 .cs-k { margin-left: auto; font-size: 11px; color: var(--muted); white-space: nowrap; }
 .cs-zones { margin-top: 8px; }
+.cs-ss { display: block; margin-top: 8px; padding: 6px 10px; border-radius: 999px; border: 1px dashed var(--line); background: none; color: var(--muted); font: inherit; font-size: 12.5px; cursor: pointer; }
+.cs-ss[aria-pressed="true"] { border-style: solid; border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); color: var(--ink); background: color-mix(in srgb, var(--lime) 10%, transparent); }
+.cs-row:last-child .cs-ss { display: none; }
+.run-rec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .run-rec > div { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); min-width: 0; } .run-rec b { font-size: 20px; font-variant-numeric: tabular-nums; } .run-rec small { font-size: 11.5px; }
+.run-pace { width: 100%; height: auto; display: block; margin-top: 4px; } .run-pace .rp-t { font-size: 10px; fill: var(--muted); } .run-pace .rp-v { font-size: 11px; fill: var(--ink); font-weight: 700; }
+.crowd-b .linkbtn { margin-top: 6px; }
 .cs-plan { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .cs-plan > span:first-child { font-size: 20px; } .cs-plan > span:last-child { display: flex; flex-direction: column; gap: 2px; } .cs-plan b { font-size: 14px; } .cs-plan small { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .cs-plan.on { border-style: solid; border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); background: color-mix(in srgb, var(--lime) 8%, transparent); }
@@ -1355,7 +1361,18 @@ const EX = {
   crunch_poulie:   { n: "Crunch à la poulie haute", m: "Abdos", g: "abs", k: "cable", r: .4, reps: "12-15", tip: "À genoux, enroule le buste : les hanches ne bougent pas." },
   releves_jambes:  { n: "Relevés de jambes (chaise romaine)", m: "Abdos", g: "abs", k: "bw", reps: "10-15", tip: "Monte les genoux en enroulant le bassin, sans balancer." },
   ab_wheel:        { n: "Roue abdominale", m: "Abdos", g: "abs", k: "bw", reps: "8-12", tip: "À genoux, dos rond, va aussi loin que tu tiens sans cambrer." },
-  gainage:         { n: "Gainage", m: "Abdos", g: "abs", k: "time", reps: "30-45 s", tip: "Corps aligné, fessiers serrés, respire." }
+  gainage:         { n: "Gainage", m: "Abdos", g: "abs", k: "time", reps: "30-45 s", tip: "Corps aligné, fessiers serrés, respire." },
+  // v77 : machines courantes en salle
+  adducteurs:      { n: "Adducteurs machine", m: "Adducteurs", g: "add", k: "mach", r: .45, tip: "Dos collé au dossier, serre lentement et freine le retour." },
+  glute_machine:   { n: "Fessiers machine (kickback)", m: "Fessiers", g: "abd", k: "mach", r: .3, tip: "Bassin calé, pousse avec le talon, serre les fessiers en haut." },
+  curl_machine:    { n: "Curl biceps machine", m: "Biceps", g: "biceps", k: "mach", r: .2, tip: "Coudes bien posés sur le pupitre, descends jusqu'au bout." },
+  tri_machine:     { n: "Extension triceps machine", m: "Triceps", g: "triceps", k: "mach", r: .25, tip: "Coudes fixes, tends complètement, contrôle le retour." },
+  dips_machine:    { n: "Dips machine (assis)", m: "Triceps / pecs", g: "dips", k: "mach", r: .5, tip: "Buste droit, pousse vers le bas sans hausser les épaules." },
+  rowing_t:        { n: "Rowing T-bar", m: "Dos", g: "row", k: "mach", r: .45, tip: "Poitrine sur l'appui, tire les coudes vers les hanches." },
+  pullover_poulie: { n: "Pull-over à la poulie", m: "Dos", g: "vpull", k: "cable", r: .2, tip: "Bras presque tendus, descends la barre jusqu'aux cuisses." },
+  shrug_halt:      { n: "Haussements d'épaules haltères", m: "Trapèzes", g: "shrug", k: "db", r: .3, tip: "Monte les épaules vers les oreilles, tiens 1 seconde, pas de rotation." },
+  lombaires_mach:  { n: "Lombaires machine", m: "Lombaires", g: "hinge", k: "mach", r: .35, tip: "Mouvement lent, ne te cambre pas trop en arrière." },
+  crunch_machine:  { n: "Crunch machine", m: "Abdos", g: "abs", k: "mach", r: .25, tip: "Enroule le dos, souffle en descendant, ne tire pas avec les bras." }
 };
 const GROUPS = {};
 for (const [id, e] of Object.entries(EX)) (GROUPS[e.g] = GROUPS[e.g] || []).push(id);
@@ -1605,13 +1622,27 @@ function dayStatus(k, who) {
   if (k < today && k >= state.start) return "miss";
   return "";
 }
+const streakJk = {};
 function streakWeeks(who) {
   const mon = d => { const x = new Date(d); x.setHours(0,0,0,0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
   const has = new Set(state.logs.filter(l => who === "all" || (l.entries && l.entries[who])).map(l => dKey(mon(fromKey(l.date)))));
   let w = mon(new Date()), n = 0;
   if (!has.has(dKey(w))) w = addDays(w, -7);
   // une semaine de vacances ne casse pas la série (elle ne compte pas non plus)
-  for (let g = 0; g < 260; g++) { if (has.has(dKey(w))) n++; else if (!(who !== "all" && typeof vacWeek === "function" && vacWeek(who, dKey(w)))) break; w = addDays(w, -7); }
+  // 🃏 joker (v77) : une semaine ratée par mois ne casse pas la série, jamais deux semaines de suite
+  const used = new Set(), jk = []; let prevJ = false;
+  for (let g = 0; g < 260; g++) {
+    const k = dKey(w);
+    if (has.has(k)) { n++; prevJ = false; }
+    else if (!(who !== "all" && typeof vacWeek === "function" && vacWeek(who, k))) {
+      const mo = dKey(addDays(w, 3)).slice(0, 7);   // le mois du jeudi de la semaine
+      if (who === "all" || prevJ || used.has(mo) || ![...has].some(x => x < k)) break;
+      used.add(mo); jk.push(k); prevJ = true;
+    }
+    w = addDays(w, -7);
+  }
+  if (prevJ) jk.pop();   // un joker tout au bout ne protège rien
+  streakJk[who] = jk;
   return n;
 }
 function tonnage(logs, who) {
@@ -1766,6 +1797,7 @@ function viewSeance() {
     : `<button type="button" class="ghost-pill" data-act="invisible" data-v="1"><span>👻</span>Passer en mode invisible</button>`;
   h += teamBar();
   if (!here.length) return h;
+  h += crowdBanner(d);
   if (isDeload() && !s.items.some(it => it[3])) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
   if (state.me && state.me !== "all" && here.some(m => m.id === state.me)) h += readyCard(state.me);
 
@@ -1867,7 +1899,7 @@ function viewJours() {
       <div class="legend"><span><i style="background:var(--lime)"></i>Séance</span><span><i style="background:var(--violet)"></i>Record battu</span><span><i style="background:rgba(255,107,94,.5)"></i>Ratée</span><span><i style="background:rgba(255,255,255,.06)"></i>Repos / à venir</span></div></div>
     <div class="bigstats"><div class="tile"><div class="v" data-count="${prDays.size}">0</div><div class="k">jours de record</div></div>
       <div class="tile"><div class="v"><span data-count="${t / 1000}" data-dec="1">0</span><small>t</small></div><div class="k">soulevées</div></div>
-      <div class="tile"><div class="v"><span data-count="${streakWeeks(who)}">0</span><small>sem.</small></div><div class="k">d'affilée</div></div></div>`;
+      <div class="tile"><div class="v"><span data-count="${streakWeeks(who)}">0</span><small>sem.</small></div><div class="k">d'affilée${(streakJk[who] || []).length ? ` <span title="Joker utilisé : une semaine ratée qui n'a pas cassé la série">🃏</span>` : ""}</div></div></div>`;
   if (y === new Date().getFullYear()) h += weekCard(who);
   // mois
   const first = new Date(y, calMonth, 1), lead = (first.getDay() + 6) % 7, n = new Date(y, calMonth + 1, 0).getDate(), tk = todayKey();

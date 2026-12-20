@@ -2,12 +2,18 @@
    v76 : les courses notées dans « 🏃 Cardio » (tapis, course dehors)
    et celles reçues de la montre / Santé Connect comptent pour les trophées
    ================================================================= */
-function cardioRuns(mid) {
+/* v77 : toutes les sorties d'un membre, avec la durée quand on l'a.
+   walk : marche (allure > 10 min/km) à partir du 20 déc. ; avant, on garde ce qui a été donné (slow = lent mais compté). */
+const RUN_PACE_MAX = 600, RUN_PACE_FROM = "2026-12-20";
+function allRuns(mid) {
   const m = member(mid), out = [];
-  ((m && m.cardio) || []).forEach(c => { if (c && (c.t === "tapis" || c.t === "course") && +c.km > 0 && +c.km < 200) out.push({ d: c.d, km: +c.km }); });
+  const add = (d, km, s, type, src) => { km = +km; s = +s || 0; if (!(km > 0 && km < 200)) return; const slowP = s > 0 && s / km > RUN_PACE_MAX; out.push({ d, km, s, type, src, walk: type === "walk" || (slowP && d >= RUN_PACE_FROM), slow: slowP && d < RUN_PACE_FROM }); };
+  runsOf(mid).forEach(r => add(r.d, r.km, r.s, r.type || "foot", "run"));
+  ((m && m.cardio) || []).forEach(c => { if (c && (c.t === "tapis" || c.t === "course")) add(c.d, c.km, (+c.min || 0) * 60, c.t === "tapis" ? "tapis" : "foot", "cardio"); });
   if (mid === state.me && typeof health !== "undefined" && health && health.days)
-    Object.entries(health.days).forEach(([d, o]) => ((o && o.ex) || []).forEach(e => { if (e && /run|course|jog|treadmill/i.test(String(e.t || "")) && +e.km > 0 && +e.km < 200) out.push({ d, km: +e.km }); }));
-  return out;
+    Object.entries(health.days).forEach(([d, o]) => ((o && o.ex) || []).forEach(e => { const t = String((e && e.t) || ""); if (/run|course|jog|treadmill/i.test(t)) add(d, e.km, (+e.min || 0) * 60, "foot", "montre"); else if (/walk|hik|marche|rando/i.test(t)) add(d, e.km, (+e.min || 0) * 60, "walk", "montre"); }));
+  return out.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : 0);
 }
+const cardioRuns = mid => allRuns(mid).filter(r => r.src !== "run");
 // au lancement : annonce un trophée gagné hors séance (cardio, montre…)
 setTimeout(() => { try { if (state.me && state.me !== "all" && member(state.me)) checkTrophies(state.me); } catch (e) {} }, 5000);

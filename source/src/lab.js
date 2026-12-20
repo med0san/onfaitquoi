@@ -21,7 +21,8 @@ const GMUS = {
   ohp: { epaules: 1, triceps: .5 }, lat: { epaules: 1 }, rear: { arr_ep: 1, dos: .5 },
   squat: { quadris: 1, fessiers: .5 }, squat2: { quadris: 1, fessiers: .5 }, hinge: { ischios: 1, fessiers: 1, lombaires: .5 },
   hip: { fessiers: 1, ischios: .5 }, lunge: { quadris: 1, fessiers: 1 }, curl_j: { ischios: 1 }, ext_j: { quadris: 1 },
-  abd: { fessiers: 1 }, calf: { mollets: 1 }, biceps: { biceps: 1 }, hammer: { biceps: 1 }, triceps: { triceps: 1 }, abs: { abdos: 1 }
+  abd: { fessiers: 1 }, calf: { mollets: 1 }, biceps: { biceps: 1 }, hammer: { biceps: 1 }, triceps: { triceps: 1 }, abs: { abdos: 1 },
+  shrug: { dos: .5 }, add: {}
 };
 /* séries par semaine : mv = maintien, lo–hi = zone de croissance (Schoenfeld 2017, Baz-Valle 2022, Bickel 2011) */
 const LAND = {
@@ -299,14 +300,9 @@ function viewLabo() {
     <div class="seg" role="group" aria-label="Qui afficher" style="margin-top:12px">${teamMembers().map(x => `<button type="button" data-act="labwho" data-id="${esc(x.id)}" aria-pressed="${x.id === m.id}"><span class="dot" style="background:${esc(x.color)}"></span>${esc(x.name)}</button>`).join("")}</div>`;
 
   // défi d'équipe
-  const ch = teamChallenge();
-  h += `<div class="card vio" style="margin-top:16px"><div class="row between"><h3>Défi d'équipe de la semaine</h3><span class="tag vio">${Math.min(100, Math.round(ch.tThis / ch.goal * 100))} %</span></div>
-    <p class="small muted" style="margin-top:4px">Soulever ensemble <b style="color:var(--ink)">${fmt(ch.goal / 1000)} t</b> d'ici dimanche (+5 % sur la semaine dernière).</p>
-    <div class="bar" style="margin-top:10px;height:10px"><i style="width:${clamp(ch.tThis / ch.goal, 0, 1) * 100}%;background:linear-gradient(90deg,var(--violet),var(--lime))"></i></div>
-    <div class="row between" style="margin-top:8px"><span class="xs muted">${fmt(ch.tThis / 1000)} t soulevées</span><span class="xs muted">${ch.prs} record${ch.prs > 1 ? "s" : ""} · ${ch.att}/${ch.attGoal} présences</span></div></div>`;
+  h += `<div style="margin-top:16px"></div>` + teamChallengeCard();
 
-  h += trophyCard(m.id);
-  // course / marathon cachés (jamais utilisés) : h += runCard(m);
+  h += trophyCard(m.id) + refCard(m) + runStatsCard(m);
   // carte des muscles
   const { done } = weekVolume(m.id), plan = plannedVolume(m);
   h += `<h2>Carte des muscles</h2><div class="card"><p class="small muted">Séries de la semaine pour ${esc(m.name)}. Touche un muscle pour le détail.</p>${bodyMap(m.id)}

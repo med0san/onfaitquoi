@@ -75,6 +75,13 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v77 (20 déc.)
+- Machines ajoutées dans `EX` (base.html) + gestes repris dans `ANIM` (tuto.js) + groupes `shrug`/`add` dans `GMUS` (lab.js).
+- Joker : `streakWeeks` (base.html) saute 1 semaine ratée par mois (jamais 2 de suite), liste dans `streakJk[who]`.
+- `allRuns(mid)` (v76.js) : runs + Cardio tapis/course + montre ; `walk` si > 10 min/km à partir du 20 déc. (avant : `slow`, compté quand même).
+- `v77.js` : copie des séances des potes (`potesCS()` rempli par `registerCustom`), `c.ss` = supersets, parrainage (`m.ref`), `runStatsCard`, salle blindée (`crowdBanner`, `d.crowdSw`), `teamChallengeCard` (tonnes + km).
+- Serveur : `teamWeek()` (ligne défi d'équipe du dimanche, aperçu `step=teamweek`), bilan du mois avec km et plus gros progrès. `TON_DB`/`TON_SKIP` à mettre à jour si on ajoute des exercices haltères / poids du corps.
+
 ## Séance sur mesure (v75, 19 déc.)
 - `src/v75.js` + `features.js` (`customSheet`, `customCard`, `registerCustom`) : chaque séance perso garde `{ id, name, ex: [ids], p: { id: { s, r, kg } } }` dans `state.customSess`.
 - Le plan d'un exercice est le 4e élément de l'item (`[id, slot, undefined, plan]`) ; `tgt(m, slot, e, planOv(d, i))` et `planSug()` l'appliquent dans la séance.
