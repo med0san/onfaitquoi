@@ -63,6 +63,8 @@ const FAQ = [
     a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
   { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
     a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
+  { q: "Une seule séance jambes (séance abdos)", k: "abdos jambes une seule seance remplacer jambes b abdo programme", go: "moi",
+    a: ["<b>Moi</b> › ton profil › <b>Modifier</b> › coche « Une seule séance jambes ».", "Jambes B devient une <b>séance Abdos</b> (crunch machine, poulie, relevés de jambes, roulette, gainage, lombaires).", "Ça ne change que pour toi. Le jour de Jambes B, un bouton te le propose aussi."] },
   { q: "Copier la séance d'un pote", k: "copier seance pote ami sur mesure partager", go: "seance",
     a: ["En bas de <b>Séance</b> › <b>🛠️ Séances sur mesure</b> › « Les séances des potes ».", "Touche <b>📋 Copier</b> : elle arrive dans tes séances avec ses séries × reps. Modifie-la avec ✏️."] },
   { q: "Joker de série", k: "joker serie semaine ratee affilee streak casse", go: "suivi",

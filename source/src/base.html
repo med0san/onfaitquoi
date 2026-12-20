@@ -1053,7 +1053,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .cs-row:last-child .cs-ss { display: none; }
 .run-rec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .run-rec > div { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); min-width: 0; } .run-rec b { font-size: 20px; font-variant-numeric: tabular-nums; } .run-rec small { font-size: 11.5px; }
 .run-pace { width: 100%; height: auto; display: block; margin-top: 4px; } .run-pace .rp-t { font-size: 10px; fill: var(--muted); } .run-pace .rp-v { font-size: 11px; fill: var(--ink); font-weight: 700; }
-.crowd-b .linkbtn { margin-top: 6px; }
+.crowd-b .linkbtn, .abs-o .linkbtn { margin-top: 6px; }
 .cs-plan { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .cs-plan > span:first-child { font-size: 20px; } .cs-plan > span:last-child { display: flex; flex-direction: column; gap: 2px; } .cs-plan b { font-size: 14px; } .cs-plan small { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .cs-plan.on { border-style: solid; border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); background: color-mix(in srgb, var(--lime) 8%, transparent); }
@@ -1481,7 +1481,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = k => cap(fromKey(k).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
 const shortDate = k => fromKey(k).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const sessionFor = (k, mid) => schedSession(k, mid);
+const sessionFor = (k, mid) => absSwap(schedSession(k, mid), mid);
 const weekNo = () => Math.max(1, Math.floor((fromKey(todayKey()) - fromKey(state.start)) / 864e5 / 7) + 1);
 const items = (sid, goal) => SESSIONS[sid].items.map((it, i) => ({ ex: it[0], slot: it[1], only: it[2], i })).filter(it => !goal || !it.only || it.only === goal);
 
@@ -1797,7 +1797,7 @@ function viewSeance() {
     : `<button type="button" class="ghost-pill" data-act="invisible" data-v="1"><span>👻</span>Passer en mode invisible</button>`;
   h += teamBar();
   if (!here.length) return h;
-  h += crowdBanner(d);
+  h += crowdBanner(d) + absOffer(d);
   if (isDeload() && !s.items.some(it => it[3])) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
   if (state.me && state.me !== "all" && here.some(m => m.id === state.me)) h += readyCard(state.me);
 
@@ -2224,6 +2224,7 @@ function memberAcc(m, idx) {
         ${isStreet(m) ? `<div><p class="lbl">Matériel</p><div class="wz-chk">${EQUIP.map(([k, l]) => `<label><input type="checkbox" data-in="mfx" data-k="equip.${k}" data-id="${esc(m.id)}"${(m.equip || {})[k] ? " checked" : ""}><span><b>${l}</b></span></label>`).join("")}</div></div>
         <div class="grid2"><div><label class="lbl" for="lp-${esc(m.id)}">Pompes max</label><input class="input" inputmode="numeric" id="lp-${esc(m.id)}" data-in="mfx" data-k="lvl.push" data-id="${esc(m.id)}" value="${(m.lvl || {}).push ?? ""}"></div><div><label class="lbl" for="lt-${esc(m.id)}">Tractions max</label><input class="input" inputmode="numeric" id="lt-${esc(m.id)}" data-in="mfx" data-k="lvl.pull" data-id="${esc(m.id)}" value="${(m.lvl || {}).pull ?? ""}"></div></div>` : ""}
         <div><p class="lbl">Jours d'entraînement</p><div class="wz-days">${DOW.map(([d, l]) => `<button type="button" data-act="mday" data-id="${esc(m.id)}" data-v="${d}" aria-pressed="${(m.days || defDays(m)).includes(d)}" aria-label="${DAYS[d]}">${l}</button>`).join("")}</div></div>
+        ${!isStreet(m) ? `<label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="absDay" data-id="${esc(m.id)}"${m.absDay ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> Une seule séance jambes : séance abdos à la place de Jambes B</label>` : ""}
         <label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="whey" data-id="${esc(m.id)}"${m.whey ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> J'ai de la whey (protéine en poudre)</label>
         <label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="marathon" data-id="${esc(m.id)}"${m.marathon ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> Prépare un marathon (ajoute la course aux fins de séance)</label>
         </div></details>` : ""}

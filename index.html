@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:77-->
+<!--ofq-build:78-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1053,7 +1053,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .cs-row:last-child .cs-ss { display: none; }
 .run-rec { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; } .run-rec > div { display: flex; flex-direction: column; gap: 2px; padding: 10px; border-radius: 14px; border: 1px solid var(--line); min-width: 0; } .run-rec b { font-size: 20px; font-variant-numeric: tabular-nums; } .run-rec small { font-size: 11.5px; }
 .run-pace { width: 100%; height: auto; display: block; margin-top: 4px; } .run-pace .rp-t { font-size: 10px; fill: var(--muted); } .run-pace .rp-v { font-size: 11px; fill: var(--ink); font-weight: 700; }
-.crowd-b .linkbtn { margin-top: 6px; }
+.crowd-b .linkbtn, .abs-o .linkbtn { margin-top: 6px; }
 .cs-plan { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .cs-plan > span:first-child { font-size: 20px; } .cs-plan > span:last-child { display: flex; flex-direction: column; gap: 2px; } .cs-plan b { font-size: 14px; } .cs-plan small { font-size: 12px; color: var(--muted); line-height: 1.4; }
 .cs-plan.on { border-style: solid; border-color: color-mix(in srgb, var(--lime) 55%, var(--line)); background: color-mix(in srgb, var(--lime) 8%, transparent); }
@@ -1293,7 +1293,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 77;
+const BUILD = 78;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1482,7 +1482,7 @@ const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const longDate = k => cap(fromKey(k).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" }));
 const shortDate = k => fromKey(k).toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const sessionFor = (k, mid) => schedSession(k, mid);
+const sessionFor = (k, mid) => absSwap(schedSession(k, mid), mid);
 const weekNo = () => Math.max(1, Math.floor((fromKey(todayKey()) - fromKey(state.start)) / 864e5 / 7) + 1);
 const items = (sid, goal) => SESSIONS[sid].items.map((it, i) => ({ ex: it[0], slot: it[1], only: it[2], i })).filter(it => !goal || !it.only || it.only === goal);
 
@@ -1798,7 +1798,7 @@ function viewSeance() {
     : `<button type="button" class="ghost-pill" data-act="invisible" data-v="1"><span>👻</span>Passer en mode invisible</button>`;
   h += teamBar();
   if (!here.length) return h;
-  h += crowdBanner(d);
+  h += crowdBanner(d) + absOffer(d);
   if (isDeload() && !s.items.some(it => it[3])) h += `<div class="card warn"><h3>Semaine de décharge</h3><p class="small muted" style="margin-top:4px">Semaine ${weekNo()} : une série de moins et −10 % sur les charges. La fatigue s'en va, la force revient plus haut la semaine d'après. (Réglage dans le Labo.)</p></div>`;
   if (state.me && state.me !== "all" && here.some(m => m.id === state.me)) h += readyCard(state.me);
 
@@ -2225,6 +2225,7 @@ function memberAcc(m, idx) {
         ${isStreet(m) ? `<div><p class="lbl">Matériel</p><div class="wz-chk">${EQUIP.map(([k, l]) => `<label><input type="checkbox" data-in="mfx" data-k="equip.${k}" data-id="${esc(m.id)}"${(m.equip || {})[k] ? " checked" : ""}><span><b>${l}</b></span></label>`).join("")}</div></div>
         <div class="grid2"><div><label class="lbl" for="lp-${esc(m.id)}">Pompes max</label><input class="input" inputmode="numeric" id="lp-${esc(m.id)}" data-in="mfx" data-k="lvl.push" data-id="${esc(m.id)}" value="${(m.lvl || {}).push ?? ""}"></div><div><label class="lbl" for="lt-${esc(m.id)}">Tractions max</label><input class="input" inputmode="numeric" id="lt-${esc(m.id)}" data-in="mfx" data-k="lvl.pull" data-id="${esc(m.id)}" value="${(m.lvl || {}).pull ?? ""}"></div></div>` : ""}
         <div><p class="lbl">Jours d'entraînement</p><div class="wz-days">${DOW.map(([d, l]) => `<button type="button" data-act="mday" data-id="${esc(m.id)}" data-v="${d}" aria-pressed="${(m.days || defDays(m)).includes(d)}" aria-label="${DAYS[d]}">${l}</button>`).join("")}</div></div>
+        ${!isStreet(m) ? `<label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="absDay" data-id="${esc(m.id)}"${m.absDay ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> Une seule séance jambes : séance abdos à la place de Jambes B</label>` : ""}
         <label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="whey" data-id="${esc(m.id)}"${m.whey ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> J'ai de la whey (protéine en poudre)</label>
         <label class="row small" style="min-height:44px"><input type="checkbox" data-in="mf" data-k="marathon" data-id="${esc(m.id)}"${m.marathon ? " checked" : ""} style="width:22px;height:22px;accent-color:var(--lime)"> Prépare un marathon (ajoute la course aux fins de séance)</label>
         </div></details>` : ""}
@@ -4131,7 +4132,7 @@ const GYM_ROT = ["pushA", "pullA", "legsA", "pushB", "pullB", "legsB"];
 const isStreet = m => !!(m && m.place === "street");
 function defDays(m) { return isStreet(m) ? [2, 4, 6] : [2, 3, 4, 5, 6, 0]; }
 function rotFor(m) {
-  if (!isStreet(m)) return GYM_ROT;
+  if (!isStreet(m)) return m && m.absDay ? GYM_ROT.map(x => x === "legsB" ? "absA" : x) : GYM_ROT;
   const n = (m.days || defDays(m)).length;
   return n <= 3 ? ["fbA", "fbB", "fbC"] : n === 4 ? ["upA", "lowA", "upB", "lowB"] : ["upA", "lowA", "hiit", "upB", "lowB", "hiit"];
 }
@@ -4667,6 +4668,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 78, d: "20 déc.", t: "Idée de Riri", items: ["🔁 Option : une séance abdos à la place de Jambes B (une seule séance jambes par semaine)", "👉 Moi › Modifier › « Une seule séance jambes », ou directement sur l'écran du jour Jambes B", "💡 Merci Riri pour l'idée !"] },
   { v: 77, d: "20 déc.", t: "10 nouveautés", items: ["📋 Copie la séance sur mesure d'un pote en 1 touche (Séance › Séances sur mesure)", "🔗 Supersérie directement dans ta séance sur mesure : « Enchaîner avec le suivant »", "🏋️ 10 machines en plus : adducteurs, fessiers, curl et triceps machine, dips assis, rowing T-bar, pull-over poulie, lombaires, crunch machine, haussements d'épaules", "🃏 Joker : une semaine ratée par mois ne casse plus ta série", "🤝 Défi d'équipe : tonnes ET km de cardio ensemble, aussi dans Équipe, résultat sur Discord le dimanche", "🤝 Parrainage : dis qui t'a fait venir, trophée Recruteur pour lui", "🏃 Course et tapis : records 5 km / 10 km et courbe d'allure (Labo)", "🚶 Au-dessus de 10 min/km c'est de la marche : nouveau trophée Marcheur", "🥵 Salle blindée : ta séance passe en version haltères / barre en 1 touche", "📊 Bilan du mois sur Discord : km de cardio et plus gros progrès en plus"] },
   { v: 76, d: "20 déc.", t: "Trophées de course", items: ["🏃 Les courses notées dans « Cardio » (tapis, course dehors) comptent maintenant pour 10 bornes, Semi-marathon et Marathonien", "⌚ Pareil pour les courses reçues de ta montre / Santé Connect", "🏅 Le trophée s'affiche à l'ouverture de l'appli si tu l'as déjà gagné"] },
   { v: 75, d: "19 déc.", t: "Séance sur mesure", items: ["🛠️ Tu ne veux pas suivre le programme ? Crée ta séance : coche tes machines, mets tes séries × reps (et ta charge si tu veux)", "🔎 Filtres Machines, Pecs, Dos, Épaules, Bras, Jambes, Abdos + recherche", "↕️ Change l'ordre, retire un exercice, modifie quand tu veux", "📅 Option : ton planning suit tes séances sur mesure au lieu du programme", "👉 Séance › « Faire une autre séance » › Créer ma séance sur mesure (ou en bas de l'écran Séance)"] },
@@ -5737,7 +5739,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7755,6 +7757,8 @@ const FAQ = [
     a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
   { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
     a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
+  { q: "Une seule séance jambes (séance abdos)", k: "abdos jambes une seule seance remplacer jambes b abdo programme", go: "moi",
+    a: ["<b>Moi</b> › ton profil › <b>Modifier</b> › coche « Une seule séance jambes ».", "Jambes B devient une <b>séance Abdos</b> (crunch machine, poulie, relevés de jambes, roulette, gainage, lombaires).", "Ça ne change que pour toi. Le jour de Jambes B, un bouton te le propose aussi."] },
   { q: "Copier la séance d'un pote", k: "copier seance pote ami sur mesure partager", go: "seance",
     a: ["En bas de <b>Séance</b> › <b>🛠️ Séances sur mesure</b> › « Les séances des potes ».", "Touche <b>📋 Copier</b> : elle arrive dans tes séances avec ses séries × reps. Modifie-la avec ✏️."] },
   { q: "Joker de série", k: "joker serie semaine ratee affilee streak casse", go: "suivi",
@@ -11768,6 +11772,37 @@ function v77Act(act, b) {
 }
 
 /* =================================================================
+   v78 : idée de Riri — une séance abdos à la place de Jambes B
+   (option perso : m.absDay, synchronisée avec le profil)
+   ================================================================= */
+SESSIONS.absA = { name: "Abdos", short: "AB", focus: "Abdos, gainage, lombaires", items: [["crunch_machine", "main"], ["crunch_poulie", "acc"], ["releves_jambes", "acc"], ["ab_wheel", "acc"], ["gainage", "acc"], ["lombaires_mach", "acc"]] };
+function absSwap(sid, mid) {
+  if (sid !== "legsB") return sid;
+  const m = member(mid || (state.me && state.me !== "all" ? state.me : ""));
+  return m && m.absDay && !isStreet(m) ? "absA" : sid;
+}
+// la séance du jour suit tout de suite le réglage (si rien n'est encore noté)
+function absReplan() {
+  const d = state.draft, p = planned();
+  if (d && d.date === todayKey() && !state.extra && !draftHasData() && p && SESSIONS[p] && d.sessionId !== p && (d.sessionId === "legsB" || d.sessionId === "absA")) { newDraft(p); save(true); }
+}
+document.addEventListener("change", e => { const t = e.target; if (t && t.dataset && t.dataset.in === "mf" && t.dataset.k === "absDay") setTimeout(() => { absReplan(); render(true); toast(t.checked ? "🔁 Jambes B remplacée par une séance abdos" : "🔁 Retour à 2 séances jambes"); }, 0); });
+function absOffer(d) {
+  const m = isMe() && member(state.me);
+  if (!m || isStreet(m) || !d || d.date !== todayKey() || draftHasData() || state.extra) return "";
+  if (d.sessionId === "legsB" && !m.absDay) return `<div class="card abs-o"><p class="small">🔁 Tu préfères <b>une seule séance jambes</b> par semaine ? Fais une <b>séance abdos</b> à la place de Jambes B.</p><button type="button" class="linkbtn" data-act="absset" data-v="1">Remplacer Jambes B par Abdos, chaque semaine</button></div>`;
+  if (d.sessionId === "absA" && m.absDay) return `<div class="card abs-o"><p class="small">🔁 Séance abdos à la place de Jambes B (ton réglage).</p><button type="button" class="linkbtn" data-act="absset" data-v="0">Revenir à Jambes B</button></div>`;
+  return "";
+}
+function v78Act(act, b) {
+  if (act !== "absset") return false;
+  const m = member(state.me); if (!m) return true;
+  m.absDay = b.dataset.v === "1"; touch(m); profDirty(m); save(true); absReplan(); render(true);
+  toast(m.absDay ? "🔁 Jambes B remplacée par une séance abdos (Moi › Modifier pour changer)" : "🔁 Retour à 2 séances jambes");
+  return true;
+}
+
+/* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
    ================================================================= */
 let sheetRes = null;
@@ -12229,6 +12264,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:77-->
+<!--ofq-end:78-->
 </body>
 </html>
