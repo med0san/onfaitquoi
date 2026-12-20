@@ -95,7 +95,7 @@ const GYM_ROT = ["pushA", "pullA", "legsA", "pushB", "pullB", "legsB"];
 const isStreet = m => !!(m && m.place === "street");
 function defDays(m) { return isStreet(m) ? [2, 4, 6] : [2, 3, 4, 5, 6, 0]; }
 function rotFor(m) {
-  if (!isStreet(m)) return m && m.absDay ? GYM_ROT.map(x => x === "legsB" ? "absA" : x) : GYM_ROT;
+  if (!isStreet(m)) return m && m.absDay === false ? GYM_ROT : GYM_ROT.map(x => x === "legsB" ? "absA" : x);
   const n = (m.days || defDays(m)).length;
   return n <= 3 ? ["fbA", "fbB", "fbC"] : n === 4 ? ["upA", "lowA", "upB", "lowB"] : ["upA", "lowA", "hiit", "upB", "lowB", "hiit"];
 }
