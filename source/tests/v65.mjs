@@ -21,7 +21,7 @@ async function phone(name, mid, pin) {
   const p = await ctx.newPage();
   p.on('pageerror', e => errs.push(name + ': ' + e.message + ' ' + (e.stack || '').split('\n')[1]));
   await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(800);
-  await p.evaluate(async ([mid, pin]) => { const m = member(mid); m.pin = await makePin(pin, 1); state.wkey = await wkeyFrom(pin, mid); state.seenBuild = 99; state.dlSnooze = 9e15; loginAs(mid); }, [mid, pin]);
+  await p.evaluate(async ([mid, pin]) => { const m = member(mid); m.pin = await makePin(pin, 1); state.wkey = await wkeyFrom(pin, mid); state.seenBuild = 99; state.toolsOpen = true; state.dlSnooze = 9e15; loginAs(mid); }, [mid, pin]);
   await p.waitForTimeout(1500); await p.evaluate(() => closeSheet(null));
   await p.evaluate(() => pushMine()); await p.waitForTimeout(300);
   return p;

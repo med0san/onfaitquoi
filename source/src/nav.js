@@ -20,10 +20,11 @@ function seanceTools() {
     T("fpqr", "🎫", "Mon QR"), T("chrono", "⏱️", "Chrono", false, 'data-t="0"'), T("plates", "🏋️", "Disques"),
     duoOn() ? "" : T("duo", "🤝", "Duo"), T("orm", "📈", "Mon max"),
     state.draft && state.draft.date === todayKey() && !doneToday() ? T("crowd", "🏟️", "Salle pleine") : "",
-    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("repcount", "🤖", "Compteur"), HR_OK() ? T(hr ? "hrsheet" : "hrgo", "💓", hr ? "Cardio ✓" : "Cardio", !!hr) : "", T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"),
+    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("repcount", "🤖", "Compteur"), HR_OK() ? T(hr ? "hrsheet" : "hrgo", "💓", hr ? "Cardio ✓" : "Cardio", !!hr) : "", T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"), T("hurt", "🩹", hurtOn() ? "Blessure ✓" : "J'ai mal", !!hurtOn()),
     T("streetopen", "🏙️", "Street"), T("home", "🏠", "Maison"), T("progview", "🧠", "Programme")
   ].filter(Boolean);
-  return `<div class="card tools-card"><div class="tool-grid">${tiles.join("")}</div></div>`;
+  const open = !!state.toolsOpen || (typeof demo !== "undefined" && !!demo), n = tiles.length;
+  return `<div class="card tools-card"><div class="tool-grid">${tiles.slice(0, open ? n : 4).join("")}</div>${n > 4 ? `<button type="button" class="tool-more" data-act="toolsmore" aria-expanded="${open}">${open ? "Moins d'outils" : `Tous les outils (${n})`}</button>` : ""}</div>`;
 }
 
 /* ---------- 👥 Équipe ---------- */
@@ -37,10 +38,10 @@ function viewEquipe() {
   // 1. ce qui se passe maintenant
   h += eqSec("now", "📍 Maintenant", liveCard() + roomRow() + gymCard() + crowdCard() + planCard() + brokenCard() + mapCard() + autoGymCard());   // covoiturage caché (jamais utilisé)
   // 2. défis et jeux
-  h += eqSec("defis", "🏆 Défis et jeux", teamChallengeCard() + adventCard() + defiCard() + campCard() + weekGameCard() + stepsTeamCard() + rivalCard() + pronoCard() + mvpCard());
+  h += eqSec("defis", "🏆 Défis et jeux", tourCard() + teamChallengeCard() + adventCard() + defiCard() + campCard() + weekGameCard() + stepsTeamCard() + rivalCard() + pronoCard() + mvpCard());
   h += eqSec("classe", "📊 Classements", seasonCard() + xpBoard() + leaderboard() + teamBadgesCard());
   // 3. la vie du groupe
-  h += eqSec("groupe", "👥 Le groupe", recapCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard());
+  h += eqSec("groupe", "👥 Le groupe", recapCard() + wallCard() + feedHTML(8) + nudgeCard() + dailyCard() + copyCard() + recordsCard() + legendCard() + galleryCard() + playlistCard());
   const others = teamMembers().filter(m => m.id !== state.me);
   if (others.length) h += `<details class="acc"><summary><b>Les membres en détail</b><span class="small muted">objectifs, poids, records</span></summary><div class="body">${others.map(m => memberAcc(m, 1)).join("")}</div></details>`;
   return h;

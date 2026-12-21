@@ -20,7 +20,7 @@ Ce dossier contient tout le code source. Avec lui, toi (ou une IA comme Claude, 
 ## Faire une mise à jour de l'appli
 
 1. Modifier les fichiers dans `source/src/`.
-2. Dans `source/build.py`, monter `BUILD` de 1 (ex. 63 → 64). **Ne jamais toucher `APK = 21`**.
+2. Dans `source/build.py`, monter `BUILD` de 1 (ex. 63 → 64). Ne toucher `APK` que si on publie une nouvelle APK.
 3. Ajouter une entrée en haut du `CHANGELOG` dans `source/src/extra.js` :
    ```js
    { v: 64, d: "20 déc.", t: "Titre", items: ["Ce qui change"] },
@@ -74,6 +74,14 @@ Le fichier de signature `release.jks` et son mot de passe ne sont **pas** dans l
 Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
+
+## v80 (21 déc.)
+- `src/v80.js` : `overtakes()` (records dépassés entre membres), `wallCard`/`rx` (réactions), `goalPlan` (objectif daté : `g.by`), `tourCard`, `shopBuild` (liste de courses), mode blessure (`state.hurt`, **local, jamais dans `myPayload`** ; `HURT` = zones et exercices déconseillés ; `hurtApply` appelé par `newDraft`), `mateOffers`, `bestHour` (courbe type + signalements), `exNoteSheet` + `m.exPics`, `coachWeek`.
+- Si on ajoute un exercice : vérifier qu'il tombe dans les bonnes zones de `HURT` (par groupe ou par id).
+- Écran Séance : la séance d'abord ; outils repliés (`state.toolsOpen`) ; cartes secondaires dans `under()`.
+- `publish({ q: 1, to, ... })` : message pour une seule personne, jamais relayé au groupe ni à Discord.
+- Serveur : `/api/rx`, `/api/tour` (tournoi de 4 semaines, `tourStep` fige chaque tour le lundi à 9 h, annonce Discord entre 9 h et 21 h par `tourCron`), `push { beat }` et `push { mate }` (notifs à une personne), aperçus admin `step=tourpreview` et `step=toursim&day=AAAA-MM-JJ`.
+- Réparé : `grpApi` existait en double dans le serveur (la playlist répondait 400). La 1re s'appelle maintenant `grpInfoApi`. Avant de livrer : `grep -oE "^  (async )?[a-zA-Z_0-9]+\(" server/src/index.js | sed 's/async //' | sort | uniq -d` doit seulement afficher `fetch(`.
 
 ## v77 (20 déc.)
 - Machines ajoutées dans `EX` (base.html) + gestes repris dans `ANIM` (tuto.js) + groupes `shrug`/`add` dans `GMUS` (lab.js).

@@ -16,14 +16,11 @@ async function gPost(what, body) { const j = await gApi(what, body); if (j) { gD
 const CROWD = [["😌", "Vide"], ["🙂", "Normal"], ["🥵", "Blindée"]];
 function crowdCard() {
   if (!isMe()) return ""; gLoad("crowd");
-  const d = gData.crowd, now = d && d.now, today = new Date().getDay(), h0 = new Date().getHours();
-  const slot = h => { const g = d && d.grid && d.grid[today + "-" + h]; return g ? g[0] / g[1] : null; };
-  const hours = Array.from({ length: 16 }, (_, i) => i + 7), calm = hours.filter(h => h >= h0 && slot(h) !== null && slot(h) < .7).sort((a, b) => slot(a) - slot(b)).slice(0, 2);
+  const d = gData.crowd, now = d && d.now;
   return `<div class="card v-card" id="g-crowd"><h3>🏟️ La salle en ce moment</h3>
-    <p class="small" style="margin-top:4px">${now ? `${CROWD[now.lv][0]} <b>${CROWD[now.lv][1]}</b> · signalé par ${esc((member(now.by) || {}).name || "un pote")} ${relTime(now.at)}` : "Personne n'a dit comment c'est. Tu y es ? Dis-le :"}</p>
+    <p class="small" style="margin-top:4px">${now ? `${CROWD[now.lv][0]} <b>${CROWD[now.lv][1]}</b> · signalé par ${esc((member(now.by) || {}).name || "un pote")} ${(t => /^\d/.test(t) ? "il y a " + t : t)(relTime(now.at))}` : "Personne n'a dit comment c'est. Tu y es ? Dis-le :"}</p>
     <div class="crowd-btns">${CROWD.map(([ic, n], i) => `<button type="button" data-act="crowdset" data-v="${i}">${ic} ${n}</button>`).join("")}</div>
-    ${d && d.grid ? `<div class="crowd-day" aria-label="Affluence habituelle aujourd'hui">${hours.map(h => { const v = slot(h); return `<span class="${v === null ? "nd" : v < .7 ? "lo" : v < 1.4 ? "md" : "hi"}${h === h0 ? " now" : ""}" title="${h} h"><i></i><small>${h % 3 === 1 ? h : ""}</small></span>`; }).join("")}</div>
-    <p class="xs muted" style="margin-top:4px">${calm.length ? `Le ${DAYS_FR[today]}, c'est souvent calme vers ${calm.map(h => h + " h").join(" et ")}.` : "L'appli apprend les créneaux calmes à chaque signalement."}</p>` : ""}</div>`;
+    ${crowdBest()}</div>`;
 }
 
 /* ---------- 2. MACHINES EN PANNE ---------- */

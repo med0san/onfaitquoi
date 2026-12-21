@@ -77,7 +77,7 @@ function crowdSwap() {
   const items = SESSIONS[d.sessionId].items, used = items.map((_, j) => slotEx(d, j)); let n = 0;
   items.forEach((_, i) => {
     const cur = slotEx(d, i), e = EX[cur]; if (!e || !["mach", "cable", "assist"].includes(e.k)) return;
-    const alt = (GROUPS[e.g] || []).find(x => x !== cur && !used.includes(x) && EX[x] && !EX[x].street && ["db", "bar", "ez", "bw", "time"].includes(EX[x].k));
+    const alt = (GROUPS[e.g] || []).find(x => x !== cur && !used.includes(x) && EX[x] && !EX[x].street && !hurtBad(x) && ["db", "bar", "ez", "bw", "time"].includes(EX[x].k));
     if (!alt) return;
     d.swaps[i] = alt; used[i] = alt; for (const mid of Object.keys(d.sets || {})) delete d.sets[mid][i]; n++;
   });

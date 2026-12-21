@@ -102,7 +102,7 @@ function crowdNow() {
 const csMachine = e => e && ["mach", "cable", "assist"].includes(e.k);
 function crowdAlt(d, i, used) {
   const cur = EX[slotEx(d, i)]; if (!csMachine(cur)) return null;
-  return (GROUPS[cur.g] || []).find(x => !used.includes(x) && EX[x] && !EX[x].street && ["db", "bar", "ez", "bw"].includes(EX[x].k)) || null;
+  return (GROUPS[cur.g] || []).find(x => !used.includes(x) && EX[x] && !EX[x].street && !hurtBad(x) && ["db", "bar", "ez", "bw"].includes(EX[x].k)) || null;
 }
 function crowdTodo(d) {
   const s = d && SESSIONS[d.sessionId]; if (!s) return [];

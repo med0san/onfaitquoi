@@ -212,20 +212,21 @@ function goalProgress(m, g) {
 }
 function goalsHTML(m, mine) {
   const gs = Array.isArray(m.goals) ? m.goals.slice(0, 6) : [];
-  if (!gs.length) return mine ? `<p class="small muted">Fixe-toi 1 à 3 objectifs pour 2027. Le groupe les verra et suivra ta progression.</p>` : "";
-  return gs.map(g => { const p = goalProgress(m, g); if (!p) return ""; return `<div class="goal${p.done ? " ok" : ""}"><div class="row between"><b>${p.done ? "✅ " : ""}${p.label}</b>${mine ? `<button type="button" class="link xs" data-act="goaldel" data-id="${esc(g.id)}" aria-label="Supprimer l'objectif">✕</button>` : ""}</div>
-    <div class="goal-bar"><i style="width:${Math.round(p.pct * 100)}%"></i></div><p class="xs muted">${p.now}${p.eta && !p.done ? ` · à ce rythme : ${p.eta.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : ""}</p></div>`; }).join("");
+  if (!gs.length) return mine ? `<p class="small muted">Fixe-toi 1 à 3 objectifs. Avec une date, l'appli te dit chaque semaine quoi viser et si tu es en avance ou en retard. Le groupe les voit.</p>` : "";
+  return gs.map(g => { const p = goalProgress(m, g); if (!p) return ""; return `<div class="goal${p.done ? " ok" : ""}"><div class="row between"><b>${p.done ? "✅ " : ""}${p.label}</b>${mine ? `<button type="button" class="sh-x" data-act="goaldel" data-id="${esc(g.id)}" aria-label="Supprimer l'objectif">✕</button>` : ""}</div>
+    <div class="goal-bar"><i style="width:${Math.round(p.pct * 100)}%"></i></div><p class="xs muted">${p.now}${p.eta && !p.done ? ` · à ce rythme : ${p.eta.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}` : ""}</p>${g.type === "lift" && g.by && !p.done ? goalPlanHTML(m, g) : ""}</div>`; }).join("");
 }
 function goalsCard() {
   const m = meM(); if (!m) return "";
-  return `<div class="card v-card"><h3>🎯 Résolutions 2027</h3>${goalsHTML(m, true)}<button type="button" class="btn ghost sm" style="margin-top:10px" data-act="goaladd">＋ Ajouter un objectif</button></div>`;
+  return `<div class="card v-card"><h3>🎯 Mes objectifs</h3>${goalsHTML(m, true)}<button type="button" class="btn ghost sm" style="margin-top:10px" data-act="goaladd">＋ Ajouter un objectif</button></div>`;
 }
 function goalSheet() {
-  const lifts = Object.entries(EX).filter(([, e]) => !e.street && e.k !== "time").sort((a, b) => a[1].n.localeCompare(b[1].n));
-  openSheet(`<p class="eyebrow">Résolution 2027</p><h3 id="sheet-h" style="margin-top:6px">🎯 Nouvel objectif</h3>
+  const lifts = Object.entries(EX).filter(([, e]) => !e.street && !["time", "assist", "bw"].includes(e.k)).sort((a, b) => a[1].n.localeCompare(b[1].n));
+  openSheet(`<p class="eyebrow">Objectif</p><h3 id="sheet-h" style="margin-top:6px">🎯 Nouvel objectif</h3>
     <div class="seg" style="margin-top:12px" id="gl-type"><button type="button" aria-pressed="true" data-gt="lift">Charge</button><button type="button" aria-pressed="false" data-gt="weight">Poids</button><button type="button" aria-pressed="false" data-gt="sessions">Séances</button></div>
     <div id="gl-lift" style="margin-top:10px"><select class="input" id="gl-ex">${lifts.map(([id, e]) => `<option value="${id}"${id === "dc_barre" ? " selected" : ""}>${esc(e.n)}</option>`).join("")}</select>
-      <div class="row" style="gap:8px;margin-top:8px"><input class="input" id="gl-kg" inputmode="decimal" placeholder="kg (ex. 100)" style="flex:1"><input class="input" id="gl-reps" inputmode="numeric" placeholder="reps (1)" style="width:110px"></div></div>
+      <div class="row" style="gap:8px;margin-top:8px"><input class="input" id="gl-kg" inputmode="decimal" placeholder="kg (ex. 100)" style="flex:1"><input class="input" id="gl-reps" inputmode="numeric" placeholder="reps (1)" style="width:110px"></div>
+      <label class="lbl" for="gl-by" style="margin-top:12px">Pour quand ? (facultatif)</label><input class="input" type="date" id="gl-by" min="${dKey(addDays(new Date(), 7))}" max="${dKey(addDays(new Date(), 730))}"><p class="xs muted" id="gl-warn" style="margin-top:6px"></p></div>
     <div id="gl-weight" style="margin-top:10px;display:none"><input class="input" id="gl-w" inputmode="decimal" placeholder="Poids visé en kg (ex. 75)"></div>
     <div id="gl-sess" style="margin-top:10px;display:none"><input class="input" id="gl-n" inputmode="numeric" placeholder="Nombre de séances en 2027 (ex. 150)"></div>
     <div class="acts"><button type="button" class="btn primary" data-act="goalsave">Ajouter</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
@@ -237,13 +238,15 @@ function goalSave() {
   const m = meM(); if (!m) return;
   const t = ($("#gl-type") || {}).dataset ? $("#gl-type").dataset.v || "lift" : "lift";
   let g = null;
-  if (t === "lift") { const ex = $("#gl-ex").value, kg = num($("#gl-kg").value), reps = Math.round(num($("#gl-reps").value) || 1); if (!EX[ex] || !kg || kg <= 0 || kg > 600) { toast("Entre la charge visée en kg"); return; } g = { type: "lift", ex, kg, reps: Math.min(30, Math.max(1, reps)) }; }
+  if (t === "lift") { const ex = $("#gl-ex").value, kg = num($("#gl-kg").value), reps = Math.round(num($("#gl-reps").value) || 1); if (!EX[ex] || !kg || kg <= 0 || kg > 600) { toast("Entre la charge visée en kg"); return; } g = { type: "lift", ex, kg, reps: Math.min(30, Math.max(1, reps)) };
+    const by = ($("#gl-by") || {}).value; if (by) { if (by < dKey(addDays(new Date(), 6))) { toast("Choisis une date dans au moins une semaine"); return; } g.by = by; const pc = goalPace(m, g), w = $("#gl-warn");
+      if (pc && pc.pw > 2.5 && w && w.dataset.ok !== by + kg) { w.dataset.ok = by + kg; const d = addDays(new Date(), Math.ceil(Math.log(pc.t / pc.c) / Math.log(1.015) * 7)); w.innerHTML = `<b class="amb">Très rapide</b> : il faudrait +${fmt(pc.pw, 1)} % par semaine. Vise plutôt le <b>${d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}</b>. Tu peux quand même toucher Ajouter encore une fois.`; return; } } }
   if (t === "weight") { const kg = num($("#gl-w").value); if (!kg || kg < 30 || kg > 250) { toast("Entre ton poids visé"); return; } g = { type: "weight", kg, from: curWeight(m) }; }
   if (t === "sessions") { const n = Math.round(num($("#gl-n").value) || 0); if (n < 5 || n > 366) { toast("Entre un nombre de séances (ex. 150)"); return; } g = { type: "sessions", n, y: 2027 }; }
   g.id = uid().slice(-8); g.at = Date.now();
   profTouch({ goals: (m.goals || []).concat(g).slice(-6) });
   closeSheet(null); toast("🎯 Objectif ajouté"); hardRender();
-  if (!isInvisible(state.me)) publish({ k: "prof", n: `🎯 ${m.name} s'est fixé un objectif 2027 : ${goalProgress(m, g).label.replace(/<[^>]+>/g, "")}` });
+  if (!isInvisible(state.me)) publish({ k: "prof", n: `🎯 ${m.name} s'est fixé un objectif : ${goalProgress(m, g).label.replace(/<[^>]+>/g, "")}${g.by ? ` avant le ${fromKey(g.by).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}` : ""}` });
 }
 
 /* =================================================================
@@ -394,7 +397,7 @@ function planCard() {
   const today = todayKey(), days = Array.from({ length: 7 }, (_, i) => dKey(addDays(new Date(), i))), ms = teamMembers();
   const who = d => ms.filter(m => m.plan && m.plan[d]).sort((a, b) => a.plan[d].localeCompare(b.plan[d]));
   const lines = days.filter(d => who(d).length).map(d => `<p class="small" style="margin-top:6px"><b>${d === today ? "Aujourd'hui" : DAYS_FR[fromKey(d).getDay()].replace(/^./, c => c.toUpperCase())}</b> : ${who(d).map(m => `${esc(m.id === state.me ? "toi" : m.name)} ${esc(m.plan[d].replace(":", "h"))}`).join(", ")}</p>`).join("");
-  return `<div class="card v-card plan-card"><h3>📅 Qui va à la salle ?</h3><p class="xs muted" style="margin-top:2px">Touche un jour pour dire quand tu y vas.</p>
+  return `<div class="card v-card plan-card"><h3>📅 Qui va à la salle ?</h3><p class="xs muted" style="margin-top:2px">Touche un jour pour dire quand tu y vas.</p>${mateOffers().slice(0, 3).map(mateHTML).join("")}
     <div class="plan-strip">${days.map(d => { const w = who(d), mine = ((meM() || {}).plan || {})[d], D = fromKey(d);
       return `<button type="button" class="pl-day${d === today ? " today" : ""}${mine ? " me" : ""}" data-act="planday" data-v="${d}" aria-label="${DAYS_FR[D.getDay()]} ${D.getDate()}${w.length ? ", " + w.length + " prévu" : ""}"><b>${d === today ? "Auj" : DAYS_FR[D.getDay()].slice(0, 3)}</b><small>${D.getDate()}</small><span class="pl-avs">${w.length ? w.slice(0, 3).map(m => `<i style="background:${esc(m.color || "#888")}">${esc(m.name.charAt(0).toUpperCase())}</i>`).join("") : "＋"}</span></button>`; }).join("")}</div>
     ${lines || `<p class="small muted" style="margin-top:8px">Personne n'a encore prévu de séance cette semaine.</p>`}
@@ -700,7 +703,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && is
    Morceaux ajoutés dans les pages
    ================================================================= */
 function v49Moi() {
-  return chefCard() + eqSec("m_prog", "📊 Mes progrès", weekRecap() + ranksCard() + goalsCard() + progCard() + liftedCard() + vidCard())
+  return chefCard() + eqSec("m_prog", "📊 Mes progrès", weekRecap() + `<button type="button" class="card shop-c" data-act="cwopen"><span>🧑‍🏫</span><span><b>Le bilan du coach</b><small>Ce qui monte, ce qui bloque, quoi faire</small></span><i>›</i></button>` + ranksCard() + goalsCard() + progCard() + liftedCard() + vidCard())
     + eqSec("m_conn", "🔌 Connexions", connCard() + healthCard() + dlinkCard())
     + eqSec("m_fun", "🎉 Pour le fun", wheelCard() + bdayMoiCard() + vacCard());
 }

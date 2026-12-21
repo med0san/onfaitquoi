@@ -6,6 +6,7 @@
 /* ---------- séance express (≈ 40 min) ---------- */
 /* garde les gros mouvements + les 2 premiers compléments, saute les bonus, repos −30 % sur les compléments */
 function slotActive(d, i) {
+  if (d && d.hurtOff && d.hurtOff[i]) return false;   // mode blessure
   if (!d || !d.express) return true;
   const items = SESSIONS[d.sessionId].items, it = items[i];
   if (it[2]) return false;

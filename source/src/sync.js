@@ -37,7 +37,7 @@ const touch = m => { if (m) m.upd = Date.now(); };
 /* ---------- ntfy ---------- */
 const duoSeen = new Set();
 async function publish(o) {
-  o.from = owner(); o.at = Date.now(); if (typeof o.n === "string" && /\p{L}/u.test(o.n)) publish.lastN = o.n;
+  o.from = owner(); o.at = Date.now(); if (typeof o.n === "string" && !o.q && /\p{L}/u.test(o.n)) publish.lastN = o.n;
   if (o.k === "prof" && o.m) o.m = Object.assign({}, o.m, { weights: (o.m.weights || []).slice(-45), meas: (o.m.meas || []).slice(-8) });
   const body = JSON.stringify(o);
   if (body.length > 3900) return false;

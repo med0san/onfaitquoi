@@ -37,7 +37,7 @@ const imgOk = async (p, sel) => p.evaluate(async sel => { const im = document.qu
 await M.evaluate(() => { go('equipe'); render(true); }); await M.waitForTimeout(800);
 await M.setInputFiles('#st-file', { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: jpg }); await M.waitForTimeout(500);
 await M.fill('#st-cap', 'Miaouu'); await M.click('[data-act="stsend"]'); await M.waitForTimeout(2000);
-await I.evaluate(async () => { await storyFetch(true); go('equipe'); render(true); }); await I.waitForTimeout(500);
+await I.evaluate(async () => { for (let k = 0; k < 20; k++) { await storyFetch(true); if ((stories || []).length) break; await new Promise(r => setTimeout(r, 500)); } go('equipe'); render(true); }); await I.waitForTimeout(500);
 await I.click('.st-it.new'); await I.waitForTimeout(1200);
 log('story vue par Ilyes', await imgOk(I, '#stv .stv-media img'));
 await I.screenshot({ path: out + '/media_story.png' });

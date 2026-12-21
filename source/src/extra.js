@@ -5,6 +5,7 @@
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 80, d: "21 déc.", t: "La grosse mise à jour", items: ["🚀 Écran Séance refait : ta séance d'abord, bouton « Commencer », outils rangés, tout le reste en dessous", "🏆 Tournoi : élimination directe, un tour par semaine, le Tournoi de Noël est lancé (Équipe › Défis)", "🥊 Un pote bat ton record ? Tu es prévenu, avec la charge à faire pour le reprendre", "💪🔥👏 Réagis aux séances des potes (Équipe)", "🩹 « J'ai mal » : dis où, l'appli remplace les exercices qui forcent dessus. Privé, reste sur ton téléphone", "🎯 Objectif de force avec une date : ta courbe, ton avance ou ton retard, et quoi viser cette semaine", "📷 Fiche machine : siège, dossier, cran et photo de ton réglage", "🕐 La meilleure heure pour aller à la salle · 🤝 « Riri fait la même séance à 18h30, moi aussi »", "🛒 Liste de courses calculée pour ta cible (Repas) · 🧑‍🏫 Bilan du coach du dimanche soir au mardi", "🔧 Réparé : photos parfois perdues (story, repas, BeFit, profil), playlist du groupe, double classement du dimanche sur Discord"] },
   { v: 79, d: "20 déc.", t: "Nouveau programme", items: ["🔁 Pour tout le monde : une séance Abdos à la place de Jambes B, donc une seule séance jambes par semaine (idée de Riri)", "🧱 Abdos : crunch machine, crunch poulie, relevés de jambes, roulette, gainage, lombaires", "👉 Tu préfères garder Jambes B ? Moi › Modifier › décoche « Une seule séance jambes »"] },
   { v: 78, d: "20 déc.", t: "Idée de Riri", items: ["🔁 Option : une séance abdos à la place de Jambes B (une seule séance jambes par semaine)", "👉 Moi › Modifier › « Une seule séance jambes », ou directement sur l'écran du jour Jambes B", "💡 Merci Riri pour l'idée !"] },
   { v: 77, d: "20 déc.", t: "10 nouveautés", items: ["📋 Copie la séance sur mesure d'un pote en 1 touche (Séance › Séances sur mesure)", "🔗 Supersérie directement dans ta séance sur mesure : « Enchaîner avec le suivant »", "🏋️ 10 machines en plus : adducteurs, fessiers, curl et triceps machine, dips assis, rowing T-bar, pull-over poulie, lombaires, crunch machine, haussements d'épaules", "🃏 Joker : une semaine ratée par mois ne casse plus ta série", "🤝 Défi d'équipe : tonnes ET km de cardio ensemble, aussi dans Équipe, résultat sur Discord le dimanche", "🤝 Parrainage : dis qui t'a fait venir, trophée Recruteur pour lui", "🏃 Course et tapis : records 5 km / 10 km et courbe d'allure (Labo)", "🚶 Au-dessus de 10 min/km c'est de la marche : nouveau trophée Marcheur", "🥵 Salle blindée : ta séance passe en version haltères / barre en 1 touche", "📊 Bilan du mois sur Discord : km de cardio et plus gros progrès en plus"] },
@@ -197,21 +198,15 @@ function exNote(m, exId) { return m && m.exNotes && m.exNotes[exId] || ""; }
 function exNoteHtml(exId) {
   const m = member(state.me); if (!m) return "";
   const n = exNote(m, exId);
-  return n ? `<button type="button" class="exnote" data-act="exnote" data-id="${exId}" aria-label="Modifier le réglage">📝 ${esc(n)}</button>`
+  const pic = exPic(m, exId);
+  return n || pic ? `<button type="button" class="exnote" data-act="exnote" data-id="${exId}" aria-label="Voir ou modifier le réglage">${pic ? "📷" : "📝"} ${esc(n || "Mon réglage")}</button>`
     : `<button type="button" class="exnote add" data-act="exnote" data-id="${exId}">＋ Réglage machine</button>`;
 }
-function exNoteSheet(exId) {
-  const m = member(state.me), e = EX[exId];
-  return `<p class="eyebrow">Réglage · ${esc(e.n)}</p><h3 id="sheet-h" style="font-size:22px;margin-top:4px">Ton réglage</h3>
-    <p class="small muted" style="margin-top:6px">Hauteur du siège, cran de la poulie, prise, banc… L'appli te le remontre à chaque séance.</p>
-    <input class="input" id="exnote-in" maxlength="60" value="${esc(exNote(m, exId))}" placeholder="Ex. siège 4, dossier 2, prise large" style="margin-top:12px">
-    ${exNotesOthers(exId)}
-    <div class="acts"><button type="button" class="btn primary" data-act="exnotesave" data-id="${exId}">Enregistrer</button>${exNote(m, exId) ? `<button type="button" class="btn ghost" data-act="exnotedel" data-id="${exId}">Effacer</button>` : `<button type="button" class="btn ghost" data-close>Annuler</button>`}</div>`;
-}
+// exNoteSheet : v80.js (fiche machine avec photo)
 function saveExNote(exId, v) {
   const m = member(state.me); if (!m) return;
   m.exNotes = Object.assign({}, m.exNotes);
-  v = String(v || "").trim().slice(0, 60);
+  v = String(v || "").trim().slice(0, 90);
   if (v) m.exNotes[exId] = v; else delete m.exNotes[exId];
   touch(m); profDirty(m); save(true);
 }

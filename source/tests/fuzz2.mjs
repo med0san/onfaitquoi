@@ -11,7 +11,7 @@ let cur = '';
 p.on('pageerror', e => errs.push(`[${cur}] ${e.message} ${(e.stack || '').split('\n')[1]}`));
 p.on('dialog', d => d.dismiss().catch(() => {}));
 await p.goto('file:///home/claude/ofq2/index.html'); await p.waitForTimeout(700);
-await p.evaluate(async () => { const m = member('riri'); m.pin = await makePin('1111', 1); state.wkey = await wkeyFrom('1111', 'riri'); state.seenBuild = 99; state.dlSnooze = 9e15; loginAs('riri'); profTouch({ place: 'street' }); window.secretCheck = () => {}; pushMine();
+await p.evaluate(async () => { const m = member('riri'); m.pin = await makePin('1111', 1); state.wkey = await wkeyFrom('1111', 'riri'); state.seenBuild = 99; state.toolsOpen = true; state.dlSnooze = 9e15; loginAs('riri'); profTouch({ place: 'street' }); window.secretCheck = () => {}; pushMine();
   const ex = k => ({ dc_barre: [{ kg: 80 + k, reps: 8 }], squat_barre: [{ kg: 100 + k, reps: 5 }], tractions_bw: [{ kg: 0, reps: 9 }] });
   for (let d = 0; d < 0; d++) { const ts = Date.now() - d * 864e5; state.logs.push({ id: uid(), grp: uid(), by: 'med', date: dKey(new Date(ts)), ts, sessionId: 'pushA', name: 'Push', entries: { med: ex(20 - d) }, prs: d % 6 === 0 ? { med: ['dc_barre'] } : {} }); }
   save(true); window.open = () => null; navigator.vibrate = () => true; });
