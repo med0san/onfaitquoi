@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:80-->
+<!--ofq-build:81-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -646,6 +646,8 @@ ul.clean.refs li::before { position: absolute; left: 0; top: 0; }
 #wall-dim { position: fixed; inset: 0; z-index: -1; display: none; pointer-events: none; background: rgba(var(--bg-rgb), var(--wdim, .55)); }
 html.has-wall #wall, html.has-wall #wall-dim { display: block; }
 html.has-wall body { background: transparent; }
+html.has-wall #app .view > .btn.ghost, html.has-wall #app .ghost-pill, html.has-wall #app .under > .btn.ghost { background: rgba(var(--surf-rgb), .86); color: var(--ink); }
+html.has-wall .wd.today { background: linear-gradient(rgba(var(--acc-rgb),.2), rgba(var(--acc-rgb),.08)), rgb(var(--surf-rgb)); }
 html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
 .wall-box { display: flex; gap: 12px; align-items: center; margin-top: 6px; }
 .wall-prev { width: 64px; height: 110px; border-radius: 12px; background: var(--surface-2) center / cover no-repeat; border: 1px solid rgba(255,255,255,.12); display: grid; place-items: center; flex: none; }
@@ -1080,7 +1082,7 @@ button.shop-c { display: flex; align-items: center; gap: 12px; width: 100%; colo
 .xp { display: block; width: 100%; padding: 0; border: 0; background: none; margin-top: 12px; } .xp img { width: 100%; max-height: 260px; object-fit: cover; border-radius: 16px; display: block; }
 .xf { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; } .xf small { display: block; font-size: 12px; color: var(--muted); margin: 0 0 4px 2px; } .xf .input { text-align: center; font-weight: 700; padding: 0 6px; }
 .xo { display: flex; gap: 8px; overflow-x: auto; margin-top: 8px; padding-bottom: 4px; } .xo button { flex: none; width: 96px; padding: 0; border: 0; background: none; color: var(--muted); font: inherit; } .xo img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; display: block; } .xo small { font-size: 12px; }
-.cw { border-color: rgba(var(--acc-rgb),.3); } .cw-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; } .cw-g > div { padding: 10px 6px; border-radius: 14px; background: var(--surface-2); text-align: center; } .cw-g b { display: block; font-size: 22px; font-family: var(--display); font-variant-numeric: tabular-nums; } .cw-g b small { font-size: 13px; color: var(--muted); } .cw-g span { font-size: 12px; color: var(--muted); }
+.cw-l { display: flex; align-items: center; gap: 4px; padding: 10px 6px 10px 14px; border-color: rgba(var(--acc-rgb),.3); } .cw-l > button:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; } .cw-l span:nth-child(2) { flex: 1; min-width: 0; } .cw-l b { display: block; font-size: 15px; } .cw-l small { font-size: 12.5px; color: var(--muted); } .cw-l i { font-style: normal; color: var(--dim); font-size: 22px; } .cw-l span:first-child { font-size: 22px; } .cw-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; } .cw-g > div { padding: 10px 6px; border-radius: 14px; background: var(--surface-2); text-align: center; } .cw-g b { display: block; font-size: 22px; font-family: var(--display); font-variant-numeric: tabular-nums; } .cw-g b small { font-size: 13px; color: var(--muted); } .cw-g span { font-size: 12px; color: var(--muted); }
 .cw-t { display: flex; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); } .cw-t:last-of-type { border-bottom: 0; } .cw-t > span { font-size: 20px; line-height: 1.2; } .cw-t b { font-size: 15px; } .cw-t p { font-size: 13px; color: var(--muted); margin-top: 2px; line-height: 1.45; } .cw-ai { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: var(--surface-2); }
 .cs-plan { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 1px dashed var(--line); background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
 .cs-plan > span:first-child { font-size: 20px; } .cs-plan > span:last-child { display: flex; flex-direction: column; gap: 2px; } .cs-plan b { font-size: 14px; } .cs-plan small { font-size: 12px; color: var(--muted); line-height: 1.4; }
@@ -1321,7 +1323,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 80;
+const BUILD = 81;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1808,7 +1810,7 @@ function viewSeance() {
   // v80 : la séance d'abord. En haut, seulement ce qui concerne maintenant ; le reste passe sous la séance.
   h += guideCard() + hrCard() + duoCard() + weekStrip();
   const busy = !!state.draft && state.draft.date === tk && draftHasData(), under = () => busy ? "" : `<section class="under">${feedHTML(3)}${begCard()}${recoveryCard()}${meteoCard()}${tipCard()}</section>`;
-  if (!busy) h += coachWeekCard() + mateCard() + beatCard();
+  if (!busy) h += (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
 
   const sid = state.draft ? state.draft.sessionId : planned();
   if (!state.draft || state.draft.date === tk) {
@@ -1826,7 +1828,7 @@ function viewSeance() {
       <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><div class="lab"><div><span id="ring-n">0</span><small id="ring-t">séries</small></div></div></div></div>
     <div class="meta"><span><b>${nEx}</b> exercices</span>${d.startAt ? `<span>⏱ <b id="chrono">${fmtMin(chronoMin(d))}</b></span>` : `<span>≈ <b>${mins} min</b></span>`}<span>Échauffement <b>${d.express ? 5 : 8} min</b></span></div>
     ${d.date === tk && nEx ? `<button type="button" class="btn primary block go-ex" data-act="startex">${busy ? "Reprendre ma séance" : "Commencer ma séance"}</button>` : ""}
-    <button type="button" class="express${d.express ? " on" : ""}" data-act="express" aria-pressed="${!!d.express}"><span>⚡</span><span><b>${d.express ? "Mode express activé" : "Pas le temps ?"}</b><small>${d.express ? "Gros mouvements + 2 compléments, repos plus courts. Touche pour revenir à la séance complète." : "Passe en séance express d'environ 40 min : on garde l'essentiel."}</small></span></button></section>`;
+    ${!d.express && mins <= 45 ? "" : `<button type="button" class="express${d.express ? " on" : ""}" data-act="express" aria-pressed="${!!d.express}"><span>⚡</span><span><b>${d.express ? "Mode express activé" : "Pas le temps ?"}</b><small>${d.express ? "Gros mouvements + 2 compléments, repos plus courts. Touche pour revenir à la séance complète." : "Passe en séance express d'environ 40 min : on garde l'essentiel."}</small></span></button>`}</section>`;
   if (state.me && state.me !== "all" && d.date === tk && !draftHasData()) h += isOff(state.me, tk)
     ? `<div class="card"><div class="row between"><span class="small">Tu as dit à l'équipe que tu ne venais pas.</span><button type="button" class="swap" data-act="off" data-v="0">Finalement je viens</button></div></div>`
     : `<button type="button" class="btn ghost block sm" style="margin-top:12px" data-act="off" data-v="1">Je ne viens pas aujourd'hui</button>`;
@@ -1851,7 +1853,7 @@ function viewSeance() {
     h += `<article class="card ex" data-i="${i}"><div class="ex-row"><button type="button" class="ex-thumb" data-act="tuto" data-id="${exId}" aria-label="Voir la vidéo : ${esc(e.n)}">${exThumb(exId)}</button><div class="ex-head" style="flex:1;min-width:0;display:block"><div>
       <div class="ex-top"><span class="ex-num">${pad(i + 1)}</span><span class="tag ${slot === "main" ? "main" : ""}">${slot === "main" ? "Lourd" : "Complément"}</span>${only === "pdm" ? '<span class="tag bonus">Bonus masse</span>' : only === "seche" ? '<span class="tag bonus">Bonus sèche</span>' : ""}<span class="small muted">${esc(e.m)}</span></div>
       <h3><button type="button" class="ex-name" data-act="exhist" data-id="${exId}" aria-label="Historique : ${esc(e.n)}">${esc(e.n)}<span class="hist-ic" aria-hidden="true">📈</span></button></h3></div>
-      <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${exNoteHtml(exId)}</div></div></div>
+      <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${e.street ? "" : exNoteHtml(exId)}</div></div></div>
       <p class="ex-tip">${esc(e.tip)}</p>`;
     who.forEach(m => {
       const ov = planOv(d, i), t = tgt(m, slot, e, ov), sg = planSug(suggestion(m, exId, t), t, ov, e), sets = getSets(m.id, i, t.sets);
@@ -4709,6 +4711,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 81, d: "22 déc.", t: "Séance maison par erreur", items: ["🏋️ « Je la fais » prévient quand la séance du pote est une séance maison, et te propose ta séance de salle", "🔧 Ceux qui avaient copié une séance maison par erreur retrouvent leur séance de salle", "🔧 Réparé : les séances sur mesure disparaissaient quand on rouvrait l'appli (et l'écran pouvait rester vide)", "🧑‍🏫 Le bilan de la semaine tient sur une ligne : ta séance reste en haut", "🖼️ Boutons plus lisibles avec une photo en fond d'écran"] },
   { v: 80, d: "21 déc.", t: "La grosse mise à jour", items: ["🚀 Écran Séance refait : ta séance d'abord, bouton « Commencer », outils rangés, tout le reste en dessous", "🏆 Tournoi : élimination directe, un tour par semaine, le Tournoi de Noël est lancé (Équipe › Défis)", "🥊 Un pote bat ton record ? Tu es prévenu, avec la charge à faire pour le reprendre", "💪🔥👏 Réagis aux séances des potes (Équipe)", "🩹 « J'ai mal » : dis où, l'appli remplace les exercices qui forcent dessus. Privé, reste sur ton téléphone", "🎯 Objectif de force avec une date : ta courbe, ton avance ou ton retard, et quoi viser cette semaine", "📷 Fiche machine : siège, dossier, cran et photo de ton réglage", "🕐 La meilleure heure pour aller à la salle · 🤝 « Riri fait la même séance à 18h30, moi aussi »", "🛒 Liste de courses calculée pour ta cible (Repas) · 🧑‍🏫 Bilan du coach du dimanche soir au mardi", "🔧 Réparé : photos parfois perdues (story, repas, BeFit, profil), playlist du groupe, double classement du dimanche sur Discord"] },
   { v: 79, d: "20 déc.", t: "Nouveau programme", items: ["🔁 Pour tout le monde : une séance Abdos à la place de Jambes B, donc une seule séance jambes par semaine (idée de Riri)", "🧱 Abdos : crunch machine, crunch poulie, relevés de jambes, roulette, gainage, lombaires", "👉 Tu préfères garder Jambes B ? Moi › Modifier › décoche « Une seule séance jambes »"] },
   { v: 78, d: "20 déc.", t: "Idée de Riri", items: ["🔁 Option : une séance abdos à la place de Jambes B (une seule séance jambes par semaine)", "👉 Moi › Modifier › « Une seule séance jambes », ou directement sur l'écran du jour Jambes B", "💡 Merci Riri pour l'idée !"] },
@@ -7277,7 +7280,7 @@ function featAct(act, b) {
   }
   return false;
 }
-try { registerCustom(state.customSess, state.me); } catch (e) {}
+// registerCustom au lancement : à la fin de v81.js (il a besoin de constantes déclarées dans les fichiers suivants)
 
 /* =================================================================
    ENCORE PLUS : coach IA, superséries, semaine de décharge, salle
@@ -8843,12 +8846,13 @@ function copyCard() {
   const L = state.logs.filter(l => l.date >= since && l.entries && !l.entries[state.me] && Object.keys(l.entries).some(id => member(id) && inRoster(id))).slice(-6).reverse();
   if (!L.length) return "";
   return `<div class="card v-card"><h3>📋 Les séances des potes</h3>${L.map(l => { const mid = Object.keys(l.entries)[0], m = member(mid), ex = Object.keys(l.entries[mid] || {}).filter(x => EX[x]);
-    return `<div class="cp-row"><span>${avatar(m)}</span><div style="min-width:0;flex:1"><b>${esc(m.name)}</b> · ${esc(l.name || (SESSIONS[l.sessionId] || {}).name || "Séance")}<p class="xs muted cp-ex">${ex.slice(0, 5).map(x => esc(EX[x].n)).join(", ")}${ex.length > 5 ? "…" : ""}</p></div><button type="button" class="btn ghost sm" data-act="copysess" data-id="${esc(l.id)}">Je la fais</button></div>`; }).join("")}</div>`;
+    return `<div class="cp-row"><span>${avatar(m)}</span><div style="min-width:0;flex:1"><b>${esc(m.name)}</b> · ${homeEx(ex) && !/maison/i.test(l.name || "") ? "🏠 " : ""}${esc(l.name || (SESSIONS[l.sessionId] || {}).name || "Séance")}<p class="xs muted cp-ex">${ex.slice(0, 5).map(x => esc(EX[x].n)).join(", ")}${ex.length > 5 ? "…" : ""}</p></div><button type="button" class="btn ghost sm" data-act="copysess" data-id="${esc(l.id)}">Je la fais</button></div>`; }).join("")}</div>`;
 }
 async function copySess(id) {
   const l = state.logs.find(x => x.id === id); if (!l) return;
   const mid = Object.keys(l.entries)[0], m = member(mid), ex = Object.keys(l.entries[mid] || {}).filter(x => EX[x]).slice(0, 12);
   if (!ex.length) return;
+  if (!(await homeAsk(m, ex))) return;
   if (!(await confirmDrop())) return;
   const c = { id: "c_" + Math.random().toString(36).slice(2, 10), name: `Séance de ${m ? m.name : "un pote"}`.slice(0, 30), ex };
   state.customSess = (state.customSess || []).filter(x => !x.name.startsWith("Séance de ") || x.ex.join() !== ex.join()).concat(c).slice(-20);
@@ -11678,7 +11682,7 @@ function potesList() {
 }
 function potesCSHTML() {
   const L = potesList(); if (!L.length) return "";
-  return `<p class="lbl" style="margin-top:14px">Les séances des potes</p><div class="cs-mine">${L.map(({ o, c }) => `<div class="row between"><span><b>${esc(String(c.name || "Séance").slice(0, 30))}</b><small class="muted"> · ${esc(member(o).name)} · ${(c.ex || []).filter(id => EX[id]).length} exos</small></span><button type="button" class="swap" data-act="cscopy" data-o="${esc(o)}" data-id="${esc(c.id)}" aria-label="Copier ${esc(c.name)} de ${esc(member(o).name)}">📋 Copier</button></div>`).join("")}</div>`;
+  return `<p class="lbl" style="margin-top:14px">Les séances des potes</p><div class="cs-mine">${L.map(({ o, c }) => `<div class="row between"><span><b>${esc(String(c.name || "Séance").slice(0, 30))}</b><small class="muted"> · ${homeEx(c.ex) ? "🏠 maison · " : ""}${esc(member(o).name)} · ${(c.ex || []).filter(id => EX[id]).length} exos</small></span><button type="button" class="swap" data-act="cscopy" data-o="${esc(o)}" data-id="${esc(c.id)}" aria-label="Copier ${esc(c.name)} de ${esc(member(o).name)}">📋 Copier</button></div>`).join("")}</div>`;
 }
 function csCopy(o, id) {
   const c = ((potesCS()[o]) || []).find(x => x && x.id === id); if (!c) { toast("Séance introuvable"); return; }
@@ -12263,7 +12267,7 @@ const cwTitle = wk => { const a = fromKey(wk), b = addDays(a, 6), f = (d, o) => 
 function coachWeekCard() {   // sur l'écran Séance, du dimanche soir au mardi
   if (!isMe()) return ""; const wk = coachWeekRef(); if (!wk || state.cwSeen === wk) return "";
   const c = coachWeek(wk); if (!c.n && !c.nb) return "";
-  return `<div class="card cw"><div class="row between"><div><h3>🧑‍🏫 Ton bilan</h3><p class="xs muted">Semaine du ${cwTitle(wk)}</p></div><button type="button" class="swap" data-act="cwok" data-v="${wk}">Vu ✓</button></div>${coachBody(c)}</div>`;
+  return `<div class="card cw-l"><button type="button" data-act="cwopen"><span>🧑‍🏫</span><span><b>Ton bilan de la semaine</b><small>${esc(c.todo[0][1])}</small></span><i>›</i></button><button type="button" class="sh-x" data-act="cwok" data-v="${wk}" aria-label="Ranger le bilan">✕</button></div>`;
 }
 function coachWeekSheet() { const wk = coachWeekRef() || dKey(monday(new Date())); return `<p class="eyebrow">Semaine du ${cwTitle(wk)}</p><h3 id="sheet-h" style="margin-top:6px">🧑‍🏫 Le bilan du coach</h3>${coachBody(coachWeek(wk))}<div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`; }
 async function coachWeekAI(b) {
@@ -12324,6 +12328,46 @@ document.addEventListener("click", e => {
     i.dispatchEvent(new Event("change", { bubbles: true })); setTimeout(() => box.remove(), 4000);
   });
 }, true);
+
+/* =================================================================
+   v81 : une séance maison copiée ne remplace plus une séance de salle sans prévenir
+   (vu chez IPPO : la « Maison · Haut du corps » de Med, copiée avec « Je la fais »)
+   ================================================================= */
+// tout au poids du corps / sans machine ?
+const homeEx = ex => { const L = (ex || []).filter(x => EX[x]); return L.length > 0 && L.every(x => EX[x].street || EX[x].k === "time"); };
+// la séance de salle à faire : celle prévue aujourd'hui, sinon celle de mon programme faite il y a le plus longtemps
+function gymSess(m) {
+  const p = sessionFor(todayKey(), m.id); if (p && SESSIONS[p] && !homeEx(SESSIONS[p].items.map(i => i[0]))) return p;
+  const last = {}; state.logs.forEach(l => { if (l.entries && l.entries[m.id]) last[l.sessionId] = l.date; });
+  return [...new Set(rotFor(m))].filter(s => SESSIONS[s]).map((s, i) => [s, last[s] || "", i]).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2])[0][0];
+}
+// avant de copier : true = on copie, false = on s'arrête là
+async function homeAsk(m, ex) {
+  if (isStreet(meM()) || !homeEx(ex)) return true;
+  const g = gymSess(meM()), v = await ask(`🏠 C'est une séance maison, sans machine. Tu es à la salle ?`, [{ label: `🏋️ Oui, je fais ${SESSIONS[g].name}`, value: "gym", cls: "primary" }, { label: `🏠 Non, je fais celle de ${m ? m.name : "mon pote"}`, value: "home" }, { label: "Annuler", value: null }]);
+  if (v === "gym" && await confirmDrop()) { newDraft(g); state.extra = todayKey(); save(true); go("seance"); window.scrollTo(0, 0); toast(`🏋️ ${SESSIONS[g].name}, c'est parti`); }
+  return v === "home";
+}
+// une seule fois : les séances maison déjà copiées par erreur par quelqu'un qui s'entraîne en salle
+function homeFix() {
+  const m = isMe() && meM(); if (!m || state.homeFix) return false; state.homeFix = 1;
+  if (isStreet(m)) { save(true); return false; }
+  const bad = (state.customSess || []).filter(c => c && /^Séance de /.test(c.name || "") && !c.p && homeEx(c.ex)).map(c => c.id), d = state.draft;
+  if (!bad.length) { save(true); return false; }
+  const cur = d && bad.includes(d.sessionId);
+  if (cur && draftHasData()) { save(true); return false; }   // déjà commencée : on n'y touche pas
+  state.customSess = state.customSess.filter(c => !bad.includes(c.id)); bad.forEach(id => { delete SESSIONS[id]; });
+  if (!state.customSess.length) state.ownPlan = 0;
+  if (cur) { state.draft = null; if (d.date === todayKey()) { newDraft(gymSess(m)); state.extra = todayKey(); } }
+  save(true); schedulePush(800); return cur;
+}
+setTimeout(() => { try { if (homeFix()) { hardRender(); toast(`🏋️ ${SESSIONS[state.draft.sessionId].name} : ta séance de salle est de retour`); } } catch (e) {} }, 700);
+
+/* ---------- séances sur mesure reconnues dès l'ouverture ----------
+   Avant, l'appel était dans features.js : il échouait en silence (CS_MAX n'existe qu'à partir de v75.js). */
+registerCustom(state.customSess, state.me);
+// séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
+if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
 
 /* =================================================================
    FENÊTRE, TOAST, CONFETTIS, MINUTEUR
@@ -12780,7 +12824,8 @@ try {
     navigator.serviceWorker.register("sw.js").catch(() => {});
 } catch (e) {}
 
-render();
+// si un écran plante au démarrage, l'appli continue : synchro et mise à jour doivent toujours partir
+try { render(); } catch (e) { setTimeout(() => { throw e; }, 0); try { tab = "equipe"; render(); } catch (e2) {} }
 setTimeout(() => { if (state.me) { syncNow(); startLive(); writeSwMeta(); } setupNative(); }, 1200);
 setTimeout(initUpdate, 2500);
 setTimeout(maybeChangelog, 3500);
@@ -12789,6 +12834,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:80-->
+<!--ofq-end:81-->
 </body>
 </html>

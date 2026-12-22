@@ -333,12 +333,13 @@ function copyCard() {
   const L = state.logs.filter(l => l.date >= since && l.entries && !l.entries[state.me] && Object.keys(l.entries).some(id => member(id) && inRoster(id))).slice(-6).reverse();
   if (!L.length) return "";
   return `<div class="card v-card"><h3>📋 Les séances des potes</h3>${L.map(l => { const mid = Object.keys(l.entries)[0], m = member(mid), ex = Object.keys(l.entries[mid] || {}).filter(x => EX[x]);
-    return `<div class="cp-row"><span>${avatar(m)}</span><div style="min-width:0;flex:1"><b>${esc(m.name)}</b> · ${esc(l.name || (SESSIONS[l.sessionId] || {}).name || "Séance")}<p class="xs muted cp-ex">${ex.slice(0, 5).map(x => esc(EX[x].n)).join(", ")}${ex.length > 5 ? "…" : ""}</p></div><button type="button" class="btn ghost sm" data-act="copysess" data-id="${esc(l.id)}">Je la fais</button></div>`; }).join("")}</div>`;
+    return `<div class="cp-row"><span>${avatar(m)}</span><div style="min-width:0;flex:1"><b>${esc(m.name)}</b> · ${homeEx(ex) && !/maison/i.test(l.name || "") ? "🏠 " : ""}${esc(l.name || (SESSIONS[l.sessionId] || {}).name || "Séance")}<p class="xs muted cp-ex">${ex.slice(0, 5).map(x => esc(EX[x].n)).join(", ")}${ex.length > 5 ? "…" : ""}</p></div><button type="button" class="btn ghost sm" data-act="copysess" data-id="${esc(l.id)}">Je la fais</button></div>`; }).join("")}</div>`;
 }
 async function copySess(id) {
   const l = state.logs.find(x => x.id === id); if (!l) return;
   const mid = Object.keys(l.entries)[0], m = member(mid), ex = Object.keys(l.entries[mid] || {}).filter(x => EX[x]).slice(0, 12);
   if (!ex.length) return;
+  if (!(await homeAsk(m, ex))) return;
   if (!(await confirmDrop())) return;
   const c = { id: "c_" + Math.random().toString(36).slice(2, 10), name: `Séance de ${m ? m.name : "un pote"}`.slice(0, 30), ex };
   state.customSess = (state.customSess || []).filter(x => !x.name.startsWith("Séance de ") || x.ex.join() !== ex.join()).concat(c).slice(-20);

@@ -374,4 +374,4 @@ function featAct(act, b) {
   }
   return false;
 }
-try { registerCustom(state.customSess, state.me); } catch (e) {}
+// registerCustom au lancement : à la fin de v81.js (il a besoin de constantes déclarées dans les fichiers suivants)

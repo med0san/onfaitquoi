@@ -75,6 +75,12 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v81 (22 déc.)
+- **Piège** : un appel exécuté au chargement dans un fichier ne peut pas utiliser une `const` déclarée dans un fichier suivant (erreur avalée par un `try`). C'est ce qui cassait `registerCustom` au lancement depuis v75. Tout ce qui tourne au chargement et dépend des autres fichiers va à la fin du dernier fichier (`v81.js`).
+- Toujours tester une **réouverture** (`page.reload()`) avec une séance sur mesure en cours (`tests/v81.mjs`).
+- `homeEx`, `gymSess`, `homeAsk` : séance maison copiée depuis « Je la fais ». `homeFix` : nettoyage fait une fois.
+- Serveur : `step=progdiag&mid=` (réglages de séance d'un membre, lecture seule).
+
 ## v80 (21 déc.)
 - `src/v80.js` : `overtakes()` (records dépassés entre membres), `wallCard`/`rx` (réactions), `goalPlan` (objectif daté : `g.by`), `tourCard`, `shopBuild` (liste de courses), mode blessure (`state.hurt`, **local, jamais dans `myPayload`** ; `HURT` = zones et exercices déconseillés ; `hurtApply` appelé par `newDraft`), `mateOffers`, `bestHour` (courbe type + signalements), `exNoteSheet` + `m.exPics`, `coachWeek`.
 - Si on ajoute un exercice : vérifier qu'il tombe dans les bonnes zones de `HURT` (par groupe ou par id).

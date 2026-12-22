@@ -47,7 +47,7 @@ await M.setInputFiles('#st-file', { name: 'photo.png', mimeType: 'image/png', bu
 await M.click('[data-act="stsend"]'); await M.waitForTimeout(2000);
 log('stories', await M.evaluate(async () => { await storyFetch(true); return Promise.all(stories.map(async x => [x.kind, x.w, x.h, (await fetch(mediaUrl(x.media))).status])); }));
 // 2) BeFit
-await M.evaluate(() => { befit = { day: todayKey(), at: Date.now() - 10000 }; stories = stories.filter(x => !x.befit); go('equipe'); render(true); }); await M.waitForTimeout(500);
+await M.evaluate(async () => { await storyFetch(true); befit = { day: todayKey(), at: Date.now() - 10000 }; stories = stories.filter(x => !x.befit); go('equipe'); render(true); }); await M.waitForTimeout(500);
 await M.setInputFiles('#bf-file', { name: 'befit.jpg', mimeType: 'image/jpeg', buffer: jpg }); await M.waitForTimeout(2500);
 log('befit', await M.evaluate(async () => { await storyFetch(true); const b = stories.filter(x => /BeFit/.test(x.cap)); return Promise.all(b.map(async x => [x.cap, (await fetch(mediaUrl(x.media))).status])); }));
 // 3) preuve de défi

@@ -17,7 +17,7 @@ function potesList() {
 }
 function potesCSHTML() {
   const L = potesList(); if (!L.length) return "";
-  return `<p class="lbl" style="margin-top:14px">Les séances des potes</p><div class="cs-mine">${L.map(({ o, c }) => `<div class="row between"><span><b>${esc(String(c.name || "Séance").slice(0, 30))}</b><small class="muted"> · ${esc(member(o).name)} · ${(c.ex || []).filter(id => EX[id]).length} exos</small></span><button type="button" class="swap" data-act="cscopy" data-o="${esc(o)}" data-id="${esc(c.id)}" aria-label="Copier ${esc(c.name)} de ${esc(member(o).name)}">📋 Copier</button></div>`).join("")}</div>`;
+  return `<p class="lbl" style="margin-top:14px">Les séances des potes</p><div class="cs-mine">${L.map(({ o, c }) => `<div class="row between"><span><b>${esc(String(c.name || "Séance").slice(0, 30))}</b><small class="muted"> · ${homeEx(c.ex) ? "🏠 maison · " : ""}${esc(member(o).name)} · ${(c.ex || []).filter(id => EX[id]).length} exos</small></span><button type="button" class="swap" data-act="cscopy" data-o="${esc(o)}" data-id="${esc(c.id)}" aria-label="Copier ${esc(c.name)} de ${esc(member(o).name)}">📋 Copier</button></div>`).join("")}</div>`;
 }
 function csCopy(o, id) {
   const c = ((potesCS()[o]) || []).find(x => x && x.id === id); if (!c) { toast("Séance introuvable"); return; }

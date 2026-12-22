@@ -153,10 +153,10 @@ await p.evaluate(() => { openSheet(exNoteSheet('pec_deck')); }); await click(p, 
 // ---------- 10. bilan du coach ----------
 const s = await phone('ilyes', 390, '2026-12-27T19:00:00+01:00');   // dimanche 19 h
 await s.evaluate(() => { const E = (a, k, extra) => LOG('ilyes', a, Object.assign({ dc_barre: [{ kg: 80 + k, reps: 8 }, { kg: 80 + k, reps: 8 }], elev_lat_halt: [{ kg: 10, reps: 12 }] }, extra), k > 0 && a < 7 ? ['dc_barre'] : null); state.logs = [E(16, 0), E(13, 0), E(9, 0, { squat_barre: [{ kg: 90, reps: 6 }] }), E(5, 2.5), E(3, 5), E(1, 5)]; state.meals = [1, 2, 3, 4].map(i => ({ id: 'n' + i, mid: 'ilyes', day: dKey(addDays(new Date(), -i)), title: 'x', kcal: 1800, p: 80, c: 100, f: 50 })); state.draft = null; save(true); go('seance'); render(true); }); await s.waitForTimeout(200);
-const cw = await s.evaluate(() => { const c = coachWeek(coachWeekRef()); return { ref: coachWeekRef(), n: c.n, nb: c.nb, plan: c.plan, up: c.up.map(u => u.id), stuck: c.stuck, prot: c.prot, todo: c.todo.map(t => t[1]), card: !!document.querySelector('.cw') }; });
+const cw = await s.evaluate(() => { const c = coachWeek(coachWeekRef()); return { ref: coachWeekRef(), n: c.n, nb: c.nb, plan: c.plan, up: c.up.map(u => u.id), stuck: c.stuck, prot: c.prot, todo: c.todo.map(t => t[1]), card: !!document.querySelector('.cw-l') }; });
 ok('dimanche 19 h : bilan de la semaine en cours', cw.ref === '2026-12-21' && cw.n === 3 && cw.nb === 2 && cw.card, cw);
 ok('progrès, stagnation et protéines repérés', cw.up.includes('dc_barre') && cw.stuck.includes('elev_lat_halt') && cw.prot === 80 && cw.todo.length === 3, cw);
-await shot(s, '.cw', 'coach'); await click(s, '[data-act="cwok"]'); ok('« Vu » le range', await s.evaluate(() => !document.querySelector('.cw')));
+await shot(s, '.cw-l', 'coach'); await click(s, '[data-act="cwok"]'); ok('« Vu » le range', await s.evaluate(() => !document.querySelector('.cw-l')));
 await s.evaluate(() => openSheet(coachWeekSheet())); ok('relisible depuis Moi', await s.evaluate(() => /Le bilan du coach/.test($('#sheet-box').innerText))); await s.evaluate(() => closeSheet(null));
 ok('mercredi : pas de bilan sur Séance', await p.evaluate(() => coachWeekRef() === null && coachWeekCard() === ''));
 ok('profil vide : pas d\'erreur', await s.evaluate(() => { const L = state.logs; state.logs = []; const a = coachWeekCard(), h = coachWeekSheet(); state.logs = L; return a === '' && !/undefined|NaN/.test(h); }));

@@ -406,7 +406,7 @@ const cwTitle = wk => { const a = fromKey(wk), b = addDays(a, 6), f = (d, o) => 
 function coachWeekCard() {   // sur l'écran Séance, du dimanche soir au mardi
   if (!isMe()) return ""; const wk = coachWeekRef(); if (!wk || state.cwSeen === wk) return "";
   const c = coachWeek(wk); if (!c.n && !c.nb) return "";
-  return `<div class="card cw"><div class="row between"><div><h3>🧑‍🏫 Ton bilan</h3><p class="xs muted">Semaine du ${cwTitle(wk)}</p></div><button type="button" class="swap" data-act="cwok" data-v="${wk}">Vu ✓</button></div>${coachBody(c)}</div>`;
+  return `<div class="card cw-l"><button type="button" data-act="cwopen"><span>🧑‍🏫</span><span><b>Ton bilan de la semaine</b><small>${esc(c.todo[0][1])}</small></span><i>›</i></button><button type="button" class="sh-x" data-act="cwok" data-v="${wk}" aria-label="Ranger le bilan">✕</button></div>`;
 }
 function coachWeekSheet() { const wk = coachWeekRef() || dKey(monday(new Date())); return `<p class="eyebrow">Semaine du ${cwTitle(wk)}</p><h3 id="sheet-h" style="margin-top:6px">🧑‍🏫 Le bilan du coach</h3>${coachBody(coachWeek(wk))}<div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`; }
 async function coachWeekAI(b) {
