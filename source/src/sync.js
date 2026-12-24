@@ -215,6 +215,7 @@ async function pushMine() {
     if (r.status === 403) throw new Error("locked");
     if (!r.ok) throw new Error("put " + r.status);
     state.wkeyOld = null;
+    if (!state.sync.pushAt) setTimeout(() => syncNow(), 300);   // premier envoi : la clé vient d'être connue du serveur, on peut enfin lire l'équipe
     state.sync.blobOk = true; state.sync.pushAt = Date.now(); state.sync.err = "";
   } catch (e) { state.sync.blobOk = false; state.sync.err = String(e.message || e); }
   save(true);

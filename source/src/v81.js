@@ -7,7 +7,7 @@ const homeEx = ex => { const L = (ex || []).filter(x => EX[x]); return L.length 
 // la séance de salle à faire : celle prévue aujourd'hui, sinon celle de mon programme faite il y a le plus longtemps
 function gymSess(m) {
   const p = sessionFor(todayKey(), m.id); if (p && SESSIONS[p] && !homeEx(SESSIONS[p].items.map(i => i[0]))) return p;
-  const last = {}; state.logs.forEach(l => { if (l.entries && l.entries[m.id]) last[l.sessionId] = l.date; });
+  const last = {}; state.logs.forEach(l => { if (l.entries && l.entries[m.id]) (l.cov || [l.sessionId]).forEach(s => { last[s] = l.date; }); });
   return [...new Set(rotFor(m))].filter(s => SESSIONS[s]).map((s, i) => [s, last[s] || "", i]).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2])[0][0];
 }
 // avant de copier : true = on copie, false = on s'arrête là
@@ -31,9 +31,3 @@ function homeFix() {
   save(true); schedulePush(800); return cur;
 }
 setTimeout(() => { try { if (homeFix()) { hardRender(); toast(`🏋️ ${SESSIONS[state.draft.sessionId].name} : ta séance de salle est de retour`); } } catch (e) {} }, 700);
-
-/* ---------- séances sur mesure reconnues dès l'ouverture ----------
-   Avant, l'appel était dans features.js : il échouait en silence (CS_MAX n'existe qu'à partir de v75.js). */
-registerCustom(state.customSess, state.me);
-// séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
-if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }

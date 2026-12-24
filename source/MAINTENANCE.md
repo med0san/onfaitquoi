@@ -75,6 +75,12 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v82 (24 déc.)
+- `src/v82.js` : `skipped()` (séances ratées sur 7 jours), `mixBuild(sids, full)`, séance `SESSIONS.mix` recréée au lancement depuis `state.mix` par `mixRegister()`. Le log porte `cov: [sids]` : ces séances ne sont plus proposées au rattrapage.
+- Un plan `{ soft: 1, s }` en 4e élément d'un item limite seulement le nombre de séries (reps, charge et conseils restent ceux du programme).
+- `pushMine` : après le tout premier envoi, une synchro repart (avant, le serveur ne connaissait pas encore la clé et ne renvoyait que les prénoms).
+- Les appels du chargement (`registerCustom`, `mixRegister`, garde-fou séance introuvable) sont à la fin de `v82.js`.
+
 ## v81 (22 déc.)
 - **Piège** : un appel exécuté au chargement dans un fichier ne peut pas utiliser une `const` déclarée dans un fichier suivant (erreur avalée par un `try`). C'est ce qui cassait `registerCustom` au lancement depuis v75. Tout ce qui tourne au chargement et dépend des autres fichiers va à la fin du dernier fichier (`v81.js`).
 - Toujours tester une **réouverture** (`page.reload()`) avec une séance sur mesure en cours (`tests/v81.mjs`).

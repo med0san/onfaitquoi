@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:81-->
+<!--ofq-build:82-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1075,6 +1075,7 @@ button.shop-c { display: flex; align-items: center; gap: 12px; width: 100%; colo
 .sh-x { flex: none; width: 40px; min-height: 40px; background: none; border: 0; color: var(--dim); font-size: 14px; }
 .hz { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .hz .chip-btn { min-height: 44px; padding: 0 16px; }
 .hurt-w { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(255,207,92,.08); font-size: 13px; line-height: 1.5; } .hurt-l { margin-top: 8px; font-size: 14px; } .hurt-l p { padding: 4px 0; } .hurt-l s { color: var(--dim); } .hurt-l s::after { content: " › "; display: inline-block; text-decoration: none; white-space: pre; } .hurt-l em { font-style: normal; color: var(--muted); }
+.mix-c p:first-child { font-size: 16px; } .mx { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); } .mx-l { margin-top: 10px; font-size: 13.5px; line-height: 1.4; } .mx-l b { display: block; font-size: 13px; color: var(--lime); } .mx-l b small { color: var(--muted); font-weight: 500; } .mx-l span { color: var(--ink); }
 .mate { display: flex; align-items: center; gap: 10px; font-size: 14px; } .mate > span:not(.av) { flex: 1; min-width: 0; line-height: 1.35; } .plan-card .mate { margin-top: 10px; padding: 10px; border-radius: 14px; background: var(--surface-2); } .mate .btn.sm { min-height: 40px; padding: 0 13px; font-size: 13.5px; } .tool-more { display: block; width: 100%; min-height: 40px; margin: 8px 0 -8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 650; } .under:empty { display: none; } .go-ex { margin-top: 16px; }
 @media (max-width: 380px) { .set { gap: 5px; grid-template-columns: 16px minmax(0,.9fr) minmax(0,1.1fr) 46px; } .set .field input { padding: 0 32px 0 9px; font-size: 16px; } .set .field span { right: 7px; } } .mate-c { padding: 12px 8px 12px 14px; }
 .cd-s { display: flex; gap: 4px; } .cd-s button { min-height: 36px; padding: 0 10px; border-radius: 10px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 650; } .cd-s button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
@@ -1323,7 +1324,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 81;
+const BUILD = 82;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1810,7 +1811,7 @@ function viewSeance() {
   // v80 : la séance d'abord. En haut, seulement ce qui concerne maintenant ; le reste passe sous la séance.
   h += guideCard() + hrCard() + duoCard() + weekStrip();
   const busy = !!state.draft && state.draft.date === tk && draftHasData(), under = () => busy ? "" : `<section class="under">${feedHTML(3)}${begCard()}${recoveryCard()}${meteoCard()}${tipCard()}</section>`;
-  if (!busy) h += (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
+  if (!busy) h += mixCard() + (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
 
   const sid = state.draft ? state.draft.sessionId : planned();
   if (!state.draft || state.draft.date === tk) {
@@ -1820,15 +1821,15 @@ function viewSeance() {
   const d = state.draft, s = SESSIONS[d.sessionId];
   const here = presentMembers();
   const nEx = new Set(here.flatMap(m => items(d.sessionId, m.goal).map(it => it.i)).filter(i => slotActive(d, i))).size;
-  const mins = Math.round(nEx * (d.express ? 7 : 9) + (d.express ? 6 : 10));
+  const mins = s.mix && s.mins && !d.express ? s.mins : Math.round(nEx * (d.express ? 7 : 9) + (d.express ? 6 : 10));
   h += `<section class="hero" aria-labelledby="hero-h"><div class="hero-in"><div style="min-width:0">
       <p class="eyebrow">${esc(DAYS[fromKey(d.date).getDay()])} · semaine ${weekNo()}</p>
       <h1 id="hero-h" style="margin-top:8px">${esc(s.name)}</h1>
       <p class="focus">${esc(s.focus)}</p></div>
       <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><div class="lab"><div><span id="ring-n">0</span><small id="ring-t">séries</small></div></div></div></div>
-    <div class="meta"><span><b>${nEx}</b> exercices</span>${d.startAt ? `<span>⏱ <b id="chrono">${fmtMin(chronoMin(d))}</b></span>` : `<span>≈ <b>${mins} min</b></span>`}<span>Échauffement <b>${d.express ? 5 : 8} min</b></span></div>
+    <div class="meta"><span><b>${nEx}</b> exercices</span>${d.startAt ? `<span>⏱ <b id="chrono">${fmtMin(chronoMin(d))}</b></span>` : `<span>≈ <b>${s.mix ? mixTime(mins) : mins + " min"}</b></span>`}<span>Échauffement <b>${d.express ? 5 : 8} min</b></span></div>
     ${d.date === tk && nEx ? `<button type="button" class="btn primary block go-ex" data-act="startex">${busy ? "Reprendre ma séance" : "Commencer ma séance"}</button>` : ""}
-    ${!d.express && mins <= 45 ? "" : `<button type="button" class="express${d.express ? " on" : ""}" data-act="express" aria-pressed="${!!d.express}"><span>⚡</span><span><b>${d.express ? "Mode express activé" : "Pas le temps ?"}</b><small>${d.express ? "Gros mouvements + 2 compléments, repos plus courts. Touche pour revenir à la séance complète." : "Passe en séance express d'environ 40 min : on garde l'essentiel."}</small></span></button>`}</section>`;
+    ${!d.express && (mins <= 45 || s.mix) ? "" : `<button type="button" class="express${d.express ? " on" : ""}" data-act="express" aria-pressed="${!!d.express}"><span>⚡</span><span><b>${d.express ? "Mode express activé" : "Pas le temps ?"}</b><small>${d.express ? "Gros mouvements + 2 compléments, repos plus courts. Touche pour revenir à la séance complète." : "Passe en séance express d'environ 40 min : on garde l'essentiel."}</small></span></button>`}</section>`;
   if (state.me && state.me !== "all" && d.date === tk && !draftHasData()) h += isOff(state.me, tk)
     ? `<div class="card"><div class="row between"><span class="small">Tu as dit à l'équipe que tu ne venais pas.</span><button type="button" class="swap" data-act="off" data-v="0">Finalement je viens</button></div></div>`
     : `<button type="button" class="btn ghost block sm" style="margin-top:12px" data-act="off" data-v="1">Je ne viens pas aujourd'hui</button>`;
@@ -3135,6 +3136,7 @@ async function pushMine() {
     if (r.status === 403) throw new Error("locked");
     if (!r.ok) throw new Error("put " + r.status);
     state.wkeyOld = null;
+    if (!state.sync.pushAt) setTimeout(() => syncNow(), 300);   // premier envoi : la clé vient d'être connue du serveur, on peut enfin lire l'équipe
     state.sync.blobOk = true; state.sync.pushAt = Date.now(); state.sync.err = "";
   } catch (e) { state.sync.blobOk = false; state.sync.err = String(e.message || e); }
   save(true);
@@ -3428,7 +3430,8 @@ function tgt(m, slot, e, ov) {
   t.rir = slot === "main" ? (r && r.mode === "light" ? 3 : 2) : (r && r.mode === "push" ? 0 : 1);
   t.rest = expressRest(t.rest, slot);
   if (isDeload()) t.rir = 4;
-  if (ov) { t.sets = ov.s; t.reps = e.k === "time" ? ov.r + " s" : ov.r; t.load = 1; t.notes = []; }
+  if (ov && ov.soft) t.sets = Math.min(t.sets, ov.s);
+  else if (ov) { t.sets = ov.s; t.reps = e.k === "time" ? ov.r + " s" : ov.r; t.load = 1; t.notes = []; }
   return t;
 }
 const rirTxt = n => n >= 4 ? "très facile, garde 4 reps sous le pied" : n === 0 ? "jusqu'à l'échec propre" : `garde ${n} rep${n > 1 ? "s" : ""} sous le pied`;
@@ -4711,6 +4714,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 82, d: "24 déc.", t: "Tout rattraper en une séance", items: ["🔁 Tu as raté plusieurs séances ? L'appli te propose de tout faire en une seule", "⚡ L'essentiel : les gros mouvements de chaque séance, avec moins de séries", "🏋️ Ou vraiment tout, sans les doublons, avec le temps que ça prend", "📅 Proposé aussi les jours de repos, et pour les séances ratées de la semaine d'avant", "✅ Une fois faite, les séances rattrapées ne te sont plus proposées", "🐛 Nouveau membre : les séances des potes s'affichent tout de suite à la première connexion"] },
   { v: 81, d: "22 déc.", t: "Séance maison par erreur", items: ["🏋️ « Je la fais » prévient quand la séance du pote est une séance maison, et te propose ta séance de salle", "🔧 Ceux qui avaient copié une séance maison par erreur retrouvent leur séance de salle", "🔧 Réparé : les séances sur mesure disparaissaient quand on rouvrait l'appli (et l'écran pouvait rester vide)", "🧑‍🏫 Le bilan de la semaine tient sur une ligne : ta séance reste en haut", "🖼️ Boutons plus lisibles avec une photo en fond d'écran"] },
   { v: 80, d: "21 déc.", t: "La grosse mise à jour", items: ["🚀 Écran Séance refait : ta séance d'abord, bouton « Commencer », outils rangés, tout le reste en dessous", "🏆 Tournoi : élimination directe, un tour par semaine, le Tournoi de Noël est lancé (Équipe › Défis)", "🥊 Un pote bat ton record ? Tu es prévenu, avec la charge à faire pour le reprendre", "💪🔥👏 Réagis aux séances des potes (Équipe)", "🩹 « J'ai mal » : dis où, l'appli remplace les exercices qui forcent dessus. Privé, reste sur ton téléphone", "🎯 Objectif de force avec une date : ta courbe, ton avance ou ton retard, et quoi viser cette semaine", "📷 Fiche machine : siège, dossier, cran et photo de ton réglage", "🕐 La meilleure heure pour aller à la salle · 🤝 « Riri fait la même séance à 18h30, moi aussi »", "🛒 Liste de courses calculée pour ta cible (Repas) · 🧑‍🏫 Bilan du coach du dimanche soir au mardi", "🔧 Réparé : photos parfois perdues (story, repas, BeFit, profil), playlist du groupe, double classement du dimanche sur Discord"] },
   { v: 79, d: "20 déc.", t: "Nouveau programme", items: ["🔁 Pour tout le monde : une séance Abdos à la place de Jambes B, donc une seule séance jambes par semaine (idée de Riri)", "🧱 Abdos : crunch machine, crunch poulie, relevés de jambes, roulette, gainage, lombaires", "👉 Tu préfères garder Jambes B ? Moi › Modifier › décoche « Une seule séance jambes »"] },
@@ -5779,7 +5783,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7060,17 +7064,17 @@ function missedSession() {
     const k = dKey(d), sid = sessionFor(k);
     if (!sid) continue;
     if (logsOn(k).some(l => l.entries && l.entries[state.me]) || isOff(state.me, k)) return null;   // le dernier jour prévu est fait : rien à rattraper
-    const doneSince = state.logs.some(l => l.date > k && l.date <= tk && l.entries && l.entries[state.me] && l.sessionId === sid);
+    const doneSince = state.logs.some(l => l.date > k && l.date <= tk && l.entries && l.entries[state.me] && (l.sessionId === sid || (l.cov || []).includes(sid)));
     return doneSince ? null : { sid, k };
   }
   return null;
 }
 function adaptCard() {
   const d = state.draft, ms = missedSession(), tk = todayKey();
-  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid]) return "";
+  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid] || d.sessionId === "mix" || skipped().length > 1) return "";
   const today = planned();
   return `<div class="card adapt"><p class="small"><b>🔁 Tu as raté ${esc(SESSIONS[ms.sid].name)} ${esc(longDate(ms.k).split(" ")[0])}.</b> On la fait aujourd'hui${today && SESSIONS[today] ? ` à la place de ${esc(SESSIONS[today].name)}` : ""} ? Le reste de la semaine suit.</p>
-    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button><button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button>${today && today !== ms.sid && skipped().length ? `<button type="button" class="btn ghost sm" data-act="mix">Les deux en une</button>` : ""}<button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;
 }
 
 /* ---------- 📉 Courbes de progression ---------- */
@@ -7798,6 +7802,8 @@ const FAQ = [
     a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
   { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
     a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
+  { q: "J'ai raté plusieurs séances", k: "rate skip seances ratees rattraper tout en une manque retard absence", go: "seance",
+    a: ["Dès <b>2 séances ratées</b> sur les 7 derniers jours, l'écran Séance propose <b>Oui, tout en une</b>.", "<b>L'essentiel</b> garde les gros mouvements de chaque séance avec moins de séries. <b>Vraiment tout</b> garde tous les exercices (proposé si ça tient en 3 h).", "Tu peux aussi n'en rattraper qu'une. Les vacances ne comptent pas comme ratées."] },
   { q: "J'ai mal : adapter ma séance (mode blessure)", k: "blessure mal douleur epaule genou dos coude poignet hanche cheville blesse adapter", go: "seance",
     a: ["<b>Séance</b> › <b>Tous les outils</b> › <b>🩹 J'ai mal</b>. Touche l'endroit et choisis combien de temps.", "Les exercices qui forcent dessus sont remplacés ou retirés. « C'est guéri » remet tout comme avant.", "Personne ne le voit : ça reste sur ton téléphone. Douleur vive, gonflement ou perte de force : va voir un médecin."] },
   { q: "Le tournoi", k: "tournoi elimination quart demi finale adversaire points champion tableau", go: "equipe",
@@ -11547,10 +11553,10 @@ function csClean(p, e) {
 function planOv(d, i) {
   const s = d && SESSIONS[d.sessionId], it = s && s.items[i];
   if (!it || !it[3]) return null;
-  return d.swaps && d.swaps[i] && d.swaps[i] !== it[0] ? { s: it[3].s, r: it[3].r } : it[3];
+  return d.swaps && d.swaps[i] && d.swaps[i] !== it[0] && !it[3].soft ? { s: it[3].s, r: it[3].r } : it[3];
 }
 function planSug(sg, t, ov, e) {
-  if (!ov) return sg;
+  if (!ov || ov.soft) return sg;
   const unit = e.k === "assist" ? " kg d'aide" : " kg";
   if (ov.kg && !["bw", "time"].includes(e.k)) return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)} à ${fmt(ov.kg)}${unit}</strong>.`, kg: ov.kg });
   return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)}</strong>. ${sg.html}` });
@@ -12338,7 +12344,7 @@ const homeEx = ex => { const L = (ex || []).filter(x => EX[x]); return L.length 
 // la séance de salle à faire : celle prévue aujourd'hui, sinon celle de mon programme faite il y a le plus longtemps
 function gymSess(m) {
   const p = sessionFor(todayKey(), m.id); if (p && SESSIONS[p] && !homeEx(SESSIONS[p].items.map(i => i[0]))) return p;
-  const last = {}; state.logs.forEach(l => { if (l.entries && l.entries[m.id]) last[l.sessionId] = l.date; });
+  const last = {}; state.logs.forEach(l => { if (l.entries && l.entries[m.id]) (l.cov || [l.sessionId]).forEach(s => { last[s] = l.date; }); });
   return [...new Set(rotFor(m))].filter(s => SESSIONS[s]).map((s, i) => [s, last[s] || "", i]).sort((a, b) => a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : a[2] - b[2])[0][0];
 }
 // avant de copier : true = on copie, false = on s'arrête là
@@ -12363,9 +12369,93 @@ function homeFix() {
 }
 setTimeout(() => { try { if (homeFix()) { hardRender(); toast(`🏋️ ${SESSIONS[state.draft.sessionId].name} : ta séance de salle est de retour`); } } catch (e) {} }, 700);
 
+/* =================================================================
+   v82 : plusieurs séances ratées → une seule séance « tout-en-un »
+   state.mix = { d, sids, full, items } : la séance fabriquée, retrouvée à la réouverture
+   ================================================================= */
+const MIX_MAX = 180;   // au-delà de 3 h, on ne propose pas « vraiment tout »
+// séances prévues et pas faites sur les 7 derniers jours (dans l'ordre), sauf vacances et séances déjà rattrapées
+function skipped() {
+  const m = isMe() && meM(); if (!m) return [];
+  const mine = state.logs.filter(l => l.entries && l.entries[m.id]); if (!mine.length) return [];   // nouveau : rien à rattraper
+  const first = mine.reduce((a, l) => l.date < a ? l.date : a, "9"), tk = todayKey(), out = [];
+  for (let i = 7; i >= 1; i--) {
+    const k = dKey(addDays(new Date(), -i)); if (k < state.start || k < first || onVac(m, k)) continue;
+    const sid = sessionFor(k, m.id); if (!sid || !SESSIONS[sid] || out.some(x => x.sid === sid)) continue;
+    if (mine.some(l => l.date === k) || mine.some(l => l.date > k && l.date <= tk && (l.sessionId === sid || (l.cov || []).includes(sid)))) continue;
+    out.push({ sid, k });
+  }
+  return out;
+}
+// ce qu'on met dans le tout-en-un : les ratées + celle d'aujourd'hui
+function mixSids() { const L = skipped().map(x => x.sid), t = planned(); return t && SESSIONS[t] && t !== "mix" && !L.includes(t) ? L.concat(t) : L; }
+function mixBuild(sids, full) {
+  const m = meM(), S = sids.map(sid => SESSIONS[sid].items.filter(it => !it[2] || it[2] === m.goal).map(it => ({ sid, it, id: resolveEx(it[0], m.id), main: it[1] === "main" })).filter(x => EX[x.id]));
+  const out = [], ids = new Set(), g = {}, want = Math.min(10, Math.max(sids.length + 4, 7));
+  const take = x => { ids.add(x.id); g[EX[x.id].g] = 1; out.push(x); };
+  if (full) { S.flat().forEach(x => { if (!ids.has(x.id)) take(x); }); }
+  else {
+    // 1) le premier gros mouvement de chaque séance, 2) à tour de rôle, un geste différent à chaque fois
+    S.forEach(L => { const x = L.find(x => x.main && !ids.has(x.id)) || L.find(x => !ids.has(x.id)); if (x) take(x); });
+    const S2 = S.filter(L => !L.length || L[0].sid !== "absA").concat(S.filter(L => L.length && L[0].sid === "absA"));   // les abdos se servent en dernier
+    for (let r = 0; r < 12 && out.length < want; r++) for (const L of S2) { if (out.length >= want) break; const x = L.find(x => !ids.has(x.id) && !g[EX[x.id].g]); if (x) take(x); }
+    for (let r = 0; r < 12 && out.length < want; r++) for (const L of S2) { if (out.length >= want) break; const x = L.find(x => !ids.has(x.id)); if (x) take(x); }
+  }
+  // gros mouvements d'abord, en alternant les séances (haut, dos, jambes…), abdos à la fin
+  const rank = {}, key = x => { const c = x.main ? 0 : EX[x.id].g === "abs" || EX[x.id].k === "time" ? 2 : 1, k = c + x.sid; rank[k] = (rank[k] || 0) + 1; return [c, rank[k], sids.indexOf(x.sid)]; };
+  const L = out.map(x => [key(x), x]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1] || a[0][2] - b[0][2]).map(x => x[1]), seen = new Set();
+  const items = L.map(x => { const lead = x.main && (full || !seen.has(x.sid)); if (x.main) seen.add(x.sid); const own = x.it[3] ? Object.assign({}, x.it[3]) : null;
+    if (!full) { const n = lead ? 3 : 2; return [x.it[0], lead ? "main" : "acc", undefined, own ? Object.assign(own, { s: Math.min(own.s, n) }) : { soft: 1, s: n }]; }
+    return own ? [x.it[0], x.it[1], undefined, own] : [x.it[0], x.it[1]]; });
+  return { sids, full: full ? 1 : 0, items, from: L.map(x => x.sid) };
+}
+function mixMins(x) { const m = meM(); return Math.round((x.items.reduce((a, it) => { const e = EX[resolveEx(it[0], m.id)], t = tgt(m, it[1], e, it[3]); return a + t.sets * (45 + t.rest) + 60; }, 0) / 60 + 8) / 5) * 5; }
+const mixTime = n => n < 60 ? `${n} min` : `${Math.floor(n / 60)} h${n % 60 ? " " + pad(n % 60) : ""}`;
+const mixNames = sids => { const L = sids.map(s => SESSIONS[s].name); return L.length > 1 ? L.slice(0, -1).join(", ") + " et " + L[L.length - 1] : L[0] || ""; };
+function mixRegister() {
+  const x = state.mix; delete SESSIONS.mix;
+  if (!x || !Array.isArray(x.items) || !Array.isArray(x.sids)) return;
+  if (x.d !== todayKey() && !(state.draft && state.draft.sessionId === "mix")) { state.mix = null; return; }
+  const items = x.items.filter(it => it && EX[it[0]]).map(it => it[3] ? [it[0], it[1], undefined, it[3]] : [it[0], it[1]]); if (!items.length) return;
+  SESSIONS.mix = { name: "Tout-en-un", short: "＋", focus: x.sids.filter(s => SESSIONS[s]).map(s => SESSIONS[s].name).join(" + "), items, mix: 1, mins: x.mins };
+}
+function mixCard() {
+  if (!isMe() || doneToday() || state.adaptSkip === todayKey() || draftHasData() || (state.draft && state.draft.date !== todayKey())) return "";
+  if (state.draft && state.draft.sessionId === "mix") return "";
+  const L = skipped(); if (L.length < 2) return "";
+  return `<div class="card adapt mix-c"><p><b>🔁 ${L.length} séances ratées</b></p><p class="small muted" style="margin-top:2px">${esc(mixNames(L.map(x => x.sid)))}. On rattrape tout en une seule fois ?</p>
+    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="mix">Oui, tout en une</button><button type="button" class="btn ghost sm" data-act="adaptno">Non merci</button></div></div>`;
+}
+function mixSheet() {
+  const sids = mixSids(), L = skipped(), a = mixBuild(sids, 0), b = mixBuild(sids, 1), ta = mixMins(a), tb = mixMins(b), m = meM(), td = planned(), more = b.items.length > a.items.length;
+  const last = state.logs.filter(l => l.entries && l.entries[m.id]).reduce((x, l) => l.date > x ? l.date : x, ""), gap = last ? Math.round((fromKey(todayKey()) - fromKey(last)) / 864e5) : 0;
+  const list = x => x.sids.map(s => { const e = x.items.map((it, i) => x.from[i] === s ? EX[resolveEx(it[0], m.id)].n : null).filter(Boolean); return e.length ? `<div class="mx-l"><b>${esc(SESSIONS[s].name)}${s === td ? ` <small>aujourd'hui</small>` : ""}</b><span>${e.map(esc).join(", ")}</span></div>` : ""; }).join("");
+  const opt = (x, t, v, title, txt) => `<div class="mx"><div class="row between"><b>${title}</b><span class="tag">≈ ${mixTime(t)}</span></div><p class="xs muted" style="margin-top:2px">${txt}</p>${list(x)}<button type="button" class="btn ${v ? "ghost" : "primary"} block sm" style="margin-top:12px" data-act="mixgo" data-v="${v}">${v ? "Faire vraiment tout" : "Faire l'essentiel"}</button></div>`;
+  return `<p class="eyebrow">Rattrapage</p><h3 id="sheet-h" style="margin-top:6px">🔁 Tout en une séance</h3>
+    ${opt(a, ta, 0, `L'essentiel · ${a.items.length} exos`, "Les gros mouvements de chaque séance, avec moins de séries. C'est celle que je te conseille.")}
+    ${more && tb <= MIX_MAX ? opt(b, tb, 1, `Vraiment tout · ${b.items.length} exos`, "Tous les exercices, sans les doublons. C'est long : si tu fatigues, arrête-toi après les gros mouvements.") : more ? `<p class="xs muted" style="margin-top:12px">Tout faire d'un coup prendrait environ ${mixTime(tb)} : trop long pour bien travailler. L'essentiel suffit.</p>` : ""}
+    ${gap >= 8 ? `<p class="hurt-w">Ta dernière séance date d'il y a ${gap} jours : reprends un peu plus léger que d'habitude, sinon les courbatures seront violentes.</p>` : ""}
+    <p class="lbl" style="margin-top:16px">Ou une seule</p><div class="chr-pre" style="justify-content:flex-start">${L.map(x => `<button type="button" data-act="adapt" data-v="${esc(x.sid)}">${esc(SESSIONS[x.sid].name)}</button>`).join("")}</div>
+    <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`;
+}
+async function mixGo(full) {
+  const sids = mixSids(); if (!sids.length || !(await confirmDrop())) return;
+  const x = mixBuild(sids, full); state.mix = { d: todayKey(), sids, full: x.full, items: x.items, mins: mixMins(x) };
+  state.draft = null; mixRegister(); newDraft("mix"); state.extra = todayKey(); save(true); closeSheet(null); go("seance"); hardRender(); window.scrollTo(0, 0);
+  toast(`🔁 C'est parti : ${sids.length} séances en une`);
+}
+function v82Act(act, b) {
+  switch (act) {
+    case "mix": openSheet(mixSheet()); return true;
+    case "mixgo": mixGo(b.dataset.v === "1"); return true;
+  }
+  return false;
+}
+
 /* ---------- séances sur mesure reconnues dès l'ouverture ----------
    Avant, l'appel était dans features.js : il échouait en silence (CS_MAX n'existe qu'à partir de v75.js). */
 registerCustom(state.customSess, state.me);
+mixRegister();
 // séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
 if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
 
@@ -12758,6 +12848,7 @@ async function finish() {
   const grp = uid(), made = [];
   for (const [mid, ex] of Object.entries(entries)) {
     const l = { id: uid(), grp, by: owner(), date: d.date, ts, sessionId: d.sessionId, name: SESSIONS[d.sessionId].name, entries: { [mid]: ex }, prs: prs[mid] ? { [mid]: prs[mid] } : {} };
+    if (d.sessionId === "mix" && state.mix && Array.isArray(state.mix.sids)) { l.cov = state.mix.sids.slice(); l.name = ("Tout-en-un · " + SESSIONS.mix.focus).slice(0, 60); }
     const rr = d.rir && d.rir[mid]; if (rr) { const o = {}; Object.entries(rr).forEach(([i, v]) => { const id = slotEx(d, +i); if (ex[id]) o[id] = v; }); if (Object.keys(o).length) l.rir = { [mid]: o }; }
     const rd = readiness(mid); if (rd) l.ready = { [mid]: rd.score };
     if (d.startAt && d.date === todayKey()) { const mn = Math.round((Date.now() - d.startAt) / 60000); if (mn >= 5 && mn <= 300) l.dur = { [mid]: mn }; }
@@ -12834,6 +12925,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:81-->
+<!--ofq-end:82-->
 </body>
 </html>

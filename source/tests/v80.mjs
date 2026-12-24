@@ -20,7 +20,7 @@ async function phone(who, W = 390, at) {
   return p;
 }
 const over = (p, sel) => p.evaluate(sel => { const W = innerWidth + 1, bad = []; document.querySelectorAll(sel + ' *').forEach(el => { const r = el.getBoundingClientRect(); if (r.width && r.height && r.right > W && !el.closest('.cs-list,.chr-pre,.hscroll,.team-strip,.st-row,.seg,.xo,.heat-scroll')) bad.push((typeof el.className === 'string' ? el.className : el.tagName) + ':' + Math.round(r.right - W)); }); return bad.slice(0, 5); }, sel);
-const shot = async (p, sel, f) => { const el = await p.$(sel); if (el) { await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); await el.screenshot({ path: `${out}/${f}.png` }); } else res.push('❌ capture absente ' + sel); };
+const shot = async (p, sel, f, again) => { const el = await p.$(sel); if (el) { try { await el.scrollIntoViewIfNeeded(); await p.waitForTimeout(150); await el.screenshot({ path: `${out}/${f}.png` }); } catch (e) { if (again) throw e; await p.waitForTimeout(400); return shot(p, sel, f, 1); } } else res.push('❌ capture absente ' + sel); };
 const click = (p, sel) => p.evaluate(sel => { const e = [...document.querySelectorAll(sel)].find(x => x.offsetParent); if (!e) throw new Error('absent ' + sel); e.click(); }, sel);
 // un mercredi à 14 h : jour d'entraînement
 const WED = '2026-12-23T14:00:00+01:00';

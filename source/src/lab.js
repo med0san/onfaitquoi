@@ -84,7 +84,8 @@ function tgt(m, slot, e, ov) {
   t.rir = slot === "main" ? (r && r.mode === "light" ? 3 : 2) : (r && r.mode === "push" ? 0 : 1);
   t.rest = expressRest(t.rest, slot);
   if (isDeload()) t.rir = 4;
-  if (ov) { t.sets = ov.s; t.reps = e.k === "time" ? ov.r + " s" : ov.r; t.load = 1; t.notes = []; }
+  if (ov && ov.soft) t.sets = Math.min(t.sets, ov.s);
+  else if (ov) { t.sets = ov.s; t.reps = e.k === "time" ? ov.r + " s" : ov.r; t.load = 1; t.notes = []; }
   return t;
 }
 const rirTxt = n => n >= 4 ? "très facile, garde 4 reps sous le pied" : n === 0 ? "jusqu'à l'échec propre" : `garde ${n} rep${n > 1 ? "s" : ""} sous le pied`;

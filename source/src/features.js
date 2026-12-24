@@ -154,17 +154,17 @@ function missedSession() {
     const k = dKey(d), sid = sessionFor(k);
     if (!sid) continue;
     if (logsOn(k).some(l => l.entries && l.entries[state.me]) || isOff(state.me, k)) return null;   // le dernier jour prévu est fait : rien à rattraper
-    const doneSince = state.logs.some(l => l.date > k && l.date <= tk && l.entries && l.entries[state.me] && l.sessionId === sid);
+    const doneSince = state.logs.some(l => l.date > k && l.date <= tk && l.entries && l.entries[state.me] && (l.sessionId === sid || (l.cov || []).includes(sid)));
     return doneSince ? null : { sid, k };
   }
   return null;
 }
 function adaptCard() {
   const d = state.draft, ms = missedSession(), tk = todayKey();
-  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid]) return "";
+  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid] || d.sessionId === "mix" || skipped().length > 1) return "";
   const today = planned();
   return `<div class="card adapt"><p class="small"><b>🔁 Tu as raté ${esc(SESSIONS[ms.sid].name)} ${esc(longDate(ms.k).split(" ")[0])}.</b> On la fait aujourd'hui${today && SESSIONS[today] ? ` à la place de ${esc(SESSIONS[today].name)}` : ""} ? Le reste de la semaine suit.</p>
-    <div class="row" style="gap:8px;margin-top:10px"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button><button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;
+    <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button>${today && today !== ms.sid && skipped().length ? `<button type="button" class="btn ghost sm" data-act="mix">Les deux en une</button>` : ""}<button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;
 }
 
 /* ---------- 📉 Courbes de progression ---------- */

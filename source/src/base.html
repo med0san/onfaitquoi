@@ -1075,6 +1075,7 @@ button.shop-c { display: flex; align-items: center; gap: 12px; width: 100%; colo
 .sh-x { flex: none; width: 40px; min-height: 40px; background: none; border: 0; color: var(--dim); font-size: 14px; }
 .hz { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .hz .chip-btn { min-height: 44px; padding: 0 16px; }
 .hurt-w { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(255,207,92,.08); font-size: 13px; line-height: 1.5; } .hurt-l { margin-top: 8px; font-size: 14px; } .hurt-l p { padding: 4px 0; } .hurt-l s { color: var(--dim); } .hurt-l s::after { content: " › "; display: inline-block; text-decoration: none; white-space: pre; } .hurt-l em { font-style: normal; color: var(--muted); }
+.mix-c p:first-child { font-size: 16px; } .mx { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); } .mx-l { margin-top: 10px; font-size: 13.5px; line-height: 1.4; } .mx-l b { display: block; font-size: 13px; color: var(--lime); } .mx-l b small { color: var(--muted); font-weight: 500; } .mx-l span { color: var(--ink); }
 .mate { display: flex; align-items: center; gap: 10px; font-size: 14px; } .mate > span:not(.av) { flex: 1; min-width: 0; line-height: 1.35; } .plan-card .mate { margin-top: 10px; padding: 10px; border-radius: 14px; background: var(--surface-2); } .mate .btn.sm { min-height: 40px; padding: 0 13px; font-size: 13.5px; } .tool-more { display: block; width: 100%; min-height: 40px; margin: 8px 0 -8px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13.5px; font-weight: 650; } .under:empty { display: none; } .go-ex { margin-top: 16px; }
 @media (max-width: 380px) { .set { gap: 5px; grid-template-columns: 16px minmax(0,.9fr) minmax(0,1.1fr) 46px; } .set .field input { padding: 0 32px 0 9px; font-size: 16px; } .set .field span { right: 7px; } } .mate-c { padding: 12px 8px 12px 14px; }
 .cd-s { display: flex; gap: 4px; } .cd-s button { min-height: 36px; padding: 0 10px; border-radius: 10px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 13px; font-weight: 650; } .cd-s button[aria-pressed="true"] { background: var(--surface-3); color: var(--ink); }
@@ -1809,7 +1810,7 @@ function viewSeance() {
   // v80 : la séance d'abord. En haut, seulement ce qui concerne maintenant ; le reste passe sous la séance.
   h += guideCard() + hrCard() + duoCard() + weekStrip();
   const busy = !!state.draft && state.draft.date === tk && draftHasData(), under = () => busy ? "" : `<section class="under">${feedHTML(3)}${begCard()}${recoveryCard()}${meteoCard()}${tipCard()}</section>`;
-  if (!busy) h += (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
+  if (!busy) h += mixCard() + (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
 
   const sid = state.draft ? state.draft.sessionId : planned();
   if (!state.draft || state.draft.date === tk) {
@@ -1819,15 +1820,15 @@ function viewSeance() {
   const d = state.draft, s = SESSIONS[d.sessionId];
   const here = presentMembers();
   const nEx = new Set(here.flatMap(m => items(d.sessionId, m.goal).map(it => it.i)).filter(i => slotActive(d, i))).size;
-  const mins = Math.round(nEx * (d.express ? 7 : 9) + (d.express ? 6 : 10));
+  const mins = s.mix && s.mins && !d.express ? s.mins : Math.round(nEx * (d.express ? 7 : 9) + (d.express ? 6 : 10));
   h += `<section class="hero" aria-labelledby="hero-h"><div class="hero-in"><div style="min-width:0">
       <p class="eyebrow">${esc(DAYS[fromKey(d.date).getDay()])} · semaine ${weekNo()}</p>
       <h1 id="hero-h" style="margin-top:8px">${esc(s.name)}</h1>
       <p class="focus">${esc(s.focus)}</p></div>
       <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bgc" cx="50" cy="50" r="42"/><circle class="fg" cx="50" cy="50" r="42" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><div class="lab"><div><span id="ring-n">0</span><small id="ring-t">séries</small></div></div></div></div>
-    <div class="meta"><span><b>${nEx}</b> exercices</span>${d.startAt ? `<span>⏱ <b id="chrono">${fmtMin(chronoMin(d))}</b></span>` : `<span>≈ <b>${mins} min</b></span>`}<span>Échauffement <b>${d.express ? 5 : 8} min</b></span></div>
+    <div class="meta"><span><b>${nEx}</b> exercices</span>${d.startAt ? `<span>⏱ <b id="chrono">${fmtMin(chronoMin(d))}</b></span>` : `<span>≈ <b>${s.mix ? mixTime(mins) : mins + " min"}</b></span>`}<span>Échauffement <b>${d.express ? 5 : 8} min</b></span></div>
     ${d.date === tk && nEx ? `<button type="button" class="btn primary block go-ex" data-act="startex">${busy ? "Reprendre ma séance" : "Commencer ma séance"}</button>` : ""}
-    ${!d.express && mins <= 45 ? "" : `<button type="button" class="express${d.express ? " on" : ""}" data-act="express" aria-pressed="${!!d.express}"><span>⚡</span><span><b>${d.express ? "Mode express activé" : "Pas le temps ?"}</b><small>${d.express ? "Gros mouvements + 2 compléments, repos plus courts. Touche pour revenir à la séance complète." : "Passe en séance express d'environ 40 min : on garde l'essentiel."}</small></span></button>`}</section>`;
+    ${!d.express && (mins <= 45 || s.mix) ? "" : `<button type="button" class="express${d.express ? " on" : ""}" data-act="express" aria-pressed="${!!d.express}"><span>⚡</span><span><b>${d.express ? "Mode express activé" : "Pas le temps ?"}</b><small>${d.express ? "Gros mouvements + 2 compléments, repos plus courts. Touche pour revenir à la séance complète." : "Passe en séance express d'environ 40 min : on garde l'essentiel."}</small></span></button>`}</section>`;
   if (state.me && state.me !== "all" && d.date === tk && !draftHasData()) h += isOff(state.me, tk)
     ? `<div class="card"><div class="row between"><span class="small">Tu as dit à l'équipe que tu ne venais pas.</span><button type="button" class="swap" data-act="off" data-v="0">Finalement je viens</button></div></div>`
     : `<button type="button" class="btn ghost block sm" style="margin-top:12px" data-act="off" data-v="1">Je ne viens pas aujourd'hui</button>`;
@@ -2735,6 +2736,7 @@ async function finish() {
   const grp = uid(), made = [];
   for (const [mid, ex] of Object.entries(entries)) {
     const l = { id: uid(), grp, by: owner(), date: d.date, ts, sessionId: d.sessionId, name: SESSIONS[d.sessionId].name, entries: { [mid]: ex }, prs: prs[mid] ? { [mid]: prs[mid] } : {} };
+    if (d.sessionId === "mix" && state.mix && Array.isArray(state.mix.sids)) { l.cov = state.mix.sids.slice(); l.name = ("Tout-en-un · " + SESSIONS.mix.focus).slice(0, 60); }
     const rr = d.rir && d.rir[mid]; if (rr) { const o = {}; Object.entries(rr).forEach(([i, v]) => { const id = slotEx(d, +i); if (ex[id]) o[id] = v; }); if (Object.keys(o).length) l.rir = { [mid]: o }; }
     const rd = readiness(mid); if (rd) l.ready = { [mid]: rd.score };
     if (d.startAt && d.date === todayKey()) { const mn = Math.round((Date.now() - d.startAt) / 60000); if (mn >= 5 && mn <= 300) l.dur = { [mid]: mn }; }
