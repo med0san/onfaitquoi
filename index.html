@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:82-->
+<!--ofq-build:83-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1324,7 +1324,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 82;
+const BUILD = 83;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1393,6 +1393,7 @@ const EX = {
   crunch_poulie:   { n: "Crunch à la poulie haute", m: "Abdos", g: "abs", k: "cable", r: .4, reps: "12-15", tip: "À genoux, enroule le buste : les hanches ne bougent pas." },
   releves_jambes:  { n: "Relevés de jambes (chaise romaine)", m: "Abdos", g: "abs", k: "bw", reps: "10-15", tip: "Monte les genoux en enroulant le bassin, sans balancer." },
   ab_wheel:        { n: "Roue abdominale", m: "Abdos", g: "abs", k: "bw", reps: "8-12", tip: "À genoux, dos rond, va aussi loin que tu tiens sans cambrer." },
+  abs_techno:      { n: "Machine totale abdominale (Technogym)", m: "Abdos", g: "abs", k: "mach", r: .25, reps: "10-15", tip: "Dos calé au dossier, enroule le buste vers les cuisses, souffle en montant, ne tire pas avec les bras." },
   gainage:         { n: "Gainage", m: "Abdos", g: "abs", k: "time", reps: "30-45 s", tip: "Corps aligné, fessiers serrés, respire." },
   // v77 : machines courantes en salle
   adducteurs:      { n: "Adducteurs machine", m: "Adducteurs", g: "add", k: "mach", r: .45, tip: "Dos collé au dossier, serre lentement et freine le retour." },
@@ -4714,6 +4715,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 83, d: "27 déc.", t: "Abdos adaptés à Fitness Park", items: ["🏋️ Crunch à la poulie haute remplacé par la machine totale abdominale Technogym", "🚫 Relevés de jambes et roue abdominale retirés des Abdos (pas dans la salle)"] },
   { v: 82, d: "24 déc.", t: "Tout rattraper en une séance", items: ["🔁 Tu as raté plusieurs séances ? L'appli te propose de tout faire en une seule", "⚡ L'essentiel : les gros mouvements de chaque séance, avec moins de séries", "🏋️ Ou vraiment tout, sans les doublons, avec le temps que ça prend", "📅 Proposé aussi les jours de repos, et pour les séances ratées de la semaine d'avant", "✅ Une fois faite, les séances rattrapées ne te sont plus proposées", "🐛 Nouveau membre : les séances des potes s'affichent tout de suite à la première connexion"] },
   { v: 81, d: "22 déc.", t: "Séance maison par erreur", items: ["🏋️ « Je la fais » prévient quand la séance du pote est une séance maison, et te propose ta séance de salle", "🔧 Ceux qui avaient copié une séance maison par erreur retrouvent leur séance de salle", "🔧 Réparé : les séances sur mesure disparaissaient quand on rouvrait l'appli (et l'écran pouvait rester vide)", "🧑‍🏫 Le bilan de la semaine tient sur une ligne : ta séance reste en haut", "🖼️ Boutons plus lisibles avec une photo en fond d'écran"] },
   { v: 80, d: "21 déc.", t: "La grosse mise à jour", items: ["🚀 Écran Séance refait : ta séance d'abord, bouton « Commencer », outils rangés, tout le reste en dessous", "🏆 Tournoi : élimination directe, un tour par semaine, le Tournoi de Noël est lancé (Équipe › Défis)", "🥊 Un pote bat ton record ? Tu es prévenu, avec la charge à faire pour le reprendre", "💪🔥👏 Réagis aux séances des potes (Équipe)", "🩹 « J'ai mal » : dis où, l'appli remplace les exercices qui forcent dessus. Privé, reste sur ton téléphone", "🎯 Objectif de force avec une date : ta courbe, ton avance ou ton retard, et quoi viser cette semaine", "📷 Fiche machine : siège, dossier, cran et photo de ton réglage", "🕐 La meilleure heure pour aller à la salle · 🤝 « Riri fait la même séance à 18h30, moi aussi »", "🛒 Liste de courses calculée pour ta cible (Repas) · 🧑‍🏫 Bilan du coach du dimanche soir au mardi", "🔧 Réparé : photos parfois perdues (story, repas, BeFit, profil), playlist du groupe, double classement du dimanche sur Discord"] },
@@ -7817,7 +7819,7 @@ const FAQ = [
   { q: "Quand aller à la salle ?", k: "heure ideale affluence calme monde creneau quand salle meilleure", go: "equipe",
     a: ["<b>Équipe</b> › <b>🏟️ La salle en ce moment</b> › <b>🕐 Ta meilleure heure</b>.", "Plus vous signalez 😌 🙂 🥵, plus c'est juste.", "<b>📅 Je prévois…</b> met l'heure dans ton planning."] },
   { q: "Une seule séance jambes (séance abdos)", k: "abdos jambes une seule seance remplacer jambes b abdo programme", go: "moi",
-    a: ["Depuis le 20 déc., le programme fait <b>une séance Abdos à la place de Jambes B</b> (crunch machine, poulie, relevés de jambes, roulette, gainage, lombaires).", "Tu préfères garder Jambes B ? <b>Moi</b> › ton profil › <b>Modifier</b> › décoche « Une seule séance jambes ». Ça ne change que pour toi."] },
+    a: ["Depuis le 20 déc., le programme fait <b>une séance Abdos à la place de Jambes B</b> (crunch machine, machine totale abdominale Technogym, gainage, lombaires).", "Tu préfères garder Jambes B ? <b>Moi</b> › ton profil › <b>Modifier</b> › décoche « Une seule séance jambes ». Ça ne change que pour toi."] },
   { q: "Copier la séance d'un pote", k: "copier seance pote ami sur mesure partager", go: "seance",
     a: ["En bas de <b>Séance</b> › <b>🛠️ Séances sur mesure</b> › « Les séances des potes ».", "Touche <b>📋 Copier</b> : elle arrive dans tes séances avec ses séries × reps. Modifie-la avec ✏️."] },
   { q: "Joker de série", k: "joker serie semaine ratee affilee streak casse", go: "suivi",
@@ -11835,7 +11837,7 @@ function v77Act(act, b) {
    v78 : idée de Riri — une séance abdos à la place de Jambes B
    v79 : c'est le programme de tout le monde ; m.absDay === false = garder Jambes B
    ================================================================= */
-SESSIONS.absA = { name: "Abdos", short: "AB", focus: "Abdos, gainage, lombaires", items: [["crunch_machine", "main"], ["crunch_poulie", "acc"], ["releves_jambes", "acc"], ["ab_wheel", "acc"], ["gainage", "acc"], ["lombaires_mach", "acc"]] };
+SESSIONS.absA = { name: "Abdos", short: "AB", focus: "Abdos, gainage, lombaires", items: [["crunch_machine", "main"], ["abs_techno", "acc"], ["gainage", "acc"], ["lombaires_mach", "acc"]] };
 function absSwap(sid, mid) {
   if (sid !== "legsB") return sid;
   const m = member(mid || (state.me && state.me !== "all" ? state.me : ""));
@@ -12925,6 +12927,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:82-->
+<!--ofq-end:83-->
 </body>
 </html>

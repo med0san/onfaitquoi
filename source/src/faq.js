@@ -78,7 +78,7 @@ const FAQ = [
   { q: "Quand aller à la salle ?", k: "heure ideale affluence calme monde creneau quand salle meilleure", go: "equipe",
     a: ["<b>Équipe</b> › <b>🏟️ La salle en ce moment</b> › <b>🕐 Ta meilleure heure</b>.", "Plus vous signalez 😌 🙂 🥵, plus c'est juste.", "<b>📅 Je prévois…</b> met l'heure dans ton planning."] },
   { q: "Une seule séance jambes (séance abdos)", k: "abdos jambes une seule seance remplacer jambes b abdo programme", go: "moi",
-    a: ["Depuis le 20 déc., le programme fait <b>une séance Abdos à la place de Jambes B</b> (crunch machine, poulie, relevés de jambes, roulette, gainage, lombaires).", "Tu préfères garder Jambes B ? <b>Moi</b> › ton profil › <b>Modifier</b> › décoche « Une seule séance jambes ». Ça ne change que pour toi."] },
+    a: ["Depuis le 20 déc., le programme fait <b>une séance Abdos à la place de Jambes B</b> (crunch machine, machine totale abdominale Technogym, gainage, lombaires).", "Tu préfères garder Jambes B ? <b>Moi</b> › ton profil › <b>Modifier</b> › décoche « Une seule séance jambes ». Ça ne change que pour toi."] },
   { q: "Copier la séance d'un pote", k: "copier seance pote ami sur mesure partager", go: "seance",
     a: ["En bas de <b>Séance</b> › <b>🛠️ Séances sur mesure</b> › « Les séances des potes ».", "Touche <b>📋 Copier</b> : elle arrive dans tes séances avec ses séries × reps. Modifie-la avec ✏️."] },
   { q: "Joker de série", k: "joker serie semaine ratee affilee streak casse", go: "suivi",

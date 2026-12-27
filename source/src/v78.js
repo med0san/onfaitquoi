@@ -2,7 +2,7 @@
    v78 : idée de Riri — une séance abdos à la place de Jambes B
    v79 : c'est le programme de tout le monde ; m.absDay === false = garder Jambes B
    ================================================================= */
-SESSIONS.absA = { name: "Abdos", short: "AB", focus: "Abdos, gainage, lombaires", items: [["crunch_machine", "main"], ["crunch_poulie", "acc"], ["releves_jambes", "acc"], ["ab_wheel", "acc"], ["gainage", "acc"], ["lombaires_mach", "acc"]] };
+SESSIONS.absA = { name: "Abdos", short: "AB", focus: "Abdos, gainage, lombaires", items: [["crunch_machine", "main"], ["abs_techno", "acc"], ["gainage", "acc"], ["lombaires_mach", "acc"]] };
 function absSwap(sid, mid) {
   if (sid !== "legsB") return sid;
   const m = member(mid || (state.me && state.me !== "all" ? state.me : ""));

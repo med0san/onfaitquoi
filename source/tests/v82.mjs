@@ -49,11 +49,11 @@ ok('temps réalistes', two.ta >= 45 && two.ta <= 100 && two.tb > two.ta, two);
 // vraiment tout : 1 ratée + aujourd'hui
 await p.evaluate(() => closeSheet(null)); await set("[L('2026-12-17', 'x'), L('2026-12-18', 'x'), L('2026-12-19', 'x'), L('2026-12-20', 'x'), L('2026-12-22', sessionFor('2026-12-22', 'med'))]");
 const one = await p.evaluate(() => ({ n: skipped().length, card: (document.querySelector('.adapt') || {}).innerText, tb: mixMins(mixBuild(mixSids(), 1)) })); ok('une seule ratée : « Les deux en une » en plus', one.n === 1 && /Les deux en une/.test(one.card) && /Oui, rattraper/.test(one.card), one);
-await p.evaluate(() => document.querySelector('[data-act="mix"]').click()); await p.waitForTimeout(150); await p.screenshot({ path: out + '/sheet1.png' });
+await p.evaluate(() => { closeSheet(null); openSheet(mixSheet()); }); await p.waitForTimeout(300); await p.screenshot({ path: out + '/sheet1.png' });
 const fu = await p.evaluate(() => { const e = document.querySelector('[data-act="mixgo"][data-v="1"]'); if (!e) return null; const exp = new Set(mixSids().flatMap(s => SESSIONS[s].items.filter(i => !i[2] || i[2] === meM().goal).map(i => i[0]))).size; e.click(); return exp; }); await p.waitForTimeout(400);
 ok('« Vraiment tout » : tous les exercices', fu && await p.evaluate(n => document.querySelectorAll('article.ex').length === n, fu), [fu, one.tb]);
 // blessure
-ok('avec une blessure : aucun exercice déconseillé', await p.evaluate(() => { state.hurt = { z: ['genou'], until: '2026-12-30' }; newDraft('mix'); const d = state.draft, r = SESSIONS.mix.items.every((_, i) => !slotActive(d, i) || !hurtBad(slotEx(d, i))); state.hurt = null; return r; }));
+ok('avec une blessure : aucun exercice déconseillé', await p.evaluate(() => { state.hurt = { z: ['genou'], until: '2026-12-30' }; state.mix = { d: todayKey(), sids: mixSids(), full: 0, items: mixBuild(mixSids(), 0).items, mins: 60 }; mixRegister(); newDraft('mix'); const d = state.draft, r = SESSIONS.mix.items.every((_, i) => !slotActive(d, i) || !hurtBad(slotEx(d, i))); state.hurt = null; return r; }));
 // cas sans proposition
 const none = async (n, f) => { await set("[L('2026-12-18', 'pushB')]"); ok(n, await p.evaluate(f => { eval(f); render(true); return !document.querySelector('.mix-c'); }, f)); };
 await none('vacances : rien', "meM().vac = { from: '2026-12-15', to: '2026-12-30' }"); await none('nouveau membre sans séance : rien', 'state.logs = []'); await none('« Non merci » : rien jusqu\'à demain', 'state.adaptSkip = todayKey()'); await none('séance commencée : rien', "getSets('med', 0, 3)[0] = { kg: '40', reps: '8', done: true }");
