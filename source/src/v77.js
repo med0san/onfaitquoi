@@ -65,7 +65,7 @@ function refNudge() {
 /* ---------- 4. 🏃 course : records 5 / 10 km, allure ---------- */
 function runRecord(rs, km) {
   let best = null;
-  rs.forEach(r => { if (r.walk || r.km < km || !(r.s > 0)) return; const p = r.be && r.be[km] ? r.be[km] / km : r.s / r.km; if (!best || p < best.p) best = { p, r }; });
+  rs.forEach(r => { if (r.walk || r.km < km || !(r.s > 0)) return; const p = r.s / r.km; if (!best || p < best.p) best = { p, r }; });
   return best;
 }
 function runStatsCard(m) {

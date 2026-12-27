@@ -63,7 +63,7 @@ public class MainActivity extends Activity {
     s.setAllowFileAccess(false);
     web.addJavascriptInterface(new Bridge(this), "OFQ");
     web.setWebViewClient(new WebViewClient() {
-      /** Android a tué l'affichage (mémoire) : sans ça, toute l'appli tombe, et la course en cours avec. On recrée juste l'écran. */
+      /** Android a tué l'affichage (mémoire) : sans ça, toute l'appli tombe. On recrée juste l'écran. */
       @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
         if (v == web) {
           web = null;
@@ -107,13 +107,6 @@ public class MainActivity extends Activity {
         getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_VISIBLE);
         setRequestedOrientation(ActivityInfo.SCREEN_ORIENTATION_PORTRAIT);
         if (fullCb != null) { fullCb.onCustomViewHidden(); fullCb = null; }
-      }
-      // position (carte des potes) : la page demande, Android confirme
-      @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback cb) {
-        if (RunService.fine(MainActivity.this) || RunService.coarse(MainActivity.this)) { cb.invoke(origin, true, false); return; }
-        if (geoCb != null) geoCb.invoke(geoOrigin, false, false);
-        geoCb = cb; geoOrigin = origin;
-        requestPermissions(LOC, 81);
       }
       // micro (vocaux, appels) et caméra (appels vidéo)
       @Override public void onPermissionRequest(final PermissionRequest r) {
@@ -163,6 +156,8 @@ public class MainActivity extends Activity {
     web.setWebChromeClient(chrome);
     setContentView(web);
     Notif.feedAlarm(this);
+    // restes de la course GPS (appli v23, retirée) : trace en cours et réglages
+    try { deleteSharedPreferences("ofq-run"); java.io.File d = new java.io.File(getFilesDir(), "run"); new java.io.File(d, "cur.txt").delete(); d.delete(); } catch (Exception ignored) {}
     if (state == null || web.restoreState(state) == null) web.loadUrl("https://" + HOST + "/assets/index.html");
     openTab(getIntent(), 2500);
   }
@@ -183,15 +178,10 @@ public class MainActivity extends Activity {
   }
   @Override protected void onNewIntent(Intent i) { super.onNewIntent(i); setIntent(i); openTab(i, 300); }
 
-  @Override protected void onPause() { super.onPause(); LiveService.appVisible = false; RunService.probe(this, false); }
+  @Override protected void onPause() { super.onPause(); LiveService.appVisible = false; }
 
   /** Exécute du JS dans la page (depuis n'importe quel fil). */
   void js(String code) { final WebView w = web; if (w != null) w.post(() -> { if (w == web) w.evaluateJavascript(code, null); }); }
-  private static final String[] LOC = { android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION };
-  private android.webkit.GeolocationPermissions.Callback geoCb = null; private String geoOrigin = null;
-  /** Course GPS : demande la position précise, « pendant l'utilisation » seulement. */
-  void runAsk() { if (RunService.fine(this)) runPermDone(); else requestPermissions(LOC, 80); }
-  private void runPermDone() { js("window.__runPerm && window.__runPerm('" + (RunService.fine(this) ? "ok" : RunService.coarse(this) ? "approx" : shouldShowRequestPermissionRationale(LOC[0]) ? "no" : "never") + "')"); }
   private int healthTries = 0;
   /** Santé Connect : demande les autorisations (ou ouvre ses réglages si Android ne montre plus la fenêtre). */
   void healthAsk() {
@@ -278,8 +268,6 @@ public class MainActivity extends Activity {
       return;
     }
     if (req == 78) { startCapture(pendingVid); return; }
-    if (req == 80) { runPermDone(); return; }
-    if (req == 81) { if (geoCb != null) { geoCb.invoke(geoOrigin, RunService.fine(this) || RunService.coarse(this), false); geoCb = null; } return; }
     if (req == 79) {
       if (!"ok".equals(Health.status(this))) {   // refusé, ou Android ne montre plus la fenêtre : on ouvre les réglages Santé Connect
         js("window.__healthPerm && window.__healthPerm('need')");

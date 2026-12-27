@@ -639,7 +639,7 @@ async function locSend(force) {
 function locStartWatch() {
   if (locWatch !== null || !locSharing() || !navigator.geolocation) return;
   locWatch = navigator.geolocation.watchPosition(p => { const first = !locPos; locPos = p.coords; locSend(first); }, e => {
-    if (e.code === 1) { toast(NATIVE && nativeVer() < 23 ? "L'appli Android ne peut pas lire ta position : ouvre le site dans Chrome pour la partager" : "Autorise la localisation pour partager ta position"); locStop(true); }
+    if (e.code === 1) { toast(NATIVE ? "L'appli Android ne peut pas lire ta position : ouvre le site dans Chrome pour la partager" : "Autorise la localisation pour partager ta position"); locStop(true); }
   }, { enableHighAccuracy: true, maximumAge: 30000, timeout: 30000 });
 }
 async function locStart(hours) {
@@ -665,7 +665,7 @@ function mapCard() {
 function locAsk() {
   openSheet(`<p class="eyebrow">Carte des potes</p><h3 id="sheet-h" style="margin-top:6px">📍 Partager ma position</h3>
     <p class="small muted" style="margin-top:6px">Seuls les membres du groupe la voient, pendant que l'appli est ouverte. Tu peux arrêter quand tu veux, et ça s'arrête tout seul à la fin du temps choisi.</p>
-    ${NATIVE && nativeVer() < 23 ? `<p class="small" style="margin-top:8px;color:var(--yellow,#facc15)">Sur l'appli Android, la position n'est pas disponible : ouvre <b>med0san.github.io/onfaitquoi</b> dans Chrome pour la partager. Tu peux quand même voir la carte ici.</p>` : ""}
+    ${NATIVE ? `<p class="small" style="margin-top:8px;color:var(--yellow,#facc15)">Sur l'appli Android, la position n'est pas disponible : ouvre <b>med0san.github.io/onfaitquoi</b> dans Chrome pour la partager. Tu peux quand même voir la carte ici.</p>` : ""}
     <div class="att-opts" style="margin-top:10px"><button type="button" class="att-opt" data-act="locgo" data-v="1"><span>⏱️</span><b>1 heure</b></button><button type="button" class="att-opt" data-act="locgo" data-v="soir"><span>🌙</span><b>Jusqu'à ce soir</b></button><button type="button" class="att-opt" data-act="locgo" data-v="168"><span>📅</span><b>1 semaine</b></button></div>
     <div class="acts"><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
 }
@@ -687,13 +687,13 @@ function locDraw(fit) {
   const pts = [];
   for (const [id, v] of Object.entries(locItems)) {
     const m = member(id); if (!m) continue;
-    const old = Date.now() - v.at > 20 * 60000, ic = L.divIcon({ className: "map-pin" + (old ? " old" : ""), html: `<span style="background:${esc(m.color)}">${esc(m.name.charAt(0).toUpperCase())}</span><b>${esc(id === state.me ? "Moi" : m.name)}${v.run && !old ? ` 🏃 ${fmt(v.run.km, 1)} km` : ""}</b>`, iconSize: [44, 56], iconAnchor: [22, 50] });
+    const old = Date.now() - v.at > 20 * 60000, ic = L.divIcon({ className: "map-pin" + (old ? " old" : ""), html: `<span style="background:${esc(m.color)}">${esc(m.name.charAt(0).toUpperCase())}</span><b>${esc(id === state.me ? "Moi" : m.name)}</b>`, iconSize: [44, 56], iconAnchor: [22, 50] });
     if (locMarkers[id]) locMarkers[id].setLatLng([v.lat, v.lon]).setIcon(ic);
     else locMarkers[id] = L.marker([v.lat, v.lon], { icon: ic }).addTo(locMap).bindPopup(`<b>${esc(m.name)}</b><br>${relTime(v.at)}${v.acc ? ` · à ${v.acc} m près` : ""}`);
     pts.push([v.lat, v.lon]);
   }
   for (const id of Object.keys(locMarkers)) if (!locItems[id]) { locMap.removeLayer(locMarkers[id]); delete locMarkers[id]; }
-  const n = $("#map-note"); if (n) n.textContent = pts.length ? `${pts.length} position${pts.length > 1 ? "s" : ""} partagée${pts.length > 1 ? "s" : ""} · ${Object.values(locItems).some(v => v.run) ? "course en direct 🏃" : "mise à jour toutes les 2 min"}` : "Personne ne partage sa position pour l'instant.";
+  const n = $("#map-note"); if (n) n.textContent = pts.length ? `${pts.length} position${pts.length > 1 ? "s" : ""} partagée${pts.length > 1 ? "s" : ""} · mise à jour toutes les 2 min` : "Personne ne partage sa position pour l'instant.";
   if (fit && pts.length) { if (pts.length === 1) locMap.setView(pts[0], 14); else locMap.fitBounds(pts, { padding: [40, 40], maxZoom: 15 }); }
 }
 setInterval(() => { if (document.hidden || !isMe()) return; if (locSharing()) { locStartWatch(); locSend(false); } else if (state.loc) locStop(true); if (tab === "equipe" || $("#ofq-map")) locFetch(); }, 120000);

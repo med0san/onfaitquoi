@@ -512,7 +512,7 @@ function openTab(t) {
   if (tb === "chat") { state.chatConv = id && member(id) ? id : "team"; chatReply = null; chatInbox = false; }
   go(tb === "chat" ? "chat" : tb);
 }
-window.__openTab = t => t === "run" ? (G ? runShow("run") : runOpen()) : openTab(t);
+window.__openTab = openTab;
 if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { if (e.data && e.data.goTab) openTab(e.data.goTab); });
 setTimeout(() => { try { const t = new URLSearchParams(location.search).get("tab"); if (t && state.me) openTab(t); } catch (e) {} }, 400);
 
@@ -748,7 +748,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || runAct(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }

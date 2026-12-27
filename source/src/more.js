@@ -130,8 +130,8 @@ function secretCheck() {
   if (!fresh.length) return;
   state.secSeen = got; save(true);
   const s = SECRETS.find(x => x.id === fresh[0]);
-  // jamais par-dessus une fenêtre ouverte (elle serait remplacée) ni pendant une course : on attend que ce soit libre
-  const show = () => { if ($("#sheet").classList.contains("on") || runBusy()) { setTimeout(show, 2500); return; } vib([40, 60, 40]); openSheet(`<div style="text-align:center"><div style="font-size:64px">${s.ic}</div><p class="eyebrow" style="margin-top:6px">Succès secret débloqué</p><h3 id="sheet-h" style="margin-top:6px">${esc(s.n)}</h3><p class="small muted" style="margin-top:6px">${esc(s.d)}</p></div><div class="acts"><button type="button" class="btn primary" data-close>Trop bien 🔥</button></div>`); publish({ k: "evt", n: `🤫 ${member(state.me).name} a débloqué un succès secret : ${s.ic} ${s.n}` }); };
+  // jamais par-dessus une fenêtre ouverte (elle serait remplacée) : on attend que ce soit libre
+  const show = () => { if ($("#sheet").classList.contains("on")) { setTimeout(show, 2500); return; } vib([40, 60, 40]); openSheet(`<div style="text-align:center"><div style="font-size:64px">${s.ic}</div><p class="eyebrow" style="margin-top:6px">Succès secret débloqué</p><h3 id="sheet-h" style="margin-top:6px">${esc(s.n)}</h3><p class="small muted" style="margin-top:6px">${esc(s.d)}</p></div><div class="acts"><button type="button" class="btn primary" data-close>Trop bien 🔥</button></div>`); publish({ k: "evt", n: `🤫 ${member(state.me).name} a débloqué un succès secret : ${s.ic} ${s.n}` }); };
   setTimeout(show, 600);
 }
 

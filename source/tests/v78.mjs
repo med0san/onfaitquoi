@@ -4,7 +4,8 @@ const { handle } = await import('/tmp/cfh.mjs');
 const b = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const errs = [], res = []; const ok = (n, c, x) => res.push(`${c ? '✅' : '❌'} ${n}${x != null && !c ? ' · ' + JSON.stringify(x) : ''}`);
 async function phone(who, W = 390) {
-  const ctx = await b.newContext({ viewport: { width: W, height: 800 } });
+  const ctx = await b.newContext({ viewport: { width: W, height: 800 } }); if (new Date().getDay() === 1) await ctx.addInitScript(() => { const D = Date, off = -864e5; class F extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } } window.Date = F; });   // lundi : la semaine vient de repartir à zéro, on teste comme un dimanche
+ 
   await ctx.route(/workers\.dev\/api\//, async r => { const q = r.request(); const x = await handle(q.url(), q.method(), q.headers(), q.postDataBuffer()); return r.fulfill({ status: x.status, headers: x.headers, body: x.body }); });
   await ctx.route(/ntfy|jsonblob|pollinations|ytimg|fonts|generativelanguage|giphy|open-meteo|youtube|spotify|discord\.com|github\.io/, r => r.abort());
   const p = await ctx.newPage(); p.on('pageerror', e => errs.push(`${who}: ${e.message}`)); p.on('dialog', d => d.dismiss().catch(() => {}));

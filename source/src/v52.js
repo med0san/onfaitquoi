@@ -369,7 +369,7 @@ async function dlinkNag() {
   if (!isMe() || Date.now() < (state.dlSnooze || 0)) return;
   await dlinkFetch();
   if (!dlChecked || dlName) return;
-  if (runBusy() || document.querySelector("#sheet.on") || document.getElementById("call") || document.getElementById("wrapped") || document.body.classList.contains("demo-on")) { setTimeout(dlinkNag, 20000); return; }
+  if (document.querySelector("#sheet.on") || document.getElementById("call") || document.getElementById("wrapped") || document.body.classList.contains("demo-on")) { setTimeout(dlinkNag, 20000); return; }
   openSheet(`<div style="text-align:center"><div style="font-size:46px">🎮</div><h3 id="sheet-h" style="margin-top:6px">Relie ton compte Discord</h3>
     <p class="small muted" style="margin-top:8px">En 2 touches : le bot te donne le rôle « On fait quoi », ton rôle de niveau, le rôle 🏋️ À la salle quand tu y es, et tu peux utiliser /fait, /ajoute ou /relance sur le serveur.</p></div>
     <div class="acts"><button type="button" class="btn primary" data-act="dlink">Connecter mon Discord</button><button type="button" class="btn ghost" data-act="dlater">Plus tard</button></div>`);

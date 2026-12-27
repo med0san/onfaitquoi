@@ -75,15 +75,10 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
-## v84 (27 déc.) : course GPS, appli Android v23
-- `src/run.js` : moteur `RunCalc` (avant le repère `/* @@UI */`), écran `#run-ov`, fiche, segments. **Le même moteur existe en Java** (`RunCalc.java`) pour la notification et la voix écran éteint : toute modification se fait des deux côtés, `tests/runcalc.mjs` vérifie qu'ils donnent le même résultat et mesure la précision.
-- `RunService.java` : service de localisation au premier plan. Chaque point est écrit dans `files/run/cur.txt` (`t,lat,lon,précision,altitude,vitesse,baromètre`, `P,t` pause, `R,t` reprise). La page relit ce fichier (`OFQ.runRead`) ; il n'est effacé qu'après l'enregistrement. Course coupée : `runRecover()` au lancement.
-- Vie privée : tracé complet seulement dans IndexedDB `ofq-runs` du téléphone. Partage au choix, `maskTrack` retire 250 m autour du départ et de l'arrivée AVANT l'envoi. Direct au choix, avant de partir.
-- Serveur : `/api/runs/GRP/mid` (tables `run_tracks`, `run_segs`, `run_eff`), `loc` accepte `run: { km, s, p }`.
-- `state.runs[]` : `gps: 1`, `el` (temps total), `up` (dénivelé), `be` (meilleurs temps 1/5/10 km), `ts`. `allRuns` ignore la même course reçue de la montre ou de Strava.
-- Pendant une course : pas de rechargement de la page (`runBusy`), pas de fenêtre qui s'ouvre toute seule (`sheetBlocked`).
-- Tests : `run.mjs` (il faut Leaflet dans `/tmp/lf` : `npm pack leaflet@1.9.4`), `runcalc.mjs`.
-- APK : `gradle assembleRelease -x lintVitalRelease -x lintVitalAnalyzeRelease -x lintVitalReportRelease`, après avoir copié la page à jour dans `android/app/src/main/assets/`.
+## v85 (28 déc.) : course GPS retirée
+- La v84 (course GPS, segments, direct, appli Android v23) a été retirée à la demande de Med. Le code complet reste dans l'historique Git (commit c01e362).
+- Appli Android v24 = v22 + protection quand Android tue l'affichage (`onRenderProcessGone`), sans permission de localisation. Le bandeau d'installation ne s'affiche que chez ceux qui ont la v23 (`apkBanner`).
+- Au lancement (`v82.js`) : arrêt d'un enregistrement resté actif, effacement des restes sur le téléphone. Serveur : les tables `run_*` sont supprimées seulement si elles sont vides.
 
 ## v83 (27 déc.)
 - Abdos : crunch à la poulie remplacé par `abs_techno` (machine totale abdominale Technogym), plus de relevés de jambes ni de roue abdominale.

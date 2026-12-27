@@ -11,11 +11,10 @@ function upBanner(html) {
 function upClose() { const el = $("#upbar"); if (el) el.classList.remove("on"); }
 // mise à jour sans rien demander : dès que l'appli est « au calme » (pas d'appel, pas de saisie, pas de fenêtre ouverte)
 let upSilentT = null;
-const runBusy = () => { try { return !!(G || runView); } catch (e) { return false; } };   // jamais de rechargement pendant une course
 function upSilent() {
   clearTimeout(upSilentT);
   const busy = (typeof call !== "undefined" && call) || (typeof incoming !== "undefined" && incoming) || document.querySelector("#sheet.on") || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName)) || (typeof recState !== "undefined" && recState) || document.getElementById("wrapped") || document.body.classList.contains("demo-on");
-  if (runBusy() || (busy && !document.hidden)) { upSilentT = setTimeout(upSilent, 15000); return; }
+  if (busy && !document.hidden) { upSilentT = setTimeout(upSilent, 15000); return; }
   applyUpdate();
 }
 // une seule bannière, qui peut proposer les deux : la nouvelle page et la nouvelle appli Android
@@ -42,7 +41,7 @@ function nativeCheck() {
 }
 // la mise à jour s'installe toute seule quand on quitte l'appli (rien ne se perd)
 document.addEventListener("visibilitychange", () => {
-  if (document.hidden && updPending > BUILD && !runBusy()) { try { save(true); } catch (e) {} setTimeout(() => { if (document.hidden && !runBusy()) location.reload(); }, 300); }
+  if (document.hidden && updPending > BUILD) { try { save(true); } catch (e) {} setTimeout(() => { if (document.hidden) location.reload(); }, 300); }
   else if (!document.hidden) { nativeCheck(); }
 });
 setInterval(() => { if (!document.hidden) { nativeCheck(); webCheck(false); } }, 5 * 60000);
@@ -52,7 +51,7 @@ async function webCheck(force) {
   try {
     const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
     const v = await r.json();
-    if (v.build > BUILD && v.force && BUILD < v.force && !runBusy()) { toast("Mise à jour obligatoire…"); setTimeout(() => applyUpdate(), 1800); return; }
+    if (v.build > BUILD && v.force && BUILD < v.force) { toast("Mise à jour obligatoire…"); setTimeout(() => applyUpdate(), 1800); return; }
     window.__ofqUpdate(v.build > BUILD ? v.build : force ? 0 : -2);
   } catch (e) { if (force) window.__ofqUpdate(-1); }
 }
@@ -62,7 +61,6 @@ function checkUpdates(force) {
   else if (force) toast(`Version ${BUILD} : la version en ligne est toujours la dernière`);
 }
 async function applyUpdate() {
-  if (runBusy()) { clearTimeout(upSilentT); upSilentT = setTimeout(upSilent, 30000); return; }
   save(true);
   try { const reg = navigator.serviceWorker && await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch (e) {}
   location.reload();

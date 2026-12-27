@@ -5,7 +5,7 @@
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
-  { v: 84, d: "27 déc.", t: "Course GPS 🏃", items: ["🏃 Enregistre tes courses au GPS : distance, allure, temps par km, dénivelé et tracé sur la carte (Séance › Courir)", "📱 Android : la nouvelle appli te suit écran éteint, téléphone en poche. Sur iPhone, garde l'écran allumé", "🗣️ La voix te donne ton temps à chaque km et te dit quand faire demi-tour", "🏁 Segments : créez vos bouts de parcours, chaque passage est chronométré et classé", "🚶 Course et marche mélangées : l'appli te dit combien de km tu as courus et marchés", "📍 Si tu l'actives, les potes te suivent en direct pendant ta course", "🔒 Ton tracé reste sur ton téléphone. Si tu le partages, les 250 m autour du départ et de l'arrivée sont cachés", "📤 Image à partager et export vers Strava", "🐛 Un succès secret ne remplace plus la fenêtre que tu as ouverte"] },
+  { v: 85, d: "28 déc.", t: "Course GPS retirée", items: ["↩️ La course GPS, les segments et le suivi en direct sont retirés. Pour courir, garde Strava : tes courses arrivent toujours dans l'appli par Santé Connect (Android)", "🐛 Un succès secret ne remplace plus la fenêtre que tu as ouverte"] },
   { v: 83, d: "27 déc.", t: "Abdos adaptés à Fitness Park", items: ["🏋️ Crunch à la poulie haute remplacé par la machine totale abdominale Technogym", "🚫 Relevés de jambes et roue abdominale retirés des Abdos (pas dans la salle)"] },
   { v: 82, d: "24 déc.", t: "Tout rattraper en une séance", items: ["🔁 Tu as raté plusieurs séances ? L'appli te propose de tout faire en une seule", "⚡ L'essentiel : les gros mouvements de chaque séance, avec moins de séries", "🏋️ Ou vraiment tout, sans les doublons, avec le temps que ça prend", "📅 Proposé aussi les jours de repos, et pour les séances ratées de la semaine d'avant", "✅ Une fois faite, les séances rattrapées ne te sont plus proposées", "🐛 Nouveau membre : les séances des potes s'affichent tout de suite à la première connexion"] },
   { v: 81, d: "22 déc.", t: "Séance maison par erreur", items: ["🏋️ « Je la fais » prévient quand la séance du pote est une séance maison, et te propose ta séance de salle", "🔧 Ceux qui avaient copié une séance maison par erreur retrouvent leur séance de salle", "🔧 Réparé : les séances sur mesure disparaissaient quand on rouvrait l'appli (et l'écran pouvait rester vide)", "🧑‍🏫 Le bilan de la semaine tient sur une ligne : ta séance reste en haut", "🖼️ Boutons plus lisibles avec une photo en fond d'écran"] },
@@ -193,7 +193,7 @@ function maybeChangelog() {
   if (!state.me) { if (!state.seenBuild) { state.seenBuild = BUILD; save(true); } return; }
   if ((state.seenBuild || 0) >= BUILD) return;
   if (!state.seenBuild) { state.seenBuild = BUILD; save(true); return; }           // première installation : pas de pop-up
-  if ((state.draft && draftHasData()) || runBusy() || $("#sheet").classList.contains("on")) { setTimeout(maybeChangelog, 60000); return; }  // pas pendant une séance
+  if ((state.draft && draftHasData()) || $("#sheet").classList.contains("on")) { setTimeout(maybeChangelog, 60000); return; }  // pas pendant une séance
   openSheet(changelogSheet(true)); state.seenBuild = BUILD; save(true);
 }
 

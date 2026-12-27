@@ -85,6 +85,12 @@ function v82Act(act, b) {
    Avant, l'appel était dans features.js : il échouait en silence (CS_MAX n'existe qu'à partir de v75.js). */
 registerCustom(state.customSess, state.me);
 mixRegister();
-setTimeout(() => { runRecover().catch(() => {}); setTimeout(() => runsFetch().then(() => segScan([], true)), 6000); }, 1500);
 // séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
 if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
+// la course GPS (v84) a été retirée : on arrête un enregistrement resté actif et on efface ses restes sur ce téléphone
+setTimeout(() => {
+  try { if (NATIVE && typeof NATIVE.runStop === "function") { const s = JSON.parse(NATIVE.runStatus() || "{}"); if (s.on || s.alive) NATIVE.runStop(); if (s.on || s.alive || s.bytes) NATIVE.runClear(); } } catch (e) {}
+  if (state.gpsOff) return;
+  try { indexedDB.deleteDatabase("ofq-runs"); } catch (e) {}
+  ["runCfg", "runBatt", "segDone"].forEach(k => delete state[k]); state.gpsOff = 1; save(true);
+}, 1500);
