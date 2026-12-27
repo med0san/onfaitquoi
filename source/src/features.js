@@ -11,7 +11,7 @@ const xpNeed = n => Math.round(400 * Math.pow(n, 1.7));   // XP total pour attei
 function xpOf(mid) {
   const ls = state.logs.filter(l => l.entries && l.entries[mid]);
   const days = new Set(ls.map(l => l.date)).size, prs = ls.reduce((a, l) => a + (((l.prs || {})[mid] || []).length), 0);
-  const m = member(mid), cardio = ((m && m.cardio) || []).length, st = streakWeeks(mid);
+  const m = member(mid), cardio = ((m && m.cardio) || []).length + runsOf(mid).filter(r => r.gps).length, st = streakWeeks(mid);
   return (days + preOf(mid)) * 100 + prs * 40 + cardio * 40 + st * 30 + (((defi && defi.defi && defi.defi.prog) || {})[mid] >= ((defi && defi.defi && defi.defi.goal) || Infinity) ? 150 : 0);
 }
 function levelOf(mid) {

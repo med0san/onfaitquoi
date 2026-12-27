@@ -105,7 +105,7 @@ public class Updater {
       }
       running = false;
       final String fjs = js;
-      if (fjs != null) a.runOnUiThread(() -> web.evaluateJavascript(fjs, null));
+      if (fjs != null) a.runOnUiThread(() -> { try { web.evaluateJavascript(fjs, null); } catch (Exception ignored) {} });
     }).start();
   }
 

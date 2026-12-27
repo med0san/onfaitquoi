@@ -24,8 +24,8 @@ function apkGo() {
 }
 window.__apkInstall = r => { if (r !== "ok") toast("Installation impossible : réessaie (" + String(r).replace(/^err:/, "").slice(0, 40) + ")"); else toast("Touche « Mettre à jour » pour finir"); };
 function apkBanner() {
-  if (!NATIVE || !apkPending || apkPending <= nativeVer() || (state.apkSkip || 0) >= apkPending) return false;
-  upBanner(`<span>📲 <b>Nouvelle appli Android</b><small>Tes pas, ta montre et Strava arrivent tout seuls. Installe par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Installer</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
+  if (!NATIVE || !apkPending || runBusy() || apkPending <= nativeVer() || (state.apkSkip || 0) >= apkPending) return false;
+  upBanner(`<span>📲 <b>Nouvelle appli Android</b><small>Le GPS suit tes courses écran éteint. Installe par-dessus : rien n'est perdu</small></span><button type="button" data-act="upapk">Installer</button><button type="button" class="x" data-act="upclose" aria-label="Plus tard">✕</button>`);
   return true;
 }
 
@@ -82,7 +82,7 @@ function hcBlock(where) {
 // proposé une fois, à l'ouverture, aux Android qui ont la nouvelle appli
 function hcPropose(n) {
   if (!isMe() || state.hcAsked || hcStatus() !== "need") return;
-  if (!health || health.err || document.querySelector("#sheet.on") || document.hidden) { if ((n || 0) < 12) setTimeout(() => hcPropose((n || 0) + 1), 5000); if (!health) healthFetch(true); return; }
+  if (!health || health.err || runBusy() || document.querySelector("#sheet.on") || document.hidden) { if ((n || 0) < 12) setTimeout(() => hcPropose((n || 0) + 1), 5000); if (!health) healthFetch(true); return; }
   const inf = hcInfo(); if (inf && inf.url) return;
   state.hcAsked = 1; save(true);
   openSheet(`<p class="eyebrow">Nouveau</p><h3 id="sheet-h" style="margin-top:6px">❤️ Tes pas arrivent tout seuls</h3>

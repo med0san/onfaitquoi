@@ -20,7 +20,7 @@ function seanceTools() {
     T("fpqr", "🎫", "Mon QR"), T("chrono", "⏱️", "Chrono", false, 'data-t="0"'), T("plates", "🏋️", "Disques"),
     duoOn() ? "" : T("duo", "🤝", "Duo"), T("orm", "📈", "Mon max"),
     state.draft && state.draft.date === todayKey() && !doneToday() ? T("crowd", "🏟️", "Salle pleine") : "",
-    T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("repcount", "🤖", "Compteur"), HR_OK() ? T(hr ? "hrsheet" : "hrgo", "💓", hr ? "Cardio ✓" : "Cardio", !!hr) : "", T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"), T("hurt", "🩹", hurtOn() ? "Blessure ✓" : "J'ai mal", !!hurtOn()),
+    T("rungo", "🏃", "Courir"), T("vcoach", "🗣️", state.voice ? "Coach ✓" : "Coach vocal", state.voice), T("techopen", "📸", "Technique"), T("arcade", "🕹️", "Jeux"), T("repcount", "🤖", "Compteur"), HR_OK() ? T(hr ? "hrsheet" : "hrgo", "💓", hr ? "Cardio ✓" : "Cardio", !!hr) : "", T("surprise", "🎲", "Surprise"), T("stretch", "🧘", "Étirements"), T("hurt", "🩹", hurtOn() ? "Blessure ✓" : "J'ai mal", !!hurtOn()),
     T("streetopen", "🏙️", "Street"), T("home", "🏠", "Maison"), T("progview", "🧠", "Programme")
   ].filter(Boolean);
   const open = !!state.toolsOpen || (typeof demo !== "undefined" && !!demo), n = tiles.length;

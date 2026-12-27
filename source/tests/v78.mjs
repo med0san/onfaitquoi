@@ -26,7 +26,7 @@ ok('séance du jour vide : passe en Abdos', await p.evaluate(() => state.draft.s
 await p.evaluate(() => { go('seance'); render(true); });
 ok('bandeau « Garder Jambes B pour moi »', await p.evaluate(() => /Garder Jambes B/.test((document.querySelector('.abs-o') || {}).innerText || '')));
 const ex = await p.evaluate(() => [...document.querySelectorAll('article.ex h3')].map(x => x.textContent.trim()));
-ok('séance Abdos : 6 exercices', ex.length === 6 && /Crunch machine/.test(ex[0]), ex);
+ok('séance Abdos : 4 exercices (Fitness Park)', ex.length === 4 && /Crunch machine/.test(ex[0]), ex);
 await p.evaluate(() => document.querySelector('[data-act="absset"]').click()); await p.waitForTimeout(300);
 ok('« Garder Jambes B » : seulement pour moi', await p.evaluate(k => member('riri').absDay === false && sessionFor(k, 'riri') === 'legsB' && sessionFor(k, 'med') === 'absA', sun));
 // séance déjà commencée : on ne touche pas

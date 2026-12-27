@@ -87,7 +87,7 @@ function runCard(m) {
   if (pr) h += `<div class="pred"><span class="xs muted">Temps marathon prédit</span><b>${fmtDur(pr.t)}</b><span class="xs muted">d'après ${fmt(pr.r.km)} km en ${fmtDur(pr.r.s)} le ${esc(shortDate(pr.r.d))} (formule de Riegel). Ça suppose d'avoir fait l'entraînement long : avant 30 km de sortie longue, c'est optimiste.</span></div>`;
   else if (m.marathon) h += `<p class="small muted" style="margin-top:10px">Note une course de 5 km ou plus : l'appli prédit ton temps au marathon.</p>`;
   if (m.marathon) h += `<p class="small" style="margin-top:10px">Sortie longue de la semaine : <b>${goalLong} km</b>${longest >= goalLong ? " ✓" : ""}.</p>`;
-  if (rs.length) h += `<div style="margin-top:10px">${rs.slice(-4).reverse().map(r => `<div class="line"><span>${esc(shortDate(r.d))} · ${esc(RUNT[r.type] || "Course")}</span><span class="small">${fmt(r.km)} km · ${fmtDur(r.s)} · ${pace(r.km, r.s)} <button type="button" class="linkbtn" data-act="rundel" data-id="${esc(r.id)}" aria-label="Supprimer cette course">✕</button></span></div>`).join("")}</div>`;
+  if (rs.length) h += `<div style="margin-top:10px">${rs.slice(-4).reverse().map(r => `<div class="line"><span>${esc(shortDate(r.d))} · ${esc(RLAB()[r.type] || "Course")}</span><span class="small">${fmt(r.km)} km · ${fmtDur(r.s)} · ${pace(r.km, r.s)} <button type="button" class="linkbtn" data-act="rundel" data-id="${esc(r.id)}" aria-label="Supprimer cette course">✕</button></span></div>`).join("")}</div>`;
   return h + `<button type="button" class="btn primary block" style="margin-top:12px" data-act="run" data-id="${esc(m.id)}">Noter une course</button></div>`;
 }
 function runSheet(mid) {
@@ -174,7 +174,7 @@ function checkTrophies(mid) {
   state.trophSeen[mid] = now.map(x => x.id); save(true);
   setTimeout(() => {
     confetti(["#ffcf5c", "#a78bfa", "#c6f19d", "#ffffff"]); vib([40, 30, 40, 30, 160]);
-    if ($("#sheet").classList.contains("on")) { toast(`${fresh[0].ic} Trophée débloqué : ${fresh[0].n}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ""}`, true); return; }
+    if (runBusy() || $("#sheet").classList.contains("on")) { toast(`${fresh[0].ic} Trophée débloqué : ${fresh[0].n}${fresh.length > 1 ? ` (+${fresh.length - 1})` : ""}`, true); return; }
     openSheet(`<div class="tr-pop"><div class="big">${fresh[0].ic}</div><p class="eyebrow" style="margin-top:8px">Trophée débloqué${fresh.length > 1 ? ` · +${fresh.length - 1} autre${fresh.length > 2 ? "s" : ""}` : ""}</p><h3 id="sheet-h" style="font-size:26px;margin-top:4px">${esc(fresh[0].n)}</h3><p class="muted" style="margin-top:6px">${esc(fresh[0].d)}</p>${fresh.slice(1).map(x => `<p class="small" style="margin-top:8px">${x.ic} ${esc(x.n)}</p>`).join("")}</div><div class="acts"><button type="button" class="btn primary" data-close>Trop bien</button></div>`);
     speak(`Trophée débloqué : ${fresh[0].n}`);
   }, 1300);

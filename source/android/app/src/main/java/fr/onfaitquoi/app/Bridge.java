@@ -154,4 +154,28 @@ public class Bridge {
     Health.prefs(a).edit().remove("url").apply();
     try { a.getSystemService(android.app.job.JobScheduler.class).cancel(4242); } catch (Throwable ignored) {}
   }
+
+  /* ---------- 🏃 Course GPS (v23) ---------- */
+  @JavascriptInterface public String runStatus() { return RunService.status(a); }
+  @JavascriptInterface public void runPerm() { a.runOnUiThread(() -> { if (a instanceof MainActivity) ((MainActivity) a).runAsk(); }); }
+  @JavascriptInterface public String runStart(String conf) { return RunService.begin(a, conf); }
+  @JavascriptInterface public void runPause(boolean on) { RunService.setPaused(a, on); }
+  @JavascriptInterface public void runConf(String conf) { RunService.conf(a, conf); }
+  @JavascriptInterface public String runRead(double from) { return RunService.read(a, (long) from); }
+  @JavascriptInterface public void runStop() { RunService.end(a); }
+  @JavascriptInterface public void runClear() { RunService.clear(a); }
+  @JavascriptInterface public void runProbe(boolean on) { a.runOnUiThread(() -> RunService.probe(a, on)); }
+  @JavascriptInterface public void runGps() { a.runOnUiThread(() -> { try { a.startActivity(new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); } catch (Exception ignored) {} }); }
+  @JavascriptInterface public void appSettings() { a.runOnUiThread(() -> { try { a.startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + a.getPackageName()))); } catch (Exception ignored) {} }); }
+  /** Partage un fichier texte (ex. un tracé GPX) : enregistré dans Téléchargements, puis menu de partage. */
+  @JavascriptInterface public boolean shareFile(String name, String mime, String text) {
+    if (Build.VERSION.SDK_INT < 29) return false;
+    try {
+      ContentValues v = new ContentValues(); v.put(MediaStore.MediaColumns.DISPLAY_NAME, name); v.put(MediaStore.MediaColumns.MIME_TYPE, mime); v.put(MediaStore.MediaColumns.RELATIVE_PATH, "Download/On fait quoi");
+      Uri u = a.getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v); if (u == null) return false;
+      try (OutputStream o = a.getContentResolver().openOutputStream(u)) { o.write(text.getBytes(java.nio.charset.StandardCharsets.UTF_8)); }
+      a.runOnUiThread(() -> { try { a.startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Envoyer le tracé")); } catch (Exception ignored) {} });
+      return true;
+    } catch (Exception e) { return false; }
+  }
 }

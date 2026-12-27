@@ -82,6 +82,9 @@ export class DB extends DurableObject {
       CREATE INDEX IF NOT EXISTS msgs_id ON msgs (grp, pair, id);
       CREATE TABLE IF NOT EXISTS media_meta (grp TEXT, id TEXT, mid TEXT, type TEXT, size INTEGER, parts INTEGER, ts INTEGER, done INTEGER, PRIMARY KEY (grp, id));
       CREATE TABLE IF NOT EXISTS media (grp TEXT, id TEXT, c INTEGER, data BLOB, PRIMARY KEY (grp, id, c));
+      CREATE TABLE IF NOT EXISTS run_tracks (grp TEXT, id TEXT, mid TEXT, body TEXT, at INTEGER, PRIMARY KEY (grp, id));
+      CREATE TABLE IF NOT EXISTS run_segs (grp TEXT, id TEXT, mid TEXT, body TEXT, at INTEGER, PRIMARY KEY (grp, id));
+      CREATE TABLE IF NOT EXISTS run_eff (grp TEXT, seg TEXT, run TEXT, mid TEXT, s REAL, d TEXT, PRIMARY KEY (grp, seg, run));
     `);
     this.vap = null;
   }
@@ -148,6 +151,7 @@ export class DB extends DurableObject {
       if (what === "ai") return await this.aiApi(req, a, b, c);
       if (what === "rtc") return await this.rtcApi(req, u, a, b, c);
       if (what === "loc") return await this.locApi(req, a, b);
+      if (what === "runs") return await this.runsApi(req, a, b, u);
       if (what === "og") return await this.ogApi(u);
       if (what === "dlink") return await this.dlinkApi(req, a, b);
       if (["crowd", "broken", "daily", "legend", "rx", "tour"].includes(what)) return await this.grpApi(req, what, a, b);
@@ -765,8 +769,68 @@ export class DB extends DurableObject {
     const until = Math.min(now + 7 * 864e5, Math.max(now + 60000, +b.until || now + 36e5));
     const first = !all[mid];
     all[mid] = { lat: Math.round(lat * 1e5) / 1e5, lon: Math.round(lon * 1e5) / 1e5, acc: Math.min(5000, Math.round(+b.acc || 0)), at: now, until };
+    // en pleine course (l'appli Android envoie la position toutes les 20 s, seulement si la personne a activé « En direct »)
+    if (b.run && +b.run.km >= 0 && +b.run.km < 300) all[mid].run = { km: Math.round(+b.run.km * 100) / 100, s: Math.max(0, Math.min(864e2, Math.round(+b.run.s || 0))), p: b.run.p ? 1 : 0 };
     this.kset(k, all);
     return json({ ok: true, first });
+  }
+
+  // ---------- 🏃 courses GPS : tracés partagés (départ et arrivée déjà retirés par l'appli), segments et classements ----------
+  segList(grp) {
+    const eff = {};
+    for (const r of this.all("SELECT seg, mid, run, MIN(s) AS s, d FROM run_eff WHERE grp = ? GROUP BY seg, mid ORDER BY s", grp)) (eff[r.seg] = eff[r.seg] || []).push({ mid: r.mid, s: r.s, d: r.d, run: r.run });
+    return this.all("SELECT id, mid, body FROM run_segs WHERE grp = ? ORDER BY at DESC", grp).map(r => Object.assign({ id: r.id, by: r.mid }, JSON.parse(r.body), { top: eff[r.id] || [] }));
+  }
+  async runsApi(req, grp, mid, u) {
+    if (!grp || !mid || !ID.test(grp) || !ID.test(mid)) return json({ error: "bad id" }, 400);
+    const bad = await this.need(grp, mid, req); if (bad) return bad;   // réservé aux membres connectés
+    if (req.method === "GET") {
+      const id = u.searchParams.get("id");
+      if (id) { const r = this.one("SELECT mid, body FROM run_tracks WHERE grp = ? AND id = ?", grp, id); return r ? json(Object.assign({ mid: r.mid }, JSON.parse(r.body))) : json({ error: "not found" }, 404); }
+      return json({ segs: this.segList(grp), shared: this.all("SELECT id FROM run_tracks WHERE grp = ? ORDER BY at DESC LIMIT 400", grp).map(r => r.id) });
+    }
+    if (req.method !== "POST") return json({ error: "method" }, 405);
+    let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    const poly = v => typeof v === "string" && v.length >= 4 && v.length <= 40000 && /^[\x3f-\x7e]+$/.test(v), day = v => /^\d{4}-\d{2}-\d{2}$/.test(v || "");
+    if (b && b.track) {
+      const t = b.track, id = String(t.id || "");
+      if (!ID.test(id) || !Array.isArray(t.p) || !t.p.length || t.p.length > 40 || !t.p.every(poly)) return json({ error: "bad" }, 400);
+      const cur = this.one("SELECT mid FROM run_tracks WHERE grp = ? AND id = ?", grp, id); if (cur && cur.mid !== mid) return json({ error: "not yours" }, 403);
+      const body = JSON.stringify({ p: t.p, sp: (Array.isArray(t.sp) ? t.sp : []).slice(0, 200).map(x => Math.round(+x || 0)) });
+      if (body.length > 90000) return json({ error: "too big" }, 413);
+      this.sql.exec("INSERT OR REPLACE INTO run_tracks (grp, id, mid, body, at) VALUES (?, ?, ?, ?, ?)", grp, id, mid, body, Date.now());
+      return json({ ok: true });
+    }
+    if (b && b.untrack) { this.sql.exec("DELETE FROM run_tracks WHERE grp = ? AND id = ? AND mid = ?", grp, String(b.untrack), mid); return json({ ok: true }); }
+    if (b && b.rundel) { this.sql.exec("DELETE FROM run_tracks WHERE grp = ? AND id = ? AND mid = ?", grp, String(b.rundel), mid); this.sql.exec("DELETE FROM run_eff WHERE grp = ? AND run = ? AND mid = ?", grp, String(b.rundel), mid); return json({ ok: true }); }
+    if (b && b.seg) {
+      const n = String(b.seg.n || "").trim().slice(0, 40), km = +b.seg.km;
+      if (n.length < 2 || !(km >= .2 && km <= 50) || !poly(b.seg.p)) return json({ error: "bad" }, 400);
+      if (this.one("SELECT COUNT(*) AS n FROM run_segs WHERE grp = ?", grp).n >= 60) return json({ error: "full" }, 409);
+      const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      this.sql.exec("INSERT INTO run_segs (grp, id, mid, body, at) VALUES (?, ?, ?, ?, ?)", grp, id, mid, JSON.stringify({ n, km: Math.round(km * 1000) / 1000, p: b.seg.p }), Date.now());
+      return json({ ok: true, id, segs: this.segList(grp) });
+    }
+    if (b && b.segdel) {
+      const id = String(b.segdel), s = this.one("SELECT mid FROM run_segs WHERE grp = ? AND id = ?", grp, id); if (!s) return json({ ok: true, segs: this.segList(grp) });
+      if (s.mid !== mid && !this.isLeader(grp, mid)) return json({ error: "not yours" }, 403);
+      this.sql.exec("DELETE FROM run_segs WHERE grp = ? AND id = ?", grp, id); this.sql.exec("DELETE FROM run_eff WHERE grp = ? AND seg = ?", grp, id);
+      return json({ ok: true, segs: this.segList(grp) });
+    }
+    if (b && Array.isArray(b.eff)) {
+      const firsts = [];
+      for (const e of b.eff.slice(0, 200)) {
+        const g = e && this.one("SELECT body FROM run_segs WHERE grp = ? AND id = ?", grp, String(e.seg || "")); if (!g || !ID.test(String(e.run || "")) || !day(e.d)) continue;
+        const G = JSON.parse(g.body), s = Math.round(+e.s * 10) / 10; if (!(s / G.km >= 130 && s < 6 * 3600)) continue;   // plus vite que 2:10/km : pas à pied
+        const top = this.one("SELECT mid, s FROM run_eff WHERE grp = ? AND seg = ? ORDER BY s LIMIT 1", grp, String(e.seg));
+        this.sql.exec("INSERT OR REPLACE INTO run_eff (grp, seg, run, mid, s, d) VALUES (?, ?, ?, ?, ?, ?)", grp, String(e.seg), String(e.run), mid, s, e.d);
+        if (top && top.mid !== mid && s < top.s) firsts.push({ n: G.n, s, old: top.mid });
+      }
+      // une seule annonce, seulement quand quelqu'un prend la 1re place à un autre
+      if (firsts.length && !b.quiet) { const f = firsts[0], t = `${Math.floor(f.s / 60)}:${String(Math.floor(f.s % 60)).padStart(2, "0")}`; this.ctx.waitUntil(this.discordFeed(grp, `🏁 **${this.nameOf(grp, mid)}** prend la 1re place sur « ${f.n} » en ${t}, devant ${this.nameOf(grp, f.old)} !`).catch(() => null)); }
+      return json({ ok: true, firsts, segs: this.segList(grp) });
+    }
+    return json({ error: "bad" }, 400);
   }
 
   // ---------- IA Gemini du groupe : la clé reste sur le serveur, l'appli passe par ici ----------
