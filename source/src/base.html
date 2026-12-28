@@ -2749,7 +2749,7 @@ async function finish() {
     const rd = readiness(mid); if (rd) l.ready = { [mid]: rd.score };
     if (d.startAt && !d.late) {   // y compris une séance finie après minuit
       const mn = Math.round((Date.now() - d.startAt) / 60000); if (mn >= 5 && mn <= 300) l.dur = { [mid]: mn }; }
-    state.logs.push(l); made.push(l);
+    fixGainage(l); state.logs.push(l); made.push(l);
   }
   state.logs.sort((a, b) => a.ts - b.ts);
   made.forEach(l => announceLog(l, prs[Object.keys(l.entries)[0]] || []));

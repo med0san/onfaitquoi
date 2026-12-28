@@ -68,7 +68,7 @@ function startLive() {
 function mergeLogs(logs) {
   const ids = new Set(state.logs.map(l => l.id)), del = new Set(state.deleted);
   let n = 0;
-  for (const l of logs || []) { if (!l || !l.id || ids.has(l.id) || del.has(l.id)) continue; state.logs.push(l); ids.add(l.id); n++; }
+  for (const l of logs || []) { if (!l || !l.id || ids.has(l.id) || del.has(l.id)) continue; fixGainage(l); state.logs.push(l); ids.add(l.id); n++; }
   if (n) state.logs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
   return n;
 }

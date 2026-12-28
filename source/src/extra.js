@@ -5,6 +5,7 @@
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 87, d: "28 déc.", t: "Records corrigés", items: ["🐛 Abdos d'hier : tes secondes de gainage étaient comptées en relevés de jambes. Elles sont remises au bon endroit, et les faux records sont retirés"] },
   { v: 86, d: "28 déc.", t: "Valider sa séance : corrigé", items: ["🐛 « Terminer la séance » ne répondait plus si ta séance Abdos était ouverte avant la mise à jour d'hier. Tes séries sont gardées et remises sur le bon exercice", "🌙 Passé minuit, ta séance du soir disparaissait et tu ne pouvais plus la valider. Elle est maintenant proposée en haut de Séance, et elle compte pour le bon jour", "☀️ Oublié de la noter hier soir ? C'est proposé jusqu'à midi", "📝 Tu peux aussi noter tes vraies séries d'un jour passé (Suivi › touche le jour), jusqu'à 7 jours en arrière", "🏋️ Roue abdominale, relevés de jambes et crunch à la poulie retirés de toutes les séances (pas à Fitness Park), remplacés par les machines à abdos"] },
   { v: 85, d: "28 déc.", t: "Course GPS retirée", items: ["↩️ La course GPS, les segments et le suivi en direct sont retirés. Pour courir, garde Strava : tes courses arrivent toujours dans l'appli par Santé Connect (Android)", "🐛 Un succès secret ne remplace plus la fenêtre que tu as ouverte"] },
   { v: 83, d: "27 déc.", t: "Abdos adaptés à Fitness Park", items: ["🏋️ Crunch à la poulie haute remplacé par la machine totale abdominale Technogym", "🚫 Relevés de jambes et roue abdominale retirés des Abdos (pas dans la salle)"] },

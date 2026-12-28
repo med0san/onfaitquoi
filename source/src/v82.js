@@ -86,6 +86,7 @@ function v82Act(act, b) {
 registerCustom(state.customSess, state.me);
 mixRegister();
 try { draftFit(); } catch (e) { console.error(e); }
+try { if (state.logs.filter(fixGainage).length) { save(true); schedulePush(1500); } } catch (e) { console.error(e); }
 // séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
 if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
 // la course GPS (v84) a été retirée : on arrête un enregistrement resté actif et on efface ses restes sur ce téléphone

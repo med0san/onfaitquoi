@@ -75,6 +75,10 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v87 (28 déc.)
+- `fixGainage` (`src/v87.js`) : corrige les séances Abdos des 27 et 28 déc. où le gainage était rangé en relevés de jambes. Appliqué au lancement, à la réception et à l'enregistrement.
+- Serveur : `progdiag&mid=&day=` lit le détail d'une séance (lecture seule).
+
 ## v86 (28 déc.) : après minuit
 - `src/v86.js` : `lateDay()` (séance prévue hier, pas notée, de minuit à midi), `lateCard()`, `draft.late` = séance d'un jour passé qu'on note (pas de chrono, pas d'annonce « est à la salle »). `quickSheet(day)` demande le jour.
 - Exercices absents de la salle : `EX[id].nogym` (roue, relevés de jambes, crunch poulie). Plus dans les séances ni proposés, gardés pour l'historique et les séances sur mesure qui les ont déjà.

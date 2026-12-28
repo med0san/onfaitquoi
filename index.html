@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:86-->
+<!--ofq-build:87-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1324,7 +1324,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 86;
+const BUILD = 87;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -2994,7 +2994,7 @@ function startLive() {
 function mergeLogs(logs) {
   const ids = new Set(state.logs.map(l => l.id)), del = new Set(state.deleted);
   let n = 0;
-  for (const l of logs || []) { if (!l || !l.id || ids.has(l.id) || del.has(l.id)) continue; state.logs.push(l); ids.add(l.id); n++; }
+  for (const l of logs || []) { if (!l || !l.id || ids.has(l.id) || del.has(l.id)) continue; fixGainage(l); state.logs.push(l); ids.add(l.id); n++; }
   if (n) state.logs.sort((a, b) => (a.ts || 0) - (b.ts || 0));
   return n;
 }
@@ -4719,6 +4719,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 87, d: "28 déc.", t: "Records corrigés", items: ["🐛 Abdos d'hier : tes secondes de gainage étaient comptées en relevés de jambes. Elles sont remises au bon endroit, et les faux records sont retirés"] },
   { v: 86, d: "28 déc.", t: "Valider sa séance : corrigé", items: ["🐛 « Terminer la séance » ne répondait plus si ta séance Abdos était ouverte avant la mise à jour d'hier. Tes séries sont gardées et remises sur le bon exercice", "🌙 Passé minuit, ta séance du soir disparaissait et tu ne pouvais plus la valider. Elle est maintenant proposée en haut de Séance, et elle compte pour le bon jour", "☀️ Oublié de la noter hier soir ? C'est proposé jusqu'à midi", "📝 Tu peux aussi noter tes vraies séries d'un jour passé (Suivi › touche le jour), jusqu'à 7 jours en arrière", "🏋️ Roue abdominale, relevés de jambes et crunch à la poulie retirés de toutes les séances (pas à Fitness Park), remplacés par les machines à abdos"] },
   { v: 85, d: "28 déc.", t: "Course GPS retirée", items: ["↩️ La course GPS, les segments et le suivi en direct sont retirés. Pour courir, garde Strava : tes courses arrivent toujours dans l'appli par Santé Connect (Android)", "🐛 Un succès secret ne remplace plus la fenêtre que tu as ouverte"] },
   { v: 83, d: "27 déc.", t: "Abdos adaptés à Fitness Park", items: ["🏋️ Crunch à la poulie haute remplacé par la machine totale abdominale Technogym", "🚫 Relevés de jambes et roue abdominale retirés des Abdos (pas dans la salle)"] },
@@ -12462,6 +12463,23 @@ let bugAt = 0;
 function bugToast(e) { const m = String(e && (e.message || e) || ""); if (!m || /ResizeObserver|Script error|Load failed|Failed to fetch|NetworkError|aborted/i.test(m) || Date.now() - bugAt < 4000) return; bugAt = Date.now(); console.error(e); toast(`😬 Bug : fais une capture pour Med (v${BUILD} · ${m.slice(0, 90)})`); }
 
 /* =================================================================
+   v87 : séances Abdos du 27 déc. — gainage rangé par erreur dans « relevés de jambes »
+   La v83 a remplacé l'exercice n° 3 (relevés de jambes) par le gainage en pleine séance ; la v86 a cru que les secondes
+   notées après étaient des relevés. Même correction sur tous les téléphones (une séance déjà reçue n'est jamais remplacée).
+   ================================================================= */
+function fixGainage(l) {
+  if (!l || l.sessionId !== "absA" || !(l.date === "2026-12-27" || l.date === "2026-12-28")) return false; let ch = false;
+  for (const [mid, e] of Object.entries(l.entries || {})) {
+    const r = e && e.releves_jambes; if (!Array.isArray(r) || !r.length || !r.every(s => s && !(num(s.kg) > 0) && num(s.reps) >= 30)) continue;   // 30 et plus sans charge : ce sont des secondes
+    const g = Array.isArray(e.gainage) ? e.gainage : [];
+    // la 1re série avait été notée avant la mise à jour, puis ressaisie : on ne la compte pas deux fois
+    e.gainage = g.length === 1 && num(g[0].reps) === num(r[0].reps) ? r : g.concat(r); delete e.releves_jambes;
+    if (l.prs && Array.isArray(l.prs[mid])) l.prs[mid] = l.prs[mid].filter(x => x !== "releves_jambes"); ch = true;
+  }
+  return ch;
+}
+
+/* =================================================================
    v82 : plusieurs séances ratées → une seule séance « tout-en-un »
    state.mix = { d, sids, full, items } : la séance fabriquée, retrouvée à la réouverture
    ================================================================= */
@@ -12549,6 +12567,7 @@ function v82Act(act, b) {
 registerCustom(state.customSess, state.me);
 mixRegister();
 try { draftFit(); } catch (e) { console.error(e); }
+try { if (state.logs.filter(fixGainage).length) { save(true); schedulePush(1500); } } catch (e) { console.error(e); }
 // séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
 if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
 // la course GPS (v84) a été retirée : on arrête un enregistrement resté actif et on efface ses restes sur ce téléphone
@@ -12956,7 +12975,7 @@ async function finish() {
     const rd = readiness(mid); if (rd) l.ready = { [mid]: rd.score };
     if (d.startAt && !d.late) {   // y compris une séance finie après minuit
       const mn = Math.round((Date.now() - d.startAt) / 60000); if (mn >= 5 && mn <= 300) l.dur = { [mid]: mn }; }
-    state.logs.push(l); made.push(l);
+    fixGainage(l); state.logs.push(l); made.push(l);
   }
   state.logs.sort((a, b) => a.ts - b.ts);
   made.forEach(l => announceLog(l, prs[Object.keys(l.entries)[0]] || []));
@@ -13029,6 +13048,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:86-->
+<!--ofq-end:87-->
 </body>
 </html>
