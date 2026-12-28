@@ -242,7 +242,7 @@ const hurtBad = (id, h) => { h = h || hurtOn(); const e = EX[id]; return !!(h &&
 const hurtNames = h => h.z.map(z => HURT[z][0].toLowerCase()).join(", ");
 // remplaçant sans douleur : même geste d'abord, sinon même muscle principal
 function hurtAlt(id, used, m) {
-  const e = EX[id], main = Object.entries(exMus(id)).filter(x => x[1] >= 1).map(x => x[0]), ok = x => x !== id && !used.includes(x) && EX[x] && !hurtBad(x) && (isStreet(m) ? hasReq(m, EX[x]) && (EX[x].street || EX[x].k === "time") : !EX[x].street);
+  const e = EX[id], main = Object.entries(exMus(id)).filter(x => x[1] >= 1).map(x => x[0]), ok = x => x !== id && !used.includes(x) && EX[x] && !EX[x].nogym && !hurtBad(x) && (isStreet(m) ? hasReq(m, EX[x]) && (EX[x].street || EX[x].k === "time") : !EX[x].street);
   const same = (GROUPS[e.g] || []).filter(ok); if (same.length) return same.sort((a, b) => (EX[b].k === "mach") - (EX[a].k === "mach"))[0];
   const L = Object.keys(EX).filter(ok).map(x => [x, main.filter(k => exMus(x)[k] >= 1).length]).filter(x => x[1]);
   return L.length ? L.sort((a, b) => b[1] - a[1] || (EX[b[0]].k === "mach") - (EX[a[0]].k === "mach"))[0][0] : null;

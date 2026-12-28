@@ -63,6 +63,8 @@ const FAQ = [
     a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
   { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
     a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
+  { q: "Valider ma séance après minuit, ou celle d'hier", k: "minuit hier soir tard valider oublie noter veille nuit", go: "seance",
+    a: ["De minuit à midi, l'écran <b>Séance</b> propose en haut ta séance de la veille : <b>✅ Je l'ai faite</b> ou <b>Noter mes séries</b>. Elle compte pour le bon jour.", "Plus tard : onglet <b>Suivi</b>, touche le jour concerné › <b>Noter mes séries</b> (jusqu'à 7 jours en arrière)."] },
   { q: "J'ai raté plusieurs séances", k: "rate skip seances ratees rattraper tout en une manque retard absence", go: "seance",
     a: ["Dès <b>2 séances ratées</b> sur les 7 derniers jours, l'écran Séance propose <b>Oui, tout en une</b>.", "<b>L'essentiel</b> garde les gros mouvements de chaque séance avec moins de séries. <b>Vraiment tout</b> garde tous les exercices (proposé si ça tient en 3 h).", "Tu peux aussi n'en rattraper qu'une. Les vacances ne comptent pas comme ratées."] },
   { q: "J'ai mal : adapter ma séance (mode blessure)", k: "blessure mal douleur epaule genou dos coude poignet hanche cheville blesse adapter", go: "seance",

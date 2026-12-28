@@ -75,6 +75,13 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v86 (28 déc.) : après minuit
+- `src/v86.js` : `lateDay()` (séance prévue hier, pas notée, de minuit à midi), `lateCard()`, `draft.late` = séance d'un jour passé qu'on note (pas de chrono, pas d'annonce « est à la salle »). `quickSheet(day)` demande le jour.
+- Exercices absents de la salle : `EX[id].nogym` (roue, relevés de jambes, crunch poulie). Plus dans les séances ni proposés, gardés pour l'historique et les séances sur mesure qui les ont déjà.
+- **Changer le nombre ou l'ordre des exercices d'une séance** : les séances déjà ouvertes rangent les séries par numéro. `draft.base` garde la liste d'origine et `draftFit()` (au lancement et dans `finish`) remet les séries sur le bon exercice. Sans ça, « Terminer la séance » plantait en silence (v83 → v85).
+- Un bouton qui plante affiche maintenant un message (`bugToast`).
+- Test : `v86.mjs` (vrais appuis, avant et après minuit).
+
 ## v85 (28 déc.) : course GPS retirée
 - La v84 (course GPS, segments, direct, appli Android v23) a été retirée à la demande de Med. Le code complet reste dans l'historique Git (commit c01e362).
 - Appli Android v24 = v22 + protection quand Android tue l'affichage (`onRenderProcessGone`), sans permission de localisation. Le bandeau d'installation ne s'affiche que chez ceux qui ont la v23 (`apkBanner`).

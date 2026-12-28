@@ -85,6 +85,7 @@ function v82Act(act, b) {
    Avant, l'appel était dans features.js : il échouait en silence (CS_MAX n'existe qu'à partir de v75.js). */
 registerCustom(state.customSess, state.me);
 mixRegister();
+try { draftFit(); } catch (e) { console.error(e); }
 // séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
 if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
 // la course GPS (v84) a été retirée : on arrête un enregistrement resté actif et on efface ses restes sur ce téléphone

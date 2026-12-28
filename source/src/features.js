@@ -115,7 +115,7 @@ function customSheet(editId) {
     <b class="small" style="display:block;margin-top:14px">Ajouter des exercices</b>
     <input type="search" class="input" id="cs-q" placeholder="Chercher une machine, un exercice…" style="margin-top:8px" autocomplete="off">
     <div class="chr-pre cs-zones" style="justify-content:flex-start">${CS_ZONES.map(([z, l], i) => `<button type="button" data-cs="zone" data-z="${z}" aria-pressed="${i === 0}">${l}</button>`).join("")}</div>
-    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n + " " + (e.m || "")))}" data-z="${csZone(e)}" data-k="${csIsMach(e) ? 1 : 0}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span>${CS_KIND[e.k] ? `<small class="cs-k">${CS_KIND[e.k]}</small>` : ""}</label>`).join("")}</div>
+    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([id, e]) => !e.street && (!e.nogym || ex.includes(id))).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n + " " + (e.m || "")))}" data-z="${csZone(e)}" data-k="${csIsMach(e) ? 1 : 0}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span>${CS_KIND[e.k] ? `<small class="cs-k">${CS_KIND[e.k]}</small>` : ""}</label>`).join("")}</div>
     <p class="xs muted" style="margin-top:6px">${CS_MAX} exercices max. Le premier est fait en lourd (échauffement proposé). La charge est facultative : vide, l'appli te conseille d'après tes séances.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="cssave" data-id="${esc(editId || "")}">Enregistrer</button>${editId ? `<button type="button" class="btn ghost" data-act="csdel" data-id="${esc(editId)}">Supprimer</button>` : ""}<button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
@@ -161,7 +161,7 @@ function missedSession() {
 }
 function adaptCard() {
   const d = state.draft, ms = missedSession(), tk = todayKey();
-  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid] || d.sessionId === "mix" || skipped().length > 1) return "";
+  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid] || d.sessionId === "mix" || lateDay() || skipped().length > 1) return "";
   const today = planned();
   return `<div class="card adapt"><p class="small"><b>🔁 Tu as raté ${esc(SESSIONS[ms.sid].name)} ${esc(longDate(ms.k).split(" ")[0])}.</b> On la fait aujourd'hui${today && SESSIONS[today] ? ` à la place de ${esc(SESSIONS[today].name)}` : ""} ? Le reste de la semaine suit.</p>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button>${today && today !== ms.sid && skipped().length ? `<button type="button" class="btn ghost sm" data-act="mix">Les deux en une</button>` : ""}<button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;

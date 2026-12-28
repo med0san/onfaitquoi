@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:85-->
+<!--ofq-build:86-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -1324,7 +1324,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 85;
+const BUILD = 86;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1408,19 +1408,21 @@ const EX = {
   crunch_machine:  { n: "Crunch machine", m: "Abdos", g: "abs", k: "mach", r: .25, tip: "Enroule le dos, souffle en descendant, ne tire pas avec les bras." }
 };
 const GROUPS = {};
-for (const [id, e] of Object.entries(EX)) (GROUPS[e.g] = GROUPS[e.g] || []).push(id);
+// pas à Fitness Park Villepinte (Med, 27 déc.) : plus dans les séances ni proposés, mais gardés pour l'historique
+["crunch_poulie", "releves_jambes", "ab_wheel"].forEach(id => { EX[id].nogym = 1; });
+for (const [id, e] of Object.entries(EX)) if (!e.nogym) (GROUPS[e.g] = GROUPS[e.g] || []).push(id);
 
 /* =================================================================
    SÉANCES — 6 jours, repos le lundi. Push / Pull / Jambes, deux fois.
    [exercice, "main" (lourd) | "acc" (complément), réservé à : "pdm" | "seche"]
    ================================================================= */
 const SESSIONS = {
-  pushA: { name: "Push A", short: "PA", focus: "Pecs, épaules, triceps · lourd", items: [["dc_barre","main"],["dev_mil_halt","main"],["dci_halt","acc"],["elev_lat_halt","acc"],["pec_deck","acc","pdm"],["ext_tri_poulie","acc"],["crunch_poulie","acc"]] },
-  pullA: { name: "Pull A", short: "TA", focus: "Dos, arrière d'épaules, biceps · lourd", items: [["tractions","main"],["rowing_barre","main"],["rowing_poulie","acc"],["face_pull","acc"],["curl_incline","acc"],["curl_marteau","acc","pdm"],["releves_jambes","acc"]] },
+  pushA: { name: "Push A", short: "PA", focus: "Pecs, épaules, triceps · lourd", items: [["dc_barre","main"],["dev_mil_halt","main"],["dci_halt","acc"],["elev_lat_halt","acc"],["pec_deck","acc","pdm"],["ext_tri_poulie","acc"],["abs_techno","acc"]] },
+  pullA: { name: "Pull A", short: "TA", focus: "Dos, arrière d'épaules, biceps · lourd", items: [["tractions","main"],["rowing_barre","main"],["rowing_poulie","acc"],["face_pull","acc"],["curl_incline","acc"],["curl_marteau","acc","pdm"],["crunch_machine","acc"]] },
   legsA: { name: "Jambes A", short: "JA", focus: "Quadris, ischios, mollets", items: [["squat_barre","main"],["presse","acc"],["leg_ext","acc"],["leg_curl_all","acc"],["fentes_march","acc","seche"],["mollets_debout","acc"],["gainage","acc"]] },
-  pushB: { name: "Push B", short: "PB", focus: "Haut des pecs, épaules · volume", items: [["dci_smith","main"],["dev_machine","main"],["dc_halt","acc"],["elev_lat_poulie","acc"],["ecarte_poulie","acc","pdm"],["ext_nuque","acc"],["dips","acc","pdm"],["ab_wheel","acc"]] },
-  pullB: { name: "Pull B", short: "TB", focus: "Largeur du dos, biceps · volume", items: [["tirage_vert","main"],["rowing_halt","main"],["tirage_serre","acc"],["oiseau_machine","acc"],["curl_ez","acc"],["curl_marteau","acc"],["curl_poulie","acc","pdm"],["crunch_poulie","acc"]] },
-  legsB: { name: "Jambes B", short: "JB", focus: "Fessiers, ischios, mollets", items: [["sdt_roumain","main"],["hip_thrust","main"],["fentes_bulg","acc"],["leg_curl_assis","acc"],["abducteurs","acc","seche"],["hack_squat","acc","pdm"],["mollets_assis","acc"],["releves_jambes","acc"]] }
+  pushB: { name: "Push B", short: "PB", focus: "Haut des pecs, épaules · volume", items: [["dci_smith","main"],["dev_machine","main"],["dc_halt","acc"],["elev_lat_poulie","acc"],["ecarte_poulie","acc","pdm"],["ext_nuque","acc"],["dips","acc","pdm"],["crunch_machine","acc"]] },
+  pullB: { name: "Pull B", short: "TB", focus: "Largeur du dos, biceps · volume", items: [["tirage_vert","main"],["rowing_halt","main"],["tirage_serre","acc"],["oiseau_machine","acc"],["curl_ez","acc"],["curl_marteau","acc"],["curl_poulie","acc","pdm"],["abs_techno","acc"]] },
+  legsB: { name: "Jambes B", short: "JB", focus: "Fessiers, ischios, mollets", items: [["sdt_roumain","main"],["hip_thrust","main"],["fentes_bulg","acc"],["leg_curl_assis","acc"],["abducteurs","acc","seche"],["hack_squat","acc","pdm"],["mollets_assis","acc"],["crunch_machine","acc"]] }
 };
 /* getDay(): 0 dimanche … 6 samedi */
 const WEEK = { 0: "legsB", 1: null, 2: "pushA", 3: "pullA", 4: "legsA", 5: "pushB", 6: "pullB" };
@@ -1605,7 +1607,7 @@ function logsOn(k) {
 function doneToday() { return logsOn(todayKey()).some(l => l.entries && l.entries[state.me]); }
 function newDraft(sid, date) {
   date = date || todayKey();
-  state.draft = { date, sessionId: sid, swaps: {}, sets: {} }; if (date === todayKey()) hurtApply(state.draft); return state.draft;
+  state.draft = { date, sessionId: sid, swaps: {}, sets: {}, base: SESSIONS[sid].items.map(i => i[0]) }; if (date === todayKey()) hurtApply(state.draft); return state.draft;
 }
 function slotEx(d, i) { return d.swaps[i] || resolveEx(SESSIONS[d.sessionId].items[i][0], state.me); }
 function getSets(mid, i, n) {
@@ -1617,6 +1619,7 @@ function getSets(mid, i, n) {
 }
 function draftHasData(d = state.draft) {
   if (!d) return false;
+  if (d.more && Object.values(d.more).some(o => Object.keys(o).length)) return true;
   for (const e of Object.values(d.sets)) for (const a of Object.values(e)) if (a.some(s => s.done || s.reps || s.kg)) return true;
   return false;
 }
@@ -1802,7 +1805,8 @@ function viewSeance() {
   if (nReq) h += `<button type="button" class="ghost-pill on" data-act="goreq"><span>👑</span><span><b>${nReq} demande${nReq > 1 ? "s" : ""}</b> pour rejoindre le groupe</span><span class="gp-x">Voir</span></button>`;
   // séance d'un autre jour pas enregistrée
   if (state.draft && state.draft.date !== tk) {
-    if (draftHasData()) h += `<div class="card warn"><h3>Séance du ${esc(shortDate(state.draft.date))} pas enregistrée</h3><p class="small muted" style="margin-top:4px">${esc(SESSIONS[state.draft.sessionId].name)} : des séries sont notées.</p>
+    if (draftLate()) h += lateHead();
+    else if (draftHasData()) h += `<div class="card warn"><h3>Séance du ${esc(shortDate(state.draft.date))} pas enregistrée</h3><p class="small muted" style="margin-top:4px">${esc(SESSIONS[state.draft.sessionId].name)} : des séries sont notées.</p>
       <div class="grid2" style="margin-top:12px"><button type="button" class="btn primary sm" data-act="finish">L'enregistrer</button><button type="button" class="btn ghost sm" data-act="dropdraft">L'abandonner</button></div></div>`;
     else state.draft = null;
   }
@@ -1812,7 +1816,7 @@ function viewSeance() {
   // v80 : la séance d'abord. En haut, seulement ce qui concerne maintenant ; le reste passe sous la séance.
   h += guideCard() + hrCard() + duoCard() + weekStrip();
   const busy = !!state.draft && state.draft.date === tk && draftHasData(), under = () => busy ? "" : `<section class="under">${feedHTML(3)}${begCard()}${recoveryCard()}${meteoCard()}${tipCard()}</section>`;
-  if (!busy) h += mixCard() + (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
+  if (!busy) h += (lateCard() || mixCard()) + (doneToday() && state.draft && state.draft.date === tk ? aiCoachCard() + sessStoryCard() : "") + coachWeekCard() + mateCard() + beatCard();
 
   const sid = state.draft ? state.draft.sessionId : planned();
   if (!state.draft || state.draft.date === tk) {
@@ -1968,8 +1972,8 @@ function viewJours() {
       ${s.items.map(([e0, slot, only]) => { const e = resolveEx(e0, wm ? wm.id : undefined); return `<div class="line" role="button" tabindex="0" data-act="tuto" data-id="${e}" style="cursor:pointer"><span>▶ ${esc(EX[e].n)}</span><span>${only ? `<span class="tag bonus">${only === "pdm" ? "masse" : "sèche"}</span>` : `<span class="tag ${slot === "main" ? "main" : ""}">${slot === "main" ? "lourd" : "compl."}</span>`}</span></div>`; }).join("")}</div></details>`;
   });
   const byM = {};
-  Object.entries(EX).forEach(([id, e]) => { const k = e.m.split(" / ")[0].replace(/ \(.*\)/, ""); (byM[k] = byM[k] || []).push(id); });
-  h += `<h2>Tous les tutos</h2><p class="muted small" style="margin-top:-4px">${Object.keys(EX).length} exercices filmés avec de vraies personnes sur les vraies machines. Touche-en un pour la vidéo, les consignes et les erreurs à éviter.</p>`;
+  Object.entries(EX).filter(([, e]) => !e.nogym).forEach(([id, e]) => { const k = e.m.split(" / ")[0].replace(/ \(.*\)/, ""); (byM[k] = byM[k] || []).push(id); });
+  h += `<h2>Tous les tutos</h2><p class="muted small" style="margin-top:-4px">${Object.values(EX).filter(e => !e.nogym).length} exercices filmés avec de vraies personnes sur les vraies machines. Touche-en un pour la vidéo, les consignes et les erreurs à éviter.</p>`;
   Object.entries(byM).forEach(([k, ids]) => { h += `<details class="acc"><summary><span><b>${esc(k)}</b> <span class="muted small">· ${ids.length}</span></span></summary><div class="body"><div class="lib">${ids.map(id => `<button type="button" class="tuto-alt" data-act="tuto" data-id="${id}">${exThumb(id)}<span>${esc(EX[id].n)}</span></button>`).join("")}</div></div></details>`; });
   h += `<div class="card"><h3>Sèche et prise de masse : ce qui change</h3>
     <div class="line"><span>Gros mouvements</span><span>sèche 3×6-8 · masse 4×6-8</span></div>
@@ -2024,7 +2028,7 @@ function dayDetail(k) {
   h += `<p class="muted" style="margin-top:4px">${k < tk && k >= state.start ? `<b style="color:var(--red)">Séance ratée</b> · ` : ""}${esc(s.name)} · ${esc(s.focus)}</p>`;
   h += s.items.map(([e, slot, only]) => `<div class="line" role="button" tabindex="0" data-act="tuto" data-id="${e}" style="cursor:pointer"><span>▶ ${esc(EX[e].n)}</span><span>${only ? (only === "pdm" ? "bonus masse" : "bonus sèche") : slot === "main" ? "lourd" : "compl."}</span></div>`).join("");
   const meMiss = state.me && state.me !== "all" && dayStatus(k, state.me) === "miss";
-  h += `<div class="acts">${meMiss ? `<button type="button" class="btn primary" data-act="bf" data-k="${k}">Je l'ai faite, mais pas notée</button>` : ""}${k === tk || k > tk ? `<button type="button" class="btn primary" data-act="dothis" data-sid="${sid}">Faire cette séance aujourd'hui</button>` : ""}<button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+  h += `<div class="acts">${meMiss ? `<button type="button" class="btn primary" data-act="bf" data-k="${k}">Je l'ai faite, mais pas notée</button>${k >= dKey(addDays(new Date(), -7)) ? `<button type="button" class="btn ghost" data-act="lateset" data-k="${k}">Noter mes séries</button>` : ""}` : ""}${k === tk || k > tk ? `<button type="button" class="btn primary" data-act="dothis" data-sid="${sid}">Faire cette séance aujourd'hui</button>` : ""}<button type="button" class="btn ghost" data-close>Fermer</button></div>`;
   return h;
 }
 
@@ -2724,7 +2728,7 @@ const GUIDE = {
 const TUTO_DEF = { fs: 1, lfs: 1, kx: 0, ax: 0, fs2: 1 };
 const tutoCache = {};
 // v77 : les nouvelles machines reprennent le geste le plus proche
-Object.assign(ANIM, { adducteurs: ANIM.abducteurs, glute_machine: ANIM.kickback, curl_machine: ANIM.curl_incline, tri_machine: ANIM.ext_tri_poulie, dips_machine: ANIM.dips, rowing_t: ANIM.rowing_barre, lombaires_mach: ANIM.hyperext, crunch_machine: ANIM.crunch_poulie });
+Object.assign(ANIM, { adducteurs: ANIM.abducteurs, glute_machine: ANIM.kickback, curl_machine: ANIM.curl_incline, tri_machine: ANIM.ext_tri_poulie, dips_machine: ANIM.dips, rowing_t: ANIM.rowing_barre, lombaires_mach: ANIM.hyperext, crunch_machine: ANIM.crunch_poulie, abs_techno: ANIM.crunch_poulie });
 function tutoNorm(id) {
   if (tutoCache[id]) return tutoCache[id];
   const a = ANIM[id]; if (!a) return null;
@@ -4715,6 +4719,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 86, d: "28 déc.", t: "Valider sa séance : corrigé", items: ["🐛 « Terminer la séance » ne répondait plus si ta séance Abdos était ouverte avant la mise à jour d'hier. Tes séries sont gardées et remises sur le bon exercice", "🌙 Passé minuit, ta séance du soir disparaissait et tu ne pouvais plus la valider. Elle est maintenant proposée en haut de Séance, et elle compte pour le bon jour", "☀️ Oublié de la noter hier soir ? C'est proposé jusqu'à midi", "📝 Tu peux aussi noter tes vraies séries d'un jour passé (Suivi › touche le jour), jusqu'à 7 jours en arrière", "🏋️ Roue abdominale, relevés de jambes et crunch à la poulie retirés de toutes les séances (pas à Fitness Park), remplacés par les machines à abdos"] },
   { v: 85, d: "28 déc.", t: "Course GPS retirée", items: ["↩️ La course GPS, les segments et le suivi en direct sont retirés. Pour courir, garde Strava : tes courses arrivent toujours dans l'appli par Santé Connect (Android)", "🐛 Un succès secret ne remplace plus la fenêtre que tu as ouverte"] },
   { v: 83, d: "27 déc.", t: "Abdos adaptés à Fitness Park", items: ["🏋️ Crunch à la poulie haute remplacé par la machine totale abdominale Technogym", "🚫 Relevés de jambes et roue abdominale retirés des Abdos (pas dans la salle)"] },
   { v: 82, d: "24 déc.", t: "Tout rattraper en une séance", items: ["🔁 Tu as raté plusieurs séances ? L'appli te propose de tout faire en une seule", "⚡ L'essentiel : les gros mouvements de chaque séance, avec moins de séries", "🏋️ Ou vraiment tout, sans les doublons, avec le temps que ça prend", "📅 Proposé aussi les jours de repos, et pour les séances ratées de la semaine d'avant", "✅ Une fois faite, les séances rattrapées ne te sont plus proposées", "🐛 Nouveau membre : les séances des potes s'affichent tout de suite à la première connexion"] },
@@ -5786,7 +5791,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || v86Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7028,7 +7033,7 @@ function customSheet(editId) {
     <b class="small" style="display:block;margin-top:14px">Ajouter des exercices</b>
     <input type="search" class="input" id="cs-q" placeholder="Chercher une machine, un exercice…" style="margin-top:8px" autocomplete="off">
     <div class="chr-pre cs-zones" style="justify-content:flex-start">${CS_ZONES.map(([z, l], i) => `<button type="button" data-cs="zone" data-z="${z}" aria-pressed="${i === 0}">${l}</button>`).join("")}</div>
-    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([, e]) => !e.street).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n + " " + (e.m || "")))}" data-z="${csZone(e)}" data-k="${csIsMach(e) ? 1 : 0}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span>${CS_KIND[e.k] ? `<small class="cs-k">${CS_KIND[e.k]}</small>` : ""}</label>`).join("")}</div>
+    <div class="cs-list" id="cs-list">${Object.entries(EX).filter(([id, e]) => !e.street && (!e.nogym || ex.includes(id))).sort((a, b) => a[1].n.localeCompare(b[1].n)).map(([id, e]) => `<label class="cs-it" data-n="${esc(faqNorm(e.n + " " + (e.m || "")))}" data-z="${csZone(e)}" data-k="${csIsMach(e) ? 1 : 0}"><input type="checkbox" value="${esc(id)}"${sel.has(id) ? " checked" : ""}><span>${esc(e.n)}</span>${CS_KIND[e.k] ? `<small class="cs-k">${CS_KIND[e.k]}</small>` : ""}</label>`).join("")}</div>
     <p class="xs muted" style="margin-top:6px">${CS_MAX} exercices max. Le premier est fait en lourd (échauffement proposé). La charge est facultative : vide, l'appli te conseille d'après tes séances.</p>
     <div class="acts"><button type="button" class="btn primary" data-act="cssave" data-id="${esc(editId || "")}">Enregistrer</button>${editId ? `<button type="button" class="btn ghost" data-act="csdel" data-id="${esc(editId)}">Supprimer</button>` : ""}<button type="button" class="btn ghost" data-close>Annuler</button></div>`;
 }
@@ -7074,7 +7079,7 @@ function missedSession() {
 }
 function adaptCard() {
   const d = state.draft, ms = missedSession(), tk = todayKey();
-  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid] || d.sessionId === "mix" || skipped().length > 1) return "";
+  if (!ms || !d || d.date !== tk || draftHasData() || d.sessionId === ms.sid || state.adaptSkip === tk || !SESSIONS[ms.sid] || d.sessionId === "mix" || lateDay() || skipped().length > 1) return "";
   const today = planned();
   return `<div class="card adapt"><p class="small"><b>🔁 Tu as raté ${esc(SESSIONS[ms.sid].name)} ${esc(longDate(ms.k).split(" ")[0])}.</b> On la fait aujourd'hui${today && SESSIONS[today] ? ` à la place de ${esc(SESSIONS[today].name)}` : ""} ? Le reste de la semaine suit.</p>
     <div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button type="button" class="btn primary sm" data-act="adapt" data-v="${esc(ms.sid)}">Oui, rattraper</button>${today && today !== ms.sid && skipped().length ? `<button type="button" class="btn ghost sm" data-act="mix">Les deux en une</button>` : ""}<button type="button" class="btn ghost sm" data-act="adaptno">Non, garder</button></div></div>`;
@@ -7807,6 +7812,8 @@ const FAQ = [
     a: ["Séance › bouton <b>📈 Max</b>.", "Choisis un exercice : l'appli estime ton max d'après tes meilleures séries et donne les charges de 50 à 95 %.", "Tu peux aussi taper une série (ex. 80 kg × 6)."] },
   { q: "Régler le temps de repos", k: "repos pause temps entre series minuteur regler", go: "seance",
     a: ["Sous chaque exercice, touche <b>⏱️ Repos</b> et choisis la durée (45 s à 4 min).", "C'est gardé pour cet exercice. « Durée conseillée » remet le temps par défaut."] },
+  { q: "Valider ma séance après minuit, ou celle d'hier", k: "minuit hier soir tard valider oublie noter veille nuit", go: "seance",
+    a: ["De minuit à midi, l'écran <b>Séance</b> propose en haut ta séance de la veille : <b>✅ Je l'ai faite</b> ou <b>Noter mes séries</b>. Elle compte pour le bon jour.", "Plus tard : onglet <b>Suivi</b>, touche le jour concerné › <b>Noter mes séries</b> (jusqu'à 7 jours en arrière)."] },
   { q: "J'ai raté plusieurs séances", k: "rate skip seances ratees rattraper tout en une manque retard absence", go: "seance",
     a: ["Dès <b>2 séances ratées</b> sur les 7 derniers jours, l'écran Séance propose <b>Oui, tout en une</b>.", "<b>L'essentiel</b> garde les gros mouvements de chaque séance avec moins de séries. <b>Vraiment tout</b> garde tous les exercices (proposé si ça tient en 3 h).", "Tu peux aussi n'en rattraper qu'une. Les vacances ne comptent pas comme ratées."] },
   { q: "J'ai mal : adapter ma séance (mode blessure)", k: "blessure mal douleur epaule genou dos coude poignet hanche cheville blesse adapter", go: "seance",
@@ -9281,35 +9288,39 @@ function v49Act(act, b) {
 function quickCard() {
   if (!isMe() || doneToday()) return "";
   const d = state.draft, started = d && d.date === todayKey() && Object.values(d.sets || {}).some(x => Object.values(x || {}).some(a => Array.isArray(a) && a.some(s => s && s.done)));
-  if (started) return "";
+  if (started || draftLate() || lateDay()) return "";
   return `<button type="button" class="quick-card" data-act="quickopen"><span>✅</span><span><b>J'ai fait ma séance</b><small>Sans noter les séries : ça compte pour la flamme, le défi et les stats</small></span><i>›</i></button>`;
 }
-function quickSheet() {
-  const s = SESSIONS[planned()] || null, opts = [];
-  if (s) opts.push([planned(), s.name]);
+function quickSheet(day) {
+  // après minuit, la séance d'hier : on demande pour quel jour (hier par défaut jusqu'à 5 h)
+  const yk = yesterday(), ask2 = day === yk || !didOn(yk), onY = day ? day === yk : ask2 && new Date().getHours() < 5, ys = sessionFor(yk, state.me), ts = planned(), first = onY ? ys : ts, opts = [];
+  [first, onY ? ts : ask2 ? ys : null].forEach(id => { if (id && SESSIONS[id] && !opts.some(o => o[0] === id)) opts.push([id, SESSIONS[id].name]); });
   ["pushA", "pullA", "legsA"].forEach(id => { if (SESSIONS[id] && !opts.some(o => o[0] === id)) opts.push([id, SESSIONS[id].name]); });
   opts.push(["__cardio", "Cardio"], ["__autre", "Autre"]);
   openSheet(`<p class="eyebrow">Séance express</p><h3 id="sheet-h" style="margin-top:6px">✅ Tu as fait quoi ?</h3>
+    ${ask2 ? `<div class="chips" id="qk-day" style="margin-top:12px"><button type="button" class="chip${onY ? " on" : ""}" data-qw="${yk}" data-sid="${esc(ys || "")}">Hier (${DAYS[fromKey(yk).getDay()].toLowerCase()})</button><button type="button" class="chip${onY ? "" : " on"}" data-qw="${todayKey()}" data-sid="${esc(ts || "")}">Aujourd'hui</button></div>` : ""}
     <div class="chips" id="qk-type" style="margin-top:12px">${opts.map(([id, n], i) => `<button type="button" class="chip${i === 0 ? " on" : ""}" data-qk="${esc(id)}">${esc(n)}</button>`).join("")}</div>
     <p class="lbl" style="margin-top:14px">Combien de temps ?</p>
     <div class="chips" id="qk-dur">${[30, 45, 60, 90].map((m, i) => `<button type="button" class="chip${i === 2 ? " on" : ""}" data-qd="${m}">${m} min</button>`).join("")}</div>
     <div class="acts"><button type="button" class="btn primary" data-act="quicksave">Enregistrer ma séance</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-qk],[data-qd]"); if (!b) return;
+  const b = e.target.closest && e.target.closest("[data-qk],[data-qd],[data-qw]"); if (!b) return;
   b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+  if (b.dataset.qw && b.dataset.sid) document.querySelectorAll("#qk-type .chip").forEach(x => x.classList.toggle("on", x.dataset.qk === b.dataset.sid));
 });
 function quickSave() {
   const me = meM(); if (!me) return;
   const t = ($("#qk-type .chip.on") || {}).dataset || {}, du = +(($("#qk-dur .chip.on") || {}).dataset || {}).qd || 60;
   const sid = t.qk && SESSIONS[t.qk] ? t.qk : null, name = sid ? SESSIONS[sid].name : t.qk === "__cardio" ? "Cardio" : "Séance";
-  const l = { id: uid(), grp: uid(), by: owner(), date: todayKey(), ts: Date.now(), sessionId: sid || "quick", name, entries: { [me.id]: {} }, prs: {}, quick: 1, dur: { [me.id]: du } };
+  const day = (($("#qk-day .chip.on") || {}).dataset || {}).qw || todayKey(), past = day !== todayKey();
+  const l = { id: uid(), grp: uid(), by: owner(), date: day, ts: past ? fromKey(day).getTime() + 18 * 36e5 : Date.now(), sessionId: sid || "quick", name, entries: { [me.id]: {} }, prs: {}, quick: 1, dur: { [me.id]: du } };
   state.logs.push(l); state.logs.sort((a, b) => a.ts - b.ts);
-  if (state.draft && state.draft.date === todayKey()) state.draft = null;
+  if (state.draft && state.draft.date === day) state.draft = null;
   announceLog(l, []);
   try { defiFromLogs([l]); } catch (e) {}
   schedulePush(1200); save(true); closeSheet(null);
-  confetti(["#c6f19d", "#ffffff", "#8fd3ff"]); vib(80); toast(`✅ ${name} enregistrée (${du} min)`);
+  confetti(["#c6f19d", "#ffffff", "#8fd3ff"]); vib(80); toast(`✅ ${name} enregistrée${past ? ` pour ${DAYS[fromKey(day).getDay()].toLowerCase()}` : ""} (${du} min)`);
   checkTrophies(me.id); hardRender();
 }
 
@@ -12114,7 +12125,7 @@ const hurtBad = (id, h) => { h = h || hurtOn(); const e = EX[id]; return !!(h &&
 const hurtNames = h => h.z.map(z => HURT[z][0].toLowerCase()).join(", ");
 // remplaçant sans douleur : même geste d'abord, sinon même muscle principal
 function hurtAlt(id, used, m) {
-  const e = EX[id], main = Object.entries(exMus(id)).filter(x => x[1] >= 1).map(x => x[0]), ok = x => x !== id && !used.includes(x) && EX[x] && !hurtBad(x) && (isStreet(m) ? hasReq(m, EX[x]) && (EX[x].street || EX[x].k === "time") : !EX[x].street);
+  const e = EX[id], main = Object.entries(exMus(id)).filter(x => x[1] >= 1).map(x => x[0]), ok = x => x !== id && !used.includes(x) && EX[x] && !EX[x].nogym && !hurtBad(x) && (isStreet(m) ? hasReq(m, EX[x]) && (EX[x].street || EX[x].k === "time") : !EX[x].street);
   const same = (GROUPS[e.g] || []).filter(ok); if (same.length) return same.sort((a, b) => (EX[b].k === "mach") - (EX[a].k === "mach"))[0];
   const L = Object.keys(EX).filter(ok).map(x => [x, main.filter(k => exMus(x)[k] >= 1).length]).filter(x => x[1]);
   return L.length ? L.sort((a, b) => b[1] - a[1] || (EX[b[0]].k === "mach") - (EX[a[0]].k === "mach"))[0][0] : null;
@@ -12375,6 +12386,82 @@ function homeFix() {
 setTimeout(() => { try { if (homeFix()) { hardRender(); toast(`🏋️ ${SESSIONS[state.draft.sessionId].name} : ta séance de salle est de retour`); } } catch (e) {} }, 700);
 
 /* =================================================================
+   v86 : la séance d'hier, après minuit
+   À minuit l'appli change de jour : la séance du soir n'était plus proposée nulle part (28 déc., 2 h 53).
+   ================================================================= */
+const yesterday = () => dKey(addDays(new Date(), -1));
+const didOn = k => state.logs.some(l => l.date === k && l.entries && l.entries[state.me]);
+// la séance prévue hier et pas notée, proposée de minuit à midi
+function lateDay() {
+  if (!isMe() || new Date().getHours() >= 12) return null;
+  const k = yesterday(), m = meM(), sid = m && sessionFor(k, m.id);
+  if (!sid || !SESSIONS[sid] || k < state.start || state.lateNo === k || didOn(k) || onVac(m, k) || isOff(m.id, k)) return null;
+  if (!state.logs.some(l => l.entries && l.entries[m.id])) return null;   // tout nouveau : rien à rattraper
+  return { k, sid };
+}
+function lateCard() {
+  const L = lateDay(); if (!L || (state.draft && state.draft.date !== todayKey()) || draftHasData()) return "";
+  const s = SESSIONS[L.sid], d = DAYS[fromKey(L.k).getDay()].toLowerCase(), night = new Date().getHours() < 5;
+  return `<div class="card adapt late-c"><p><b>${night ? "🌙" : "☀️"} Ta séance de ${d} : ${esc(s.name)}</b></p><p class="small muted" style="margin-top:2px">${night ? `Il est passé minuit, mais elle comptera bien pour ${d}.` : `Tu l'as faite hier ? Elle comptera pour ${d}.`}</p>
+    <button type="button" class="btn primary block" style="margin-top:12px" data-act="latequick" data-k="${L.k}">✅ Je l'ai faite</button>
+    <div class="grid2" style="margin-top:8px"><button type="button" class="btn ghost sm" data-act="lateset" data-k="${L.k}">Noter mes séries</button><button type="button" class="btn ghost sm" data-act="lateno" data-k="${L.k}">Pas faite</button></div></div>`;
+}
+// séance d'un jour passé qu'on est en train de noter : pas de chrono, pas de « est à la salle »
+const draftLate = () => !!(state.draft && state.draft.late && state.draft.date < todayKey() && state.draft.date >= dKey(addDays(new Date(), -7)));
+function lateHead() {
+  return `<div class="card adapt"><p><b>📝 Tu notes ta séance de ${esc(DAYS[fromKey(state.draft.date).getDay()].toLowerCase())}</b></p><p class="small muted" style="margin-top:2px">Remplis tes séries, puis touche « Terminer la séance » en bas.</p><button type="button" class="btn ghost sm" style="margin-top:10px" data-act="dropdraft">Annuler</button></div>`;
+}
+async function lateSet(k) {
+  const sid = sessionFor(k, state.me); if (!sid || !SESSIONS[sid] || didOn(k)) { toast("Cette séance est déjà notée"); return; }
+  if (!(await confirmDrop())) return;
+  newDraft(sid, k); state.draft.late = 1; save(true); closeSheet(null); go("seance"); hardRender(); window.scrollTo(0, 0);
+}
+function v86Act(act, b) {
+  switch (act) {
+    case "latequick": quickSheet(b.dataset.k); return true;
+    case "lateset": lateSet(b.dataset.k); return true;
+    case "lateno": state.lateNo = b.dataset.k; save(true); softRender(); return true;
+  }
+  return false;
+}
+
+/* ---------- séance ouverte avant un changement du programme ----------
+   Les séries sont rangées par numéro d'exercice. Quand Abdos est passée de 6 à 4 exercices (v83), les séances déjà
+   ouvertes gardaient les numéros 5 et 6 : « Terminer la séance » plantait en silence. On garde maintenant la liste
+   d'origine (draft.base) et on remet chaque série sur le bon exercice. */
+const V83_AT = 1798387647000;
+function draftBase(d) {
+  if (Array.isArray(d.base)) return d.base;
+  const cur = SESSIONS[d.sessionId].items.map(i => i[0]), old = { pushA: [6, "crunch_poulie"], pullA: [6, "releves_jambes"], pushB: [7, "ab_wheel"], pullB: [7, "crunch_poulie"], legsB: [7, "releves_jambes"] }[d.sessionId];
+  if (old) return cur.map((x, i) => i === old[0] ? old[1] : x);
+  if (d.sessionId === "absA") {
+    const six = ["crunch_machine", "crunch_poulie", "releves_jambes", "ab_wheel", "gainage", "lombaires_mach"], far = Object.values(d.sets || {}).some(o => Object.keys(o).some(i => +i > 3)), farData = Object.values(d.sets || {}).some(o => Object.entries(o).some(([i, a]) => +i > 3 && setsUsed(a)));
+    if (far && (farData || (d.startAt && d.startAt < V83_AT))) return six;
+  }
+  return cur;
+}
+const setsUsed = a => Array.isArray(a) && a.some(s => s && (s.done || s.reps || s.kg));
+function draftFit() {
+  const d = state.draft; if (!d || !SESSIONS[d.sessionId]) return;
+  const cur = SESSIONS[d.sessionId].items.map(i => i[0]), base = draftBase(d), sets = {}, swaps = {}, rir = {}, more = d.more || {};
+  const slot = i => { const j = cur.indexOf(base[i]); return j >= 0 ? j : i < cur.length && !base.includes(cur[i]) ? i : -1; };
+  if (base.length === cur.length && base.every((x, i) => x === cur[i])) {
+    // même programme : on retire juste les numéros qui n'existent plus
+    Object.values(d.sets || {}).forEach(o => Object.keys(o).forEach(i => { if (+i >= cur.length) delete o[i]; })); d.base = cur; return;
+  }
+  for (const [mid, o] of Object.entries(d.sets || {})) for (const [i, a] of Object.entries(o)) {
+    if (!setsUsed(a) || !base[i]) continue; const j = slot(+i), ex = (d.swaps || {})[i] || base[i];
+    if (j >= 0 && !(sets[mid] || {})[j]) { (sets[mid] = sets[mid] || {})[j] = a; if (ex !== cur[j]) swaps[j] = ex; const r = d.rir && d.rir[mid] && d.rir[mid][i]; if (r != null) (rir[mid] = rir[mid] || {})[j] = r; }
+    else ((more[mid] = more[mid] || {})[ex] = (more[mid][ex] || []).concat(a));
+  }
+  Object.entries(d.swaps || {}).forEach(([i, x]) => { const j = cur.indexOf(base[i]); if (j >= 0 && !swaps[j]) swaps[j] = x; });
+  d.sets = sets; d.swaps = swaps; d.rir = rir; d.more = more; d.base = cur;
+}
+/* un bouton qui plante ne doit jamais rester muet */
+let bugAt = 0;
+function bugToast(e) { const m = String(e && (e.message || e) || ""); if (!m || /ResizeObserver|Script error|Load failed|Failed to fetch|NetworkError|aborted/i.test(m) || Date.now() - bugAt < 4000) return; bugAt = Date.now(); console.error(e); toast(`😬 Bug : fais une capture pour Med (v${BUILD} · ${m.slice(0, 90)})`); }
+
+/* =================================================================
    v82 : plusieurs séances ratées → une seule séance « tout-en-un »
    state.mix = { d, sids, full, items } : la séance fabriquée, retrouvée à la réouverture
    ================================================================= */
@@ -12461,6 +12548,7 @@ function v82Act(act, b) {
    Avant, l'appel était dans features.js : il échouait en silence (CS_MAX n'existe qu'à partir de v75.js). */
 registerCustom(state.customSess, state.me);
 mixRegister();
+try { draftFit(); } catch (e) { console.error(e); }
 // séance du jour introuvable (supprimée, copiée d'un autre téléphone…) : on repart sur le programme au lieu de planter
 if (state.draft && !SESSIONS[state.draft.sessionId]) { state.draft = null; state.extra = null; }
 // la course GPS (v84) a été retirée : on arrête un enregistrement resté actif et on efface ses restes sur ce téléphone
@@ -12605,7 +12693,8 @@ function shrink(file) {
 
 $("#app").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) handleAct(b); });
 
-async function handleAct(b) {
+async function handleAct(b) { try { return await handleAct2(b); } catch (e) { bugToast(e); } }
+async function handleAct2(b) {
   const act = b.dataset.act;
   if (MEMBER_ACTS.has(act) && b.dataset.id && b.dataset.id !== state.me) { toast("Tu ne peux modifier que ton propre profil 🔒"); return; }
   if (act === "noop") return;
@@ -12761,9 +12850,9 @@ async function handleAct(b) {
       if (kgIn && !kgIn.value && num(kgIn.placeholder) != null && num(kgIn.placeholder) > 0) { kgIn.value = kgIn.placeholder; st.kg = kgIn.value; }
       if (rIn && !rIn.value) { const top = topReps(rIn.placeholder); if (top) { rIn.value = top; st.reps = String(top); } }
       const exId = slotEx(state.draft, +b.dataset.i), e = EX[exId], g = history(b.dataset.m, exId, 1)[0], gs = g && g.sets[+b.dataset.s];
-      vib(30); if (!ssSkipRest(+b.dataset.i)) startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true);
-      try { const all = getSets(b.dataset.m, +b.dataset.i, 1), nDone = all.filter(x => x.done).length; if (b.dataset.m === state.me) { voiceSet(exId, nDone, all.length, num(st.kg) || 0, num(st.reps) || 0, ssSkipRest(+b.dataset.i) ? 0 : restFor(exId, +b.dataset.rest)); liveSet(exId, +b.dataset.i, nDone, all.length, num(st.kg) || 0, num(st.reps) || 0); } } catch (e) {}
-      duoSet(b.dataset.m, exId, +b.dataset.s, st);
+      vib(30); if (!draftLate()) { if (!ssSkipRest(+b.dataset.i)) startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true); }
+      if (!draftLate()) try { const all = getSets(b.dataset.m, +b.dataset.i, 1), nDone = all.filter(x => x.done).length; if (b.dataset.m === state.me) { voiceSet(exId, nDone, all.length, num(st.kg) || 0, num(st.reps) || 0, ssSkipRest(+b.dataset.i) ? 0 : restFor(exId, +b.dataset.rest)); liveSet(exId, +b.dataset.i, nDone, all.length, num(st.kg) || 0, num(st.reps) || 0); } } catch (e) {}
+      if (!draftLate()) duoSet(b.dataset.m, exId, +b.dataset.s, st);
       if (gs && num(st.reps) != null && e.k !== "time") {
         const cur = { kg: num(st.kg) || 0, reps: num(st.reps) };
         if (e1rm(cur, e) > e1rm(gs, e) + 0.01) setTimeout(() => toast(`Fantôme battu : ${setTxt(cur, e)} contre ${setTxt(gs, e)}`, true), 350);
@@ -12841,6 +12930,7 @@ async function confirmDrop() {
 
 async function finish() {
   const d = state.draft; if (!d) return;
+  draftFit();   // le programme a pu changer depuis l'ouverture de la séance
   const entries = {}; let n = 0;
   for (const [mid, slots] of Object.entries(d.sets)) for (const [i, arr] of Object.entries(slots)) {
     const exId = slotEx(d, +i);
@@ -12848,6 +12938,7 @@ async function finish() {
     if (!sets.length) continue;
     (entries[mid] = entries[mid] || {})[exId] = ((entries[mid] || {})[exId] || []).concat(sets); n += sets.length;
   }
+  for (const [mid, o] of Object.entries(d.more || {})) for (const [exId, arr] of Object.entries(o)) { const sets = arr.filter(s => (s.done || s.reps) && num(s.reps)).map(s => ({ kg: num(s.kg) || 0, reps: num(s.reps) })); if (EX[exId] && sets.length) { (entries[mid] = entries[mid] || {})[exId] = ((entries[mid] || {})[exId] || []).concat(sets); n += sets.length; } }
   if (!n) { const ok = await ask("Aucune série notée. Abandonner cette séance ?", [{ label: "Oui, abandonner", value: true, cls: "danger" }, { label: "Non, je continue", value: false }]); if (ok) { state.draft = null; save(true); render(); } return; }
   const ok = await ask(`Enregistrer ${n} série${n > 1 ? "s" : ""} ?`, [{ label: "Enregistrer", value: true, cls: "primary" }, { label: "Pas encore", value: false }]);
   if (!ok) return;
@@ -12863,7 +12954,8 @@ async function finish() {
     if (d.sessionId === "mix" && state.mix && Array.isArray(state.mix.sids)) { l.cov = state.mix.sids.slice(); l.name = ("Tout-en-un · " + SESSIONS.mix.focus).slice(0, 60); }
     const rr = d.rir && d.rir[mid]; if (rr) { const o = {}; Object.entries(rr).forEach(([i, v]) => { const id = slotEx(d, +i); if (ex[id]) o[id] = v; }); if (Object.keys(o).length) l.rir = { [mid]: o }; }
     const rd = readiness(mid); if (rd) l.ready = { [mid]: rd.score };
-    if (d.startAt && d.date === todayKey()) { const mn = Math.round((Date.now() - d.startAt) / 60000); if (mn >= 5 && mn <= 300) l.dur = { [mid]: mn }; }
+    if (d.startAt && !d.late) {   // y compris une séance finie après minuit
+      const mn = Math.round((Date.now() - d.startAt) / 60000); if (mn >= 5 && mn <= 300) l.dur = { [mid]: mn }; }
     state.logs.push(l); made.push(l);
   }
   state.logs.sort((a, b) => a.ts - b.ts);
@@ -12937,6 +13029,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:85-->
+<!--ofq-end:86-->
 </body>
 </html>

@@ -11,35 +11,39 @@
 function quickCard() {
   if (!isMe() || doneToday()) return "";
   const d = state.draft, started = d && d.date === todayKey() && Object.values(d.sets || {}).some(x => Object.values(x || {}).some(a => Array.isArray(a) && a.some(s => s && s.done)));
-  if (started) return "";
+  if (started || draftLate() || lateDay()) return "";
   return `<button type="button" class="quick-card" data-act="quickopen"><span>✅</span><span><b>J'ai fait ma séance</b><small>Sans noter les séries : ça compte pour la flamme, le défi et les stats</small></span><i>›</i></button>`;
 }
-function quickSheet() {
-  const s = SESSIONS[planned()] || null, opts = [];
-  if (s) opts.push([planned(), s.name]);
+function quickSheet(day) {
+  // après minuit, la séance d'hier : on demande pour quel jour (hier par défaut jusqu'à 5 h)
+  const yk = yesterday(), ask2 = day === yk || !didOn(yk), onY = day ? day === yk : ask2 && new Date().getHours() < 5, ys = sessionFor(yk, state.me), ts = planned(), first = onY ? ys : ts, opts = [];
+  [first, onY ? ts : ask2 ? ys : null].forEach(id => { if (id && SESSIONS[id] && !opts.some(o => o[0] === id)) opts.push([id, SESSIONS[id].name]); });
   ["pushA", "pullA", "legsA"].forEach(id => { if (SESSIONS[id] && !opts.some(o => o[0] === id)) opts.push([id, SESSIONS[id].name]); });
   opts.push(["__cardio", "Cardio"], ["__autre", "Autre"]);
   openSheet(`<p class="eyebrow">Séance express</p><h3 id="sheet-h" style="margin-top:6px">✅ Tu as fait quoi ?</h3>
+    ${ask2 ? `<div class="chips" id="qk-day" style="margin-top:12px"><button type="button" class="chip${onY ? " on" : ""}" data-qw="${yk}" data-sid="${esc(ys || "")}">Hier (${DAYS[fromKey(yk).getDay()].toLowerCase()})</button><button type="button" class="chip${onY ? "" : " on"}" data-qw="${todayKey()}" data-sid="${esc(ts || "")}">Aujourd'hui</button></div>` : ""}
     <div class="chips" id="qk-type" style="margin-top:12px">${opts.map(([id, n], i) => `<button type="button" class="chip${i === 0 ? " on" : ""}" data-qk="${esc(id)}">${esc(n)}</button>`).join("")}</div>
     <p class="lbl" style="margin-top:14px">Combien de temps ?</p>
     <div class="chips" id="qk-dur">${[30, 45, 60, 90].map((m, i) => `<button type="button" class="chip${i === 2 ? " on" : ""}" data-qd="${m}">${m} min</button>`).join("")}</div>
     <div class="acts"><button type="button" class="btn primary" data-act="quicksave">Enregistrer ma séance</button><button type="button" class="btn ghost" data-close>Annuler</button></div>`);
 }
 document.addEventListener("click", e => {
-  const b = e.target.closest && e.target.closest("[data-qk],[data-qd]"); if (!b) return;
+  const b = e.target.closest && e.target.closest("[data-qk],[data-qd],[data-qw]"); if (!b) return;
   b.parentElement.querySelectorAll(".chip").forEach(x => x.classList.toggle("on", x === b));
+  if (b.dataset.qw && b.dataset.sid) document.querySelectorAll("#qk-type .chip").forEach(x => x.classList.toggle("on", x.dataset.qk === b.dataset.sid));
 });
 function quickSave() {
   const me = meM(); if (!me) return;
   const t = ($("#qk-type .chip.on") || {}).dataset || {}, du = +(($("#qk-dur .chip.on") || {}).dataset || {}).qd || 60;
   const sid = t.qk && SESSIONS[t.qk] ? t.qk : null, name = sid ? SESSIONS[sid].name : t.qk === "__cardio" ? "Cardio" : "Séance";
-  const l = { id: uid(), grp: uid(), by: owner(), date: todayKey(), ts: Date.now(), sessionId: sid || "quick", name, entries: { [me.id]: {} }, prs: {}, quick: 1, dur: { [me.id]: du } };
+  const day = (($("#qk-day .chip.on") || {}).dataset || {}).qw || todayKey(), past = day !== todayKey();
+  const l = { id: uid(), grp: uid(), by: owner(), date: day, ts: past ? fromKey(day).getTime() + 18 * 36e5 : Date.now(), sessionId: sid || "quick", name, entries: { [me.id]: {} }, prs: {}, quick: 1, dur: { [me.id]: du } };
   state.logs.push(l); state.logs.sort((a, b) => a.ts - b.ts);
-  if (state.draft && state.draft.date === todayKey()) state.draft = null;
+  if (state.draft && state.draft.date === day) state.draft = null;
   announceLog(l, []);
   try { defiFromLogs([l]); } catch (e) {}
   schedulePush(1200); save(true); closeSheet(null);
-  confetti(["#c6f19d", "#ffffff", "#8fd3ff"]); vib(80); toast(`✅ ${name} enregistrée (${du} min)`);
+  confetti(["#c6f19d", "#ffffff", "#8fd3ff"]); vib(80); toast(`✅ ${name} enregistrée${past ? ` pour ${DAYS[fromKey(day).getDay()].toLowerCase()}` : ""} (${du} min)`);
   checkTrophies(me.id); hardRender();
 }
 
