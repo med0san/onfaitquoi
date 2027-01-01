@@ -7,6 +7,7 @@
 /* garde les gros mouvements + les 2 premiers compléments, saute les bonus, repos −30 % sur les compléments */
 function slotActive(d, i) {
   if (d && d.hurtOff && d.hurtOff[i]) return false;   // mode blessure
+  if (easeStop(d, i) && !easeUsed(d, state.me, i)) return false;   // v88 : exercice sauté
   if (!d || !d.express) return true;
   const items = SESSIONS[d.sessionId].items, it = items[i];
   if (it[2]) return false;
@@ -30,7 +31,7 @@ function exHistSheet(exId) {
     h += `<div class="card" style="margin-top:14px"><div class="row between"><span class="row">${avatar(m)}<b>${esc(m.name)}</b></span><span class="tag ${gain > 0 ? "main" : ""}">${gain >= 0 ? "+" : ""}${fmt(gain)} %</span></div>
       <svg viewBox="0 0 ${W} ${H}" class="hist-svg" role="img" aria-label="Courbe du max estimé de ${esc(m.name)}"><polyline points="${P},${H - P} ${pts} ${X(vals.length - 1).toFixed(1)},${H - P}" fill="rgba(198,241,157,.12)" stroke="none"/><polyline points="${pts}" fill="none" stroke="${esc(m.color)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${v === best ? 4.5 : 2.5}" fill="${v === best ? "#a78bfa" : esc(m.color)}"/>`).join("")}</svg>
       <p class="xs muted">Max estimé : <b style="color:var(--ink)">${fmt(last)} kg</b> · meilleur ${fmt(best)} kg · ${hs.length} séance${hs.length > 1 ? "s" : ""}</p>
-      <div style="margin-top:8px">${hs.slice(-6).reverse().map(x => `<div class="line"><span>${esc(shortDate(x.date))}</span><span class="small">${x.sets.map(s => setTxt(s, e)).join(" · ")}${x.rir != null ? ` <span class="muted">· RIR ${x.rir >= 3 ? "3+" : x.rir}</span>` : ""}</span></div>`).join("")}</div></div>`;
+      <div style="margin-top:8px">${hs.slice(-6).reverse().map(x => `<div class="line"><span>${esc(shortDate(x.date))}</span><span class="small">${x.sets.map(s => setTxt(s, e)).join(" · ")}${easeMark(m.id, x.date, exId) ? " 🩹" : ""}${x.rir != null ? ` <span class="muted">· RIR ${x.rir >= 3 ? "3+" : x.rir}</span>` : ""}</span></div>`).join("")}</div></div>`;
   });
   return h + `<p class="xs dim" style="margin-top:8px">Max estimé = la charge que tu pourrais soulever une fois (formule d'Epley). Point violet : ton meilleur.</p><div class="acts"><button type="button" class="btn ghost" data-act="tuto" data-id="${exId}">Voir la vidéo</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
 }

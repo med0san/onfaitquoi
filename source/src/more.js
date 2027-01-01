@@ -43,7 +43,7 @@ function ssLink(i, n) {
   return `<button type="button" class="linkbtn" data-act="ssx" data-i="${i}">${ssFirst(i) ? "🔗 Supersérie ✓" : "🔗 Supersérie"}</button>`;
 }
 function ssSkipRest(i) {
-  if (!ssFirst(i)) return false;
+  if (!ssFirst(i) || easeStop(state.draft, i + 1)) return false;
   const d = state.draft, nx = slotEx(d, i + 1);
   toast(`🔗 Enchaîne : ${EX[nx] ? EX[nx].n : "exercice suivant"}`); vib([30, 40, 30]);
   return true;

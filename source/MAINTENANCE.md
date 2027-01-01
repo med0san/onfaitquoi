@@ -75,6 +75,13 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v88 (1er janv.) : « Mal ou faible ? » dans chaque exercice
+- `src/v88.js` : `state.ease[exId] = { t: faible|mal|max, max, until, m }` et `state.easeLog` (`mid|date|exId|type`), **locaux au téléphone**, jamais envoyés. `draft.stop[exId]` = exercice arrêté ou sauté (rangé par exercice, pas par numéro).
+- `easeTgt(tgt(…), m, i, ov)` enveloppe les 3 appels de `tgt` liés à la séance (carte, anneau, case cochée) : séries, effort, reps au poids du corps. Les séries déjà faites ne sont jamais cachées.
+- `suggestion()` : séances marquées ignorées (montée, plateau) ; `easeBack()` = reprise par paliers (80 %, 90 %, charge d'avant) ; séance de reprise marquée `retour`.
+- Arrondi : `fitLoad` / `incLoad` / `loadStep` gardent la vraie charge notée (52,5 → 55 et plus 60). Double saut limité à 20 %.
+- Test : `v88.mjs`.
+
 ## v87 (28 déc.)
 - `fixGainage` (`src/v87.js`) : corrige les séances Abdos des 27 et 28 déc. où le gainage était rangé en relevés de jambes. Appliqué au lancement, à la réception et à l'enregistrement.
 - Serveur : `progdiag&mid=&day=` lit le détail d'une séance (lecture seule).

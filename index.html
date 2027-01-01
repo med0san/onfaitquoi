@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<!--ofq-build:87-->
+<!--ofq-build:88-->
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0b09">
@@ -471,7 +471,7 @@ ul.clean li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; 
 .upbar small { display: block; font-size: 12px; color: var(--muted); }
 .upbar button { min-height: 44px; padding: 0 14px; border-radius: 12px; border: 0; background: var(--lime); color: var(--lime-ink); font-weight: 800; white-space: nowrap; }
 .upbar button.x { background: transparent; color: var(--muted); padding: 0 10px; min-width: 44px; }
-.toast { position: fixed; left: 50%; top: calc(var(--st) + 12px); transform: translateX(-50%) translateY(-220%); background: var(--lime); color: var(--lime-ink); font-weight: 700; padding: 12px 18px; border-radius: 14px; z-index: 70; transition: transform .35s var(--ease); max-width: calc(100% - 24px); text-align: center; box-shadow: 0 10px 40px -10px rgba(0,0,0,.8); }
+.toast { pointer-events: none; position: fixed; left: 50%; top: calc(var(--st) + 12px); transform: translateX(-50%) translateY(-220%); background: var(--lime); color: var(--lime-ink); font-weight: 700; padding: 12px 18px; border-radius: 14px; z-index: 70; transition: transform .35s var(--ease); max-width: calc(100% - 24px); text-align: center; box-shadow: 0 10px 40px -10px rgba(0,0,0,.8); }
 .toast.vio { background: var(--violet); color: #160c33; }
 .toast.on { transform: translateX(-50%) translateY(0); }
 
@@ -1073,6 +1073,10 @@ button.shop-c { display: flex; align-items: center; gap: 12px; width: 100%; colo
 .sh { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); } .sh-m { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; background: none; border: 0; padding: 6px 0; color: var(--ink); font: inherit; font-size: 15px; text-align: left; } .sh-m span { flex: 1; min-width: 0; overflow-wrap: anywhere; } .sh-m b { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; text-align: right; }
 .sh-m i { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 900; } .sh.ok i { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); } .sh.ok span { text-decoration: line-through; color: var(--dim); }
 .sh-x { flex: none; width: 40px; min-height: 40px; background: none; border: 0; color: var(--dim); font-size: 14px; }
+.ease-b.on { border-color: rgba(255,207,92,.6); background: rgba(255,207,92,.12); color: var(--amber); } .ease-s { color: var(--ink); }
+.ease-l { display: grid; gap: 8px; margin-top: 14px; } .ease-o { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; text-align: left; } .ease-o > span:first-child { font-size: 22px; } .ease-o b { display: block; font-size: 15px; } .ease-o small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; } .ease-o.on { border-color: var(--amber); background: rgba(255,207,92,.1); }
+#hurt-d button { padding: 0 6px; } .ease-m { display: flex; gap: 8px; margin-top: 6px; } .ease-m .field { flex: 1; min-width: 0; } .ease-m .btn { flex: none; }
+.ease-off { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; } .ease-off > span { min-width: 0; } .ease-off b { display: block; font-size: 15px; overflow-wrap: anywhere; } .ease-off small { color: var(--muted); font-size: 13px; }
 .hz { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; } .hz .chip-btn { min-height: 44px; padding: 0 16px; }
 .hurt-w { margin-top: 14px; padding: 12px 14px; border-radius: 14px; background: rgba(255,207,92,.08); font-size: 13px; line-height: 1.5; } .hurt-l { margin-top: 8px; font-size: 14px; } .hurt-l p { padding: 4px 0; } .hurt-l s { color: var(--dim); } .hurt-l s::after { content: " › "; display: inline-block; text-decoration: none; white-space: pre; } .hurt-l em { font-style: normal; color: var(--muted); }
 .mix-c p:first-child { font-size: 16px; } .mx { margin-top: 12px; padding: 14px; border-radius: 16px; background: var(--surface-2); } .mx-l { margin-top: 10px; font-size: 13.5px; line-height: 1.4; } .mx-l b { display: block; font-size: 13px; color: var(--lime); } .mx-l b small { color: var(--muted); font-weight: 500; } .mx-l span { color: var(--ink); }
@@ -1324,7 +1328,7 @@ body.in-call { overflow: hidden; }
 
 <script>
 "use strict";
-const BUILD = 87;
+const BUILD = 88;
 /* =================================================================
    EXERCICES
    k = type de charge pour arrondir et estimer : bar, ez, db (par haltère),
@@ -1854,20 +1858,21 @@ function viewSeance() {
 
   s.items.forEach(([, slot0, only], i) => {
     const slot = hurtSlot(d, i, slot0), who = here.filter(m => !only || m.goal === only);
+    if (who.length && easeStop(d, i)) { h += easeStopRow(d, i); return; }   // v88 : exercice arrêté ou sauté
     if (!who.length || !slotActive(d, i)) return;
     const exId = slotEx(d, i), e = EX[exId];
     h += `<article class="card ex" data-i="${i}"><div class="ex-row"><button type="button" class="ex-thumb" data-act="tuto" data-id="${exId}" aria-label="Voir la vidéo : ${esc(e.n)}">${exThumb(exId)}</button><div class="ex-head" style="flex:1;min-width:0;display:block"><div>
       <div class="ex-top"><span class="ex-num">${pad(i + 1)}</span><span class="tag ${slot === "main" ? "main" : ""}">${slot === "main" ? "Lourd" : "Complément"}</span>${only === "pdm" ? '<span class="tag bonus">Bonus masse</span>' : only === "seche" ? '<span class="tag bonus">Bonus sèche</span>' : ""}<span class="small muted">${esc(e.m)}</span></div>
-      <h3><button type="button" class="ex-name" data-act="exhist" data-id="${exId}" aria-label="Historique : ${esc(e.n)}">${esc(e.n)}<span class="hist-ic" aria-hidden="true">📈</span></button></h3></div>
-      <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${e.street ? "" : exNoteHtml(exId)}</div></div></div>
+      <h3><button type="button" class="ex-name" data-act="exhist" data-id="${exId}" aria-label="Historique : ${esc(e.n)}">${esc(e.n)}<span class="hist-ic" aria-hidden="true">📈</span></button></h3></div></div></div>
+      <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${easeBtn(i, exId)}${e.street ? "" : exNoteHtml(exId)}</div>
       <p class="ex-tip">${esc(e.tip)}</p>`;
     who.forEach(m => {
-      const ov = planOv(d, i), t = tgt(m, slot, e, ov), sg = planSug(suggestion(m, exId, t), t, ov, e), sets = getSets(m.id, i, t.sets);
+      const ov = planOv(d, i), t = easeTgt(tgt(m, slot, e, ov), m, i, ov), sg = planSug(suggestion(m, exId, t), t, ov, e), sets = getSets(m.id, i, t.sets);
       const wu = slot === "main" && !sets.some(x => x.done) ? warmup(sg.kg, e) : [];
       const rv = d.rir && d.rir[m.id] && d.rir[m.id][i], allDone = sets.slice(0, t.sets).every(x => x.done);
       const kgLab = e.k === "assist" ? "aide" : e.k === "bw" ? "lest" : "kg";
       h += `<div class="person"><div class="person-head"><span class="dot" style="background:${esc(m.color)}"></span><b>${esc(m.name)}</b><span class="target">${t.sets} × ${esc(t.reps)}</span><span class="small muted">repos ${fmtRest(t.rest)}</span></div>
-        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""} <button type="button" class="linkbtn" data-act="rest" data-id="${esc(exId)}" data-def="${t.rest}">⏱️ Repos ${fmtS(restFor(exId, t.rest))}</button> ${ssLink(i, s.items.length)}${progHint(exId)}${plateauHint(exId)}${m.id === state.me ? goalHint(exId) + beatHint(exId) : ""}${deloadOn() ? `<br><span class="ss-tag">🧘 Décharge : ~${fmt(Math.round((sg.kg || 0) * .6 / 2.5) * 2.5)} kg, une série de moins</span>` : ""}</p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
+        <p class="hint">${sg.html}${e.k === "bar" ? ` <button type="button" class="linkbtn" data-act="plates" data-kg="${sg.kg || ""}">🏋️ Disques</button>` : ""} <button type="button" class="linkbtn" data-act="rest" data-id="${esc(exId)}" data-def="${t.rest}">⏱️ Repos ${fmtS(restFor(exId, t.rest))}</button> ${ssLink(i, s.items.length)}${t.ease || sg.back ? "" : progHint(exId) + plateauHint(exId) + (m.id === state.me ? goalHint(exId) + beatHint(exId) : "")}${deloadOn() && !t.ease ? `<br><span class="ss-tag">🧘 Décharge : ~${fmt(Math.round((sg.kg || 0) * .6 / 2.5) * 2.5)} kg, une série de moins</span>` : ""}</p>${wu.length ? `<p class="wu"><b>Échauffement</b> ${wu.map(([v, r]) => `${fmt(v)} kg × ${r}`).join(" · ")}</p>` : ""}<div class="sets">`;
       sets.slice(0, t.sets).forEach((st, si) => {
         const base = `data-m="${esc(m.id)}" data-i="${i}" data-s="${si}"`;
         h += `<div class="set${st.done ? " done" : ""}"><span class="n">${si + 1}</span>
@@ -1918,7 +1923,7 @@ function updateRing() {
   const here = presentMembers();
   SESSIONS[state.draft.sessionId].items.forEach(([, slot, only], i) => here.forEach(m => {
     if ((only && m.goal !== only) || !slotActive(state.draft, i)) return;
-    const t = tgt(m, hurtSlot(state.draft, i, slot), EX[slotEx(state.draft, i)], planOv(state.draft, i)); tot += t.sets;
+    const t = easeTgt(tgt(m, hurtSlot(state.draft, i, slot), EX[slotEx(state.draft, i)], planOv(state.draft, i)), m, i, planOv(state.draft, i)); tot += t.sets;
     const a = state.draft.sets[m.id] && state.draft.sets[m.id][i];
     if (a) done += a.slice(0, t.sets).filter(s => s.done).length;
   }));
@@ -3463,9 +3468,11 @@ function warmup(kg, e) {
   return out;
 }
 function suggestion(m, exId, t) {
-  const e = EX[exId], start = startLoad(m, exId), hist = history(m.id, exId, 4), last = hist[0];
+  const e = EX[exId], start = startLoad(m, exId), all = history(m.id, exId, 14), back = t.ease ? null : easeBack(m, exId);
+  let hist = all.filter(h => !easeMark(m.id, h.date, exId)).slice(0, 4); if (!hist.length) hist = all.slice(0, 4);   // v88 : les séances faible / blessé ne comptent pas
+  const last = hist[0], shown = all[0];
   const top = topReps(t.reps), low = parseInt(String(t.reps), 10) || top;
-  const f = t.load || 1, adj = v => v == null ? null : e.k === "assist" ? roundLoad(v / f, e.k) : roundLoad(v * f, e.k);
+  const f = t.load || 1, adj = (v, r) => v == null ? null : fitLoad(e.k === "assist" ? v / f : v * f, e, r);
   const tail = (kg) => {
     const bits = [];
     if (t.rir != null && e.k !== "time") bits.push(`Effort : ${rirTxt(t.rir)}.`);
@@ -3474,6 +3481,7 @@ function suggestion(m, exId, t) {
     return bits.length ? " " + bits.join(" ") : "";
   };
   if (!last) {
+    if (t.ease) return easeTxt(m, exId, t, start, "");
     if (e.k === "assist") return { html: `Départ estimé : <strong>${adj(start)} kg d'aide</strong>. Trop facile ? Baisse l'aide.${tail()}`, kg: adj(start), ghost: null };
     if (e.k === "bw") return { html: `Au poids du corps : note tes reps.${tail()}`, kg: null, ghost: null };
     if (e.k === "time") return { html: "Note combien de secondes tu tiens.", kg: null, ghost: null };
@@ -3483,21 +3491,29 @@ function suggestion(m, exId, t) {
   const allTop = top && ls.length >= Math.min(t.sets, 3) && ls.every(s => s.reps >= top);
   const failed = low && ls.some(s => s.reps < low - 1);
   const stall = hist.length >= 3 && hist[0].best <= hist[2].best + 0.01 && hist[1].best <= hist[2].best + 0.01;
+  const inc = incLoad(e, ref), dbl = last.rir != null && last.rir >= 3 && Math.abs(inc) * 2 <= ref * .2;   // jamais plus de 20 % d'un coup
+  const fant = `<span class="ghost-tag">Fantôme</span> ${shortDate(shown.date)} : ${shown.sets.map(s => setTxt(s, e)).join(", ")}${shown.rir != null ? ` · RIR ${shown.rir >= 3 ? "3+" : shown.rir}` : ""}${easeMark(m.id, shown.date, exId) ? " 🩹" : ""}. `;
+  if (t.ease) return easeTxt(m, exId, t, ref || null, fant);
   let kg = ref || null, kind = "same";
   if (e.k === "time" || e.k === "bw") kind = allTop ? "up" : "rep";
   else if (stall && !allTop) { kind = "reset"; kg = e.k === "assist" ? ref * 1.15 + 5 : ref * .9; }
-  else if (allTop) { kind = "up"; kg = Math.max(0, ref + increment(e, ref) * (last.rir != null && last.rir >= 3 ? 2 : 1)); }
+  else if (allTop) { kind = "up"; kg = Math.max(0, ref + inc * (dbl ? 2 : 1)); }
   else if (failed && last.rir === 0) kind = "fail";
-  kg = e.k === "time" || e.k === "bw" ? null : adj(kg);
+  if (back) {
+    if (back.kg == null) return { html: `${fant}Reprends doucement : arrête avant l'échec.${tail()}`, kg: null, ghost: shown.sets, back };
+    kg = adj(back.kg, ref);
+    return { html: `${fant}${back.soft ? `Tu étais faible : reprends à <strong>${fmt(kg, 2)} kg</strong>` : back.kg < back.ref ? `Reprise en douceur : <strong>${fmt(kg, 2)} kg</strong>, puis tu remontes vers ${fmt(back.ref, 2)}` : `Retour à ta charge d'avant : <strong>${fmt(kg, 2)} kg</strong>, seulement si tu n'as plus mal`}.${tail(kg)}`, kg, ghost: shown.sets, back };
+  }
+  kg = e.k === "time" || e.k === "bw" ? null : adj(kg, ref);
   let adv;
   if (e.k === "time") adv = allTop ? "Ajoute 15 s" : "Tiens 5 s de plus que la dernière fois";
   else if (e.k === "bw") { const hv = allTop && harderVariant(m.id, exId); adv = hv ? `<strong>Niveau suivant : ${esc(EX[hv].n)}</strong> (touche « Changer d'exercice »)` : allTop ? (e.street ? "Ralentis la descente (3 s) ou ajoute un sac à dos lesté" : "<strong>Ajoute un lest</strong> (disque ou haltère)") : "Vise +1 rep par série"; }
-  else if (kind === "reset") adv = `<span style="color:var(--amber)">Plateau depuis 3 séances</span> : on recule à <strong>${fmt(kg)} kg</strong> et on remonte (c'est la méthode du reset)`;
-  else if (kind === "up") adv = e.k === "assist" ? `Baisse l'aide à <strong>${fmt(kg)} kg</strong>` : `Monte à <strong>${fmt(kg)} kg</strong>${last.rir >= 3 ? " (double saut : c'était trop facile)" : ""}`;
-  else if (kind === "fail") adv = `Reste à <strong>${fmt(kg)} kg</strong> : dernière fois c'était à l'échec, vise les mêmes reps proprement`;
-  else adv = `Reste à <strong>${fmt(kg)} kg</strong>, vise +1 rep`;
+  else if (kind === "reset") adv = `<span style="color:var(--amber)">Plateau depuis 3 séances</span> : on recule à <strong>${fmt(kg, 2)} kg</strong> et on remonte (c'est la méthode du reset)`;
+  else if (kind === "up") adv = e.k === "assist" ? `Baisse l'aide à <strong>${fmt(kg, 2)} kg</strong>` : `Monte à <strong>${fmt(kg, 2)} kg</strong>${dbl ? " (double saut : c'était trop facile)" : ""}`;
+  else if (kind === "fail") adv = `Reste à <strong>${fmt(kg, 2)} kg</strong> : dernière fois c'était à l'échec, vise les mêmes reps proprement`;
+  else adv = `Reste à <strong>${fmt(kg, 2)} kg</strong>, vise +1 rep`;
   const ghost = ls.map(s => s);
-  return { html: `<span class="ghost-tag">Fantôme</span> ${shortDate(last.date)} : ${ls.map(s => setTxt(s, e)).join(", ")}${last.rir != null ? ` · RIR ${last.rir >= 3 ? "3+" : last.rir}` : ""}. ${adv}.${tail(kg)}`, kg, ghost };
+  return { html: `${fant}${adv}.${tail(kg)}`, kg, ghost };
 }
 
 /* ---------- énergie : dépense réelle (tendance du poids + calories notées) ---------- */
@@ -3807,6 +3823,7 @@ function speak(t) {
 /* garde les gros mouvements + les 2 premiers compléments, saute les bonus, repos −30 % sur les compléments */
 function slotActive(d, i) {
   if (d && d.hurtOff && d.hurtOff[i]) return false;   // mode blessure
+  if (easeStop(d, i) && !easeUsed(d, state.me, i)) return false;   // v88 : exercice sauté
   if (!d || !d.express) return true;
   const items = SESSIONS[d.sessionId].items, it = items[i];
   if (it[2]) return false;
@@ -3830,7 +3847,7 @@ function exHistSheet(exId) {
     h += `<div class="card" style="margin-top:14px"><div class="row between"><span class="row">${avatar(m)}<b>${esc(m.name)}</b></span><span class="tag ${gain > 0 ? "main" : ""}">${gain >= 0 ? "+" : ""}${fmt(gain)} %</span></div>
       <svg viewBox="0 0 ${W} ${H}" class="hist-svg" role="img" aria-label="Courbe du max estimé de ${esc(m.name)}"><polyline points="${P},${H - P} ${pts} ${X(vals.length - 1).toFixed(1)},${H - P}" fill="rgba(198,241,157,.12)" stroke="none"/><polyline points="${pts}" fill="none" stroke="${esc(m.color)}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${vals.map((v, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${v === best ? 4.5 : 2.5}" fill="${v === best ? "#a78bfa" : esc(m.color)}"/>`).join("")}</svg>
       <p class="xs muted">Max estimé : <b style="color:var(--ink)">${fmt(last)} kg</b> · meilleur ${fmt(best)} kg · ${hs.length} séance${hs.length > 1 ? "s" : ""}</p>
-      <div style="margin-top:8px">${hs.slice(-6).reverse().map(x => `<div class="line"><span>${esc(shortDate(x.date))}</span><span class="small">${x.sets.map(s => setTxt(s, e)).join(" · ")}${x.rir != null ? ` <span class="muted">· RIR ${x.rir >= 3 ? "3+" : x.rir}</span>` : ""}</span></div>`).join("")}</div></div>`;
+      <div style="margin-top:8px">${hs.slice(-6).reverse().map(x => `<div class="line"><span>${esc(shortDate(x.date))}</span><span class="small">${x.sets.map(s => setTxt(s, e)).join(" · ")}${easeMark(m.id, x.date, exId) ? " 🩹" : ""}${x.rir != null ? ` <span class="muted">· RIR ${x.rir >= 3 ? "3+" : x.rir}</span>` : ""}</span></div>`).join("")}</div></div>`;
   });
   return h + `<p class="xs dim" style="margin-top:8px">Max estimé = la charge que tu pourrais soulever une fois (formule d'Epley). Point violet : ton meilleur.</p><div class="acts"><button type="button" class="btn ghost" data-act="tuto" data-id="${exId}">Voir la vidéo</button><button type="button" class="btn ghost" data-close>Fermer</button></div>`;
 }
@@ -4719,6 +4736,7 @@ const KEEP_SHEET = new Set(["cmppick", "msglegend", "gametap", "gameans", "gamen
 
 /* ---------- journal des mises à jour ---------- */
 const CHANGELOG = [
+  { v: 88, d: "1er janv.", t: "Mal ou faible ?", items: ["🩹 Nouveau bouton dans chaque exercice : « Je suis faible », « J'ai un peu mal » ou ta charge max. La charge et les séries baissent tout de suite", "🛑 « J'arrête cet exercice » : tu le sautes, et les séries déjà faites sont gardées", "📈 Après une douleur, l'appli remonte par paliers, et une séance faible ne compte plus comme un plateau", "🏋️ Machines : plus de saut trop gros. Après 52,5 kg, l'appli propose 55 et plus 60", "🔒 Ça reste sur ton téléphone, le groupe ne le voit pas", "🎬 « La vidéo de ton mois » reste disponible la première semaine du mois d'après : celle de décembre est là"] },
   { v: 87, d: "28 déc.", t: "Records corrigés", items: ["🐛 Abdos d'hier : tes secondes de gainage étaient comptées en relevés de jambes. Elles sont remises au bon endroit, et les faux records sont retirés"] },
   { v: 86, d: "28 déc.", t: "Valider sa séance : corrigé", items: ["🐛 « Terminer la séance » ne répondait plus si ta séance Abdos était ouverte avant la mise à jour d'hier. Tes séries sont gardées et remises sur le bon exercice", "🌙 Passé minuit, ta séance du soir disparaissait et tu ne pouvais plus la valider. Elle est maintenant proposée en haut de Séance, et elle compte pour le bon jour", "☀️ Oublié de la noter hier soir ? C'est proposé jusqu'à midi", "📝 Tu peux aussi noter tes vraies séries d'un jour passé (Suivi › touche le jour), jusqu'à 7 jours en arrière", "🏋️ Roue abdominale, relevés de jambes et crunch à la poulie retirés de toutes les séances (pas à Fitness Park), remplacés par les machines à abdos"] },
   { v: 85, d: "28 déc.", t: "Course GPS retirée", items: ["↩️ La course GPS, les segments et le suivi en direct sont retirés. Pour courir, garde Strava : tes courses arrivent toujours dans l'appli par Santé Connect (Android)", "🐛 Un succès secret ne remplace plus la fenêtre que tu as ouverte"] },
@@ -5792,7 +5810,7 @@ function imgViewer(src) { return `<div class="imgv"><img src="${esc(src)}" alt="
 
 /* ---------- actions (appelées par handleAct) ---------- */
 function chatAct(act, b) {
-  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || v86Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
+  if (chatAct2(act, b) || suggAct(act, b) || themeAct(act, b) || faqAct(act, b) || demoAct(act, b) || callAct(act, b) || v49Act(act, b) || v52Act(act, b) || v60Act(act, b) || v63Act(act, b) || v65Act(act, b) || v66Act(act, b) || v67Act(act, b) || v68Act(act, b) || v74Act(act, b) || v77Act(act, b) || v78Act(act, b) || v80Act(act, b) || v82Act(act, b) || v86Act(act, b) || v88Act(act, b) || toolsAct(act, b) || featAct(act, b) || navAct(act, b)) return true;
   const id = b.dataset.id;
   if (act === "msgpin") { msgPinSet(id, true); return true; }
   if (act === "msgunpin") { msgPinSet(id, false); return true; }
@@ -7340,7 +7358,7 @@ function ssLink(i, n) {
   return `<button type="button" class="linkbtn" data-act="ssx" data-i="${i}">${ssFirst(i) ? "🔗 Supersérie ✓" : "🔗 Supersérie"}</button>`;
 }
 function ssSkipRest(i) {
-  if (!ssFirst(i)) return false;
+  if (!ssFirst(i) || easeStop(state.draft, i + 1)) return false;
   const d = state.draft, nx = slotEx(d, i + 1);
   toast(`🔗 Enchaîne : ${EX[nx] ? EX[nx].n : "exercice suivant"}`); vib([30, 40, 30]);
   return true;
@@ -7817,6 +7835,8 @@ const FAQ = [
     a: ["De minuit à midi, l'écran <b>Séance</b> propose en haut ta séance de la veille : <b>✅ Je l'ai faite</b> ou <b>Noter mes séries</b>. Elle compte pour le bon jour.", "Plus tard : onglet <b>Suivi</b>, touche le jour concerné › <b>Noter mes séries</b> (jusqu'à 7 jours en arrière)."] },
   { q: "J'ai raté plusieurs séances", k: "rate skip seances ratees rattraper tout en une manque retard absence", go: "seance",
     a: ["Dès <b>2 séances ratées</b> sur les 7 derniers jours, l'écran Séance propose <b>Oui, tout en une</b>.", "<b>L'essentiel</b> garde les gros mouvements de chaque séance avec moins de séries. <b>Vraiment tout</b> garde tous les exercices (proposé si ça tient en 3 h).", "Tu peux aussi n'en rattraper qu'une. Les vacances ne comptent pas comme ratées."] },
+  { q: "Un exercice fait mal, ou je suis faible aujourd'hui", k: "mal faible fatigue douleur exercice charge max baisser alleger surcharge arreter sauter bouton", go: "seance",
+    a: ["Dans <b>Séance</b>, sous l'exercice, touche <b>« 🩹 Mal ou faible ? »</b>.", "<b>Faible aujourd'hui</b> : charge −15 % et une série de moins. <b>Un peu mal</b> : −40 % et 2 séries, pendant 7 jours. <b>Charge max</b> : l'appli ne propose jamais plus. <b>J'arrête cet exercice</b> : il est sauté et tes séries faites sont gardées.", "La fois d'après, l'appli remonte par paliers. Personne ne le voit : ça reste sur ton téléphone."] },
   { q: "J'ai mal : adapter ma séance (mode blessure)", k: "blessure mal douleur epaule genou dos coude poignet hanche cheville blesse adapter", go: "seance",
     a: ["<b>Séance</b> › <b>Tous les outils</b> › <b>🩹 J'ai mal</b>. Touche l'endroit et choisis combien de temps.", "Les exercices qui forcent dessus sont remplacés ou retirés. « C'est guéri » remet tout comme avant.", "Personne ne le voit : ça reste sur ton téléphone. Douleur vive, gonflement ou perte de force : va voir un médecin."] },
   { q: "Le tournoi", k: "tournoi elimination quart demi finale adversaire points champion tableau", go: "equipe",
@@ -9775,7 +9795,7 @@ function monthCard() {
 /* ---------- 6. ALERTE PLATEAU (3 séances sans progrès) ---------- */
 function plateauOf(exId) {
   const E = EX[exId]; if (!E || E.k === "time") return null;
-  const L = state.logs.filter(l => l.entries && l.entries[state.me] && Array.isArray(l.entries[state.me][exId]) && l.entries[state.me][exId].length).slice(-4);
+  const L = state.logs.filter(l => l.entries && l.entries[state.me] && Array.isArray(l.entries[state.me][exId]) && l.entries[state.me][exId].length && !easeMark(state.me, l.date, exId)).slice(-4);
   if (L.length < 3) return null;
   const sc = L.map(l => { const b = bestSet(l.entries[state.me][exId], E); return b ? (E.k === "bw" ? num(b.reps) : e1rm({ kg: num(b.kg), reps: num(b.reps) }, E)) : 0; });
   const last3 = sc.slice(-3), mx = Math.max(...last3), first = sc.length === 4 ? sc[0] : last3[0];
@@ -10995,10 +11015,15 @@ function vidStats(mid, ym) {
   const top = Object.entries(exN).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => [(EX[id] || {}).n || id, n]);
   return { n: new Set(ls.map(l => l.date)).size, kg: Math.round(kg), sets, prs, top };
 }
+// v88 : la première semaine du mois (ou sans séance ce mois-ci), c'est la vidéo du mois d'avant
+function vidYm() {
+  const d = new Date(), cur = todayKey().slice(0, 7), pv = dKey(new Date(d.getFullYear(), d.getMonth() - 1, 1)).slice(0, 7);
+  return (d.getDate() <= 7 || !vidStats(state.me, cur).n) && vidStats(state.me, pv).n ? pv : cur;
+}
 function vidCard() {
   if (!isMe()) return "";
-  const s = vidStats(state.me, todayKey().slice(0, 7)); if (!s.n) return "";
-  return `<div class="card vidc"><div class="row between"><div><h3>🎬 La vidéo de ton mois</h3><p class="small muted" style="margin-top:4px">Une vidéo animée de 10 s avec tes chiffres du mois, faite dans ton téléphone. À poster en story ou à télécharger.</p></div></div>
+  const ym = vidYm(), s = vidStats(state.me, ym); if (!s.n) return "";
+  return `<div class="card vidc"><div class="row between"><div><h3>🎬 La vidéo de ton mois${ym === todayKey().slice(0, 7) ? "" : ` (${MOIS_N[+ym.slice(5) - 1]})`}</h3><p class="small muted" style="margin-top:4px">Une vidéo animée de 10 s avec tes chiffres du mois, faite dans ton téléphone. À poster en story ou à télécharger.</p></div></div>
     <button type="button" class="btn primary sm" style="margin-top:10px" data-act="vidmake">Créer ma vidéo</button></div>`;
 }
 function easeOut(t) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3); }
@@ -11023,7 +11048,7 @@ let vidOut = null;
 async function vidMake() {
   const mime = vidMime(), c = document.createElement("canvas"); c.width = 720; c.height = 1280;
   if (!mime || !c.captureStream) { toast("Ton téléphone ne sait pas créer de vidéo ici 😕"); return; }
-  const m = meM(), ym = todayKey().slice(0, 7), s = vidStats(state.me, ym), mois = MOIS_N[+ym.slice(5) - 1];
+  const m = meM(), ym = vidYm(), s = vidStats(state.me, ym), mois = MOIS_N[+ym.slice(5) - 1];
   openSheet(`<p class="eyebrow">Ta vidéo</p><h3 id="sheet-h" style="margin-top:6px">🎬 Fabrication…</h3><div class="vid-prev" id="vid-prev"></div><p class="xs muted" style="text-align:center;margin-top:6px">10 secondes, ne quitte pas l'écran</p>`);
   const prev = document.getElementById("vid-prev"); c.style.width = "100%"; c.style.borderRadius = "14px"; if (prev) prev.appendChild(c);
   const x = c.getContext("2d"), st = c.captureStream(30), rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 3e6 }), chunks = [];
@@ -11573,7 +11598,8 @@ function planOv(d, i) {
   return d.swaps && d.swaps[i] && d.swaps[i] !== it[0] && !it[3].soft ? { s: it[3].s, r: it[3].r } : it[3];
 }
 function planSug(sg, t, ov, e) {
-  if (!ov || ov.soft) return sg;
+  if (!ov || ov.soft || t.ease) return sg;
+  if (sg.back && sg.kg && ov.kg && sg.kg < ov.kg) return sg;   // v88 : reprise après une douleur, avant le plan
   const unit = e.k === "assist" ? " kg d'aide" : " kg";
   if (ov.kg && !["bw", "time"].includes(e.k)) return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)} à ${fmt(ov.kg)}${unit}</strong>.`, kg: ov.kg });
   return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)}</strong>. ${sg.html}` });
@@ -12159,12 +12185,12 @@ function hurtSess(cur) {
   const m = meM(), sc = [...new Set(rotFor(m))].filter(s => s !== cur && SESSIONS[s]).map(s => { const L = SESSIONS[s].items.filter(it => !it[2] || it[2] === m.goal); return [s, L.filter(it => !hurtBad(resolveEx(it[0], m.id))).length / L.length]; }).sort((a, b) => b[1] - a[1]);
   return sc[0] && sc[0][1] >= .6 ? sc[0][0] : null;
 }
-function hurtSheet() {
-  const h = hurtOn() || state.hurt || { z: [] }, on = !!hurtOn();
+function hurtSheet(pre) {
+  const on = !!hurtOn(), h = { z: [...new Set(((hurtOn() || (pre ? null : state.hurt) || {}).z || []).concat(pre || []))] };
   return `<p class="eyebrow">Mode blessure</p><h3 id="sheet-h" style="margin-top:6px">🩹 Où as-tu mal ?</h3>
     <p class="small muted" style="margin-top:4px">L'appli retire ou remplace les exercices qui forcent dessus. Ça reste sur ton téléphone, le groupe ne le voit pas.</p>
     <div class="hz" role="group" aria-label="Zones">${Object.entries(HURT).map(([k, x]) => `<button type="button" class="chip-btn${h.z.includes(k) ? " on" : ""}" data-act="hurtz" data-v="${k}" aria-pressed="${h.z.includes(k)}">${x[0]}</button>`).join("")}</div>
-    <p class="lbl" style="margin-top:14px">Pendant combien de temps ?</p><div class="seg" id="hurt-d" role="group">${[[3, "3 jours"], [7, "1 semaine"], [14, "2 semaines"]].map(([n, l]) => `<button type="button" data-act="hurtd" data-v="${n}" aria-pressed="${n === 7}">${l}</button>`).join("")}</div>
+    <p class="lbl" style="margin-top:14px">Pendant combien de temps ?</p><div class="seg" id="hurt-d" role="group">${[[0, "1 jour"], [3, "3 jours"], [7, "1 sem."], [14, "2 sem."]].map(([n, l]) => `<button type="button" data-act="hurtd" data-v="${n}" aria-pressed="${n === 7}">${l}</button>`).join("")}</div>
     <div class="hurt-w"><b>Va voir un médecin</b> si c'est une douleur vive ou apparue d'un coup, si ça gonfle, si tu perds de la force ou de la sensibilité, si tu n'arrives plus à bouger ou à t'appuyer dessus, ou si ça ne s'améliore pas en une à deux semaines. L'appli adapte la séance, elle ne soigne pas.</div>
     <div class="acts"><button type="button" class="btn primary" data-act="hurtgo">${on ? "Mettre à jour" : "Activer"}</button>${on ? `<button type="button" class="btn ghost" data-act="hurtok">C'est guéri</button>` : `<button type="button" class="btn ghost" data-close>Annuler</button>`}</div>`;
 }
@@ -12319,8 +12345,8 @@ function v80Act(act, b) {
     case "hurt": openSheet(hurtSheet()); return true;
     case "hurtz": { const on = b.classList.toggle("on"); b.setAttribute("aria-pressed", on); return true; }
     case "hurtd": document.querySelectorAll("#hurt-d button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); return true;
-    case "hurtgo": { const z = [...document.querySelectorAll('.hz [aria-pressed="true"]')].map(x => x.dataset.v), n = +((document.querySelector('#hurt-d [aria-pressed="true"]') || {}).dataset || {}).v || 7; if (!z.length) { toast("Touche l'endroit où tu as mal"); return true; }
-      state.hurt = { z, until: dKey(addDays(new Date(), n)), at: Date.now() }; if (state.draft && state.draft.date === todayKey()) hurtApply(state.draft); save(true); closeSheet(null); toast("🩹 Séance adaptée"); hardRender(); return true; }
+    case "hurtgo": { const z = [...document.querySelectorAll('.hz [aria-pressed="true"]')].map(x => x.dataset.v), nd = +((document.querySelector('#hurt-d [aria-pressed="true"]') || {}).dataset || {}).v, n = Number.isFinite(nd) ? nd : 7; if (!z.length) { toast("Touche l'endroit où tu as mal"); return true; }
+      state.hurt = { z, until: dKey(addDays(new Date(), n)), at: Date.now() }; if (state.draft && state.draft.date === todayKey()) { hurtApply(state.draft); SESSIONS[state.draft.sessionId].items.forEach((_, i) => { if ((easeOf(slotEx(state.draft, i)) || {}).auto) easeTrim(state.draft, i); }); } save(true); closeSheet(null); toast("🩹 Séance adaptée"); hardRender(); return true; }
     case "hurtok": hurtDone(); return true;
     case "hurtmore": state.hurt.until = dKey(addDays(new Date(), 7)); if (state.draft && state.draft.date === todayKey()) hurtApply(state.draft); save(true); hardRender(); return true;
     case "hurtsess": (async () => { if (!SESSIONS[v] || !(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); go("seance"); window.scrollTo(0, 0); })(); return true;
@@ -12478,6 +12504,146 @@ function fixGainage(l) {
   }
   return ch;
 }
+
+/* =================================================================
+   v88 : 🩹 « Mal ou faible ? » dans chaque exercice
+   1er janv. : développé épaules avec une épaule qui fait mal, l'appli proposait 60 kg après 52,5.
+   Tout reste sur ce téléphone (state.ease, state.easeLog) : rien n'est envoyé au groupe ni au serveur.
+   ================================================================= */
+const EASE = {
+  faible: { ic: "😮‍💨", n: "Faible aujourd'hui", f: .85, rir: 3, days: 0 },
+  mal: { ic: "🩹", n: "J'ai un peu mal", f: .6, rir: 4, days: 6 },
+  max: { ic: "✋", n: "Charge max", f: 1, rir: 3, days: 6 }
+};
+const isLift = e => !!e && e.k !== "bw" && e.k !== "time";
+function easeOf(exId) {
+  if (!isMe() || !EX[exId] || draftLate()) return null;
+  const x = state.ease && state.ease[exId]; if (x && x.m === state.me && x.until >= todayKey() && EASE[x.t]) return x;
+  return hurtOn() && hurtBad(exId) ? { t: "mal", auto: 1, until: state.hurt.until } : null;   // exercice déjà commencé quand le mode blessure a été mis
+}
+const easeStop = (d, i) => !!(d && d.stop && d.stop[slotEx(d, i)]);
+// séries réellement faites : on n'y touche jamais
+const easeUsed = (d, mid, i) => { const a = ((d && d.sets && d.sets[mid]) || {})[i] || []; let n = 0; a.forEach((s, k) => { if (s && (s.done || num(s.reps))) n = k + 1; }); return n; };
+const scaleReps = (r, f) => String(r).replace(/\d+/g, x => Math.max(1, Math.round(+x * f)));
+// objectif du jour (tgt) adapté à l'exercice n° i ; x : essai d'un choix, pour l'aperçu de la fenêtre
+function easeTgt(t, m, i, ov, x) {
+  const d = state.draft; if (!d || !m || m.id !== state.me) return t;
+  const exId = slotEx(d, i), e = EX[exId], done = easeUsed(d, m.id, i);
+  if (x === undefined) { if (easeStop(d, i)) { t.sets = done; return t; } x = easeOf(exId); }
+  if (!x || !e) return t;
+  const E = EASE[x.t]; t.ease = x; t.evKg = ov && !ov.soft && ov.kg || null;
+  t.sets = Math.max(done, x.t === "mal" ? Math.min(t.sets, 2) : x.t === "faible" ? Math.min(t.sets, Math.max(2, t.sets - 1)) : t.sets);
+  t.rir = Math.max(t.rir || 0, E.rir);
+  if (!isLift(e)) t.reps = scaleReps(t.reps, E.f);
+  return t;
+}
+
+/* ---------- arrondi des charges ----------
+   Les machines montent de 5 en 5, sauf celles qui ont un petit disque en plus : si tu as déjà noté 52,5,
+   l'appli garde 52,5 et monte à 55 (avant, elle arrondissait à 55 puis 60). */
+function loadStep(e, ref) { return e.k === "db" ? ((ref || 0) < 10 ? 1 : 2) : (e.k === "mach" || e.k === "assist") && !(ref && Math.abs(ref / 5 - Math.round(ref / 5)) > .01) ? 5 : 2.5; }
+function fitLoad(v, e, ref) {
+  if (v == null) return null; if (!ref) return roundLoad(v, e.k);
+  if (Math.abs(v - ref) < .01) return ref;
+  const st = loadStep(e, ref), lo = roundLoad(0, e.k);
+  let r = Math.max(Math.min(lo, ref), Math.round(v / st) * st);
+  if (v < ref && r >= ref) r = Math.max(Math.min(lo, ref), ref - st); else if (v > ref && r <= ref) r = ref + st;
+  return Math.round(r * 100) / 100;
+}
+const incLoad = (e, ref) => (e.k === "mach" || e.k === "assist") && !e.low && loadStep(e, ref) === 2.5 ? (e.k === "assist" ? -2.5 : 2.5) : increment(e, ref);
+
+/* ---------- mémoire : séances faites en étant faible ou blessé ----------
+   Elles ne comptent ni pour monter, ni comme un plateau. Après une douleur, on remonte par paliers. */
+function easeMark(mid, date, exId) {
+  if (mid !== state.me) return null;
+  const k = `${mid}|${date}|${exId}|`, x = (state.easeLog || []).find(s => s.startsWith(k)); return x ? x.slice(k.length) : null;
+}
+function easeSave(d, mine) {
+  if (!isMe() || !d || !mine) return;
+  const out = [];
+  for (const exId of Object.keys(mine)) {
+    const x = easeOf(exId), b = x || (d.stop && d.stop[exId]) ? null : easeBack(meM(), exId);
+    const t = d.stop && d.stop[exId] ? "stop" : x ? x.t : b && b.kg && easeLast(mine[exId], EX[exId]) < b.ref * .97 && EX[exId].k !== "assist" ? "retour" : null;
+    if (t) out.push(`${state.me}|${d.date}|${exId}|${t}`);
+  }
+  const pre = Object.keys(mine).map(x => `${state.me}|${d.date}|${x}|`), old = (state.easeLog || []).filter(s => !pre.some(p => s.startsWith(p)));
+  if (out.length || old.length !== (state.easeLog || []).length) state.easeLog = out.concat(old).slice(0, 300);
+}
+const easeLast = (sets, e) => { const L = sets.filter(s => s.kg > 0); return L.length ? L[L.length - 1].kg : 0; };
+// la reprise après une séance où ça faisait mal : 80 %, puis un palier à la fois
+function easeBack(m, exId) {
+  const e = EX[exId], all = history(m.id, exId, 14), l = all[0], mk = l && easeMark(m.id, l.date, exId); if (!mk) return null;
+  const n = all.find(h => !easeMark(m.id, h.date, exId)); if (!n) return null;
+  if (!isLift(e)) return { mk, kg: null, last: l };
+  const as = e.k === "assist", pick = h => as ? Math.min(...h.sets.map(s => s.kg || 0)) : Math.max(0, ...h.sets.map(s => s.kg || 0)), ref = pick(n); if (!ref) return null;
+  if (mk === "faible" || as) return { mk, kg: ref, ref, last: l, soft: mk === "faible" };
+  const was = easeLast(l.sets, e), p80 = fitLoad(ref * .8, e, ref), top = l.sets.length > 1 && l.sets.every(s => s.reps >= 8);
+  const kg = mk === "stop" ? Math.min(was || p80, p80) : mk === "retour" ? (top ? Math.max(was + incLoad(e, ref), fitLoad(ref * .9, e, ref)) : was) : Math.max(was, p80);
+  return { mk, kg: Math.min(ref, kg), ref, last: l };
+}
+
+/* ---------- ce qui s'affiche sous l'exercice ---------- */
+function easeTxt(m, exId, t, base, head) {
+  const e = EX[exId], x = t.ease, E = EASE[x.t], as = e.k === "assist", safe = x.t === "faible" ? "Garde 3 reps sous le pied." : "Va lentement. Si la douleur monte, arrête l'exercice.";
+  if (!isLift(e)) return { html: `${head}<span class="ease-s">${E.ic} Vise <strong>${esc(t.reps)}</strong>${e.k === "bw" ? " reps, sans lest" : ""}. ${safe}</span>`, kg: null, ghost: null };
+  const ref = t.evKg || base; let kg;
+  if (x.t === "max" && x.max) kg = as ? Math.max(x.max, ref || 0) : ref ? Math.min(x.max, ref) : x.max;
+  else { const f = Math.min(t.load || 1, E.f); kg = ref ? fitLoad(as ? ref / f : ref * f, e, ref) : null; }
+  return { html: `${head}<span class="ease-s">${E.ic} <strong>${kg != null ? fmt(kg, 2) : "?"} kg${as ? " d'aide" : ""}</strong>${ref && Math.abs(ref - kg) > .01 ? ` au lieu de ${fmt(ref, 2)}` : ""}. ${safe}</span>`, kg, ghost: null };
+}
+function easeBtn(i, exId) {
+  if (!isMe() || draftLate()) return "";
+  const x = easeOf(exId), E = x && EASE[x.t];
+  return `<button type="button" class="swap ease-b${x ? " on" : ""}" data-act="ease" data-i="${i}" aria-label="Mal ou faible sur ${esc(EX[exId].n)}">${x ? `${E.ic} ${x.auto ? "Blessure" : x.t === "max" ? `Max ${fmt(x.max, 2)} kg` : x.t === "mal" ? "Un peu mal" : "Faible"} ✓` : "🩹 Mal ou faible ?"}</button>`;
+}
+function easeStopRow(d, i) {
+  const n = easeUsed(d, state.me, i);
+  return `<div class="card ease-off"><span><b>🛑 ${esc(EX[slotEx(d, i)].n)}</b><small>${n ? `Arrêté : ${plur(n, "série gardée", "séries gardées")}` : "Sauté aujourd'hui"}</small></span><button type="button" class="swap" data-act="easeback" data-i="${i}">Remettre</button></div>`;
+}
+
+/* ---------- la fenêtre ---------- */
+function easeSheet(i) {
+  const d = state.draft, m = meM(), exId = slotEx(d, i), e = EX[exId], cur = easeOf(exId), own = cur && !cur.auto, n = easeUsed(d, m.id, i), slot = hurtSlot(d, i, SESSIONS[d.sessionId].items[i][1]), ov = planOv(d, i);
+  const see = t => { const g = easeTgt(tgt(m, slot, e, ov), m, i, ov, { t }), s = suggestion(m, exId, g); return `${s.kg != null ? `${fmt(s.kg, 2)} kg · ` : ""}${g.sets} × ${esc(g.reps)}`; };
+  const opt = (act, v, ic, b, s, on) => `<button type="button" class="ease-o${on ? " on" : ""}" data-act="${act}" data-i="${i}" data-v="${v}" aria-pressed="${!!on}"><span>${ic}</span><span><b>${b}</b><small>${s}</small></span></button>`;
+  const z = Object.keys(HURT).filter(k => hurtBad(exId, { z: [k] }));
+  return `<p class="eyebrow">${esc(e.n)}</p><h3 id="sheet-h" style="margin-top:6px">🩹 Mal ou faible ?</h3>
+    <p class="small muted" style="margin-top:4px">Touche ton cas, l'exercice s'adapte tout de suite. Ça reste sur ton téléphone.</p>
+    <div class="ease-l">${opt("easeset", "faible", "😮‍💨", "Je suis faible aujourd'hui", see("faible"), own && cur.t === "faible")}
+      ${opt("easeset", "mal", "🩹", "J'ai un peu mal", `${see("mal")}, pendant 7 jours`, cur && cur.t === "mal")}
+      ${opt("easestop", "1", "🛑", "J'arrête cet exercice", n ? `${plur(n, "série faite gardée", "séries faites gardées")}` : "Sauté pour aujourd'hui")}</div>
+    ${isLift(e) ? `<label class="lbl" for="ease-max" style="margin-top:14px">✋ ${e.k === "assist" ? "Pas moins d'aide que" : "Ma charge max"} (7 jours)</label><div class="ease-m"><div class="field"><input id="ease-max" inputmode="decimal" placeholder="50" value="${own && cur.t === "max" ? fmt(cur.max, 2) : ""}"><span>kg</span></div><button type="button" class="btn primary" data-act="easemax" data-i="${i}">OK</button></div>` : ""}
+    ${z.length ? `<p class="small muted" style="margin-top:16px;font-weight:600">J'ai mal ici, adapter toute la séance :</p><div class="hz" style="margin-top:8px">${z.map(k => `<button type="button" class="chip-btn" data-act="easezone" data-v="${k}">${HURT[k][0]}</button>`).join("")}</div>` : ""}
+    <div class="hurt-w"><b>Douleur vive, qui monte ou qui lance ?</b> Arrête l'exercice. Va voir un médecin si tu perds de la force, si ça gonfle ou si ça dure plus d'une à deux semaines.</div>
+    <div class="acts">${own ? `<button type="button" class="btn primary" data-act="easeok" data-i="${i}">C'est passé, charges normales</button>` : ""}<button type="button" class="btn ghost" data-close>Fermer</button></div>`;
+}
+// séries pas encore faites : on efface la charge déjà tapée et les séries en trop
+function easeTrim(d, i) {
+  const m = meM(), a = m && d.sets && d.sets[m.id] && d.sets[m.id][i]; if (!a) return;
+  const n = easeUsed(d, m.id, i), t = easeTgt(tgt(m, hurtSlot(d, i, SESSIONS[d.sessionId].items[i][1]), EX[slotEx(d, i)], planOv(d, i)), m, i, planOv(d, i));
+  a.length = Math.min(a.length, Math.max(n, t.sets)); a.forEach((s, k) => { if (k >= n) s.kg = ""; });
+}
+function easeSet(i, x) {
+  const d = state.draft, exId = slotEx(d, i), tk = todayKey(), all = {};
+  Object.entries(state.ease || {}).forEach(([k, v]) => { if (v && v.until >= tk) all[k] = v; });
+  if (x) all[exId] = Object.assign({ m: state.me, until: dKey(addDays(new Date(), EASE[x.t].days)), at: Date.now() }, x); else delete all[exId];
+  state.ease = all; if (d.stop) delete d.stop[exId]; easeTrim(d, i); save(true); closeSheet(null); hardRender();
+}
+function v88Act(act, b) {
+  if (!/^ease/.test(act)) return false;
+  const d = state.draft, i = +b.dataset.i, v = b.dataset.v; if (!d || !SESSIONS[d.sessionId]) { closeSheet(null); return true; }
+  switch (act) {
+    case "ease": openSheet(easeSheet(i)); return true;
+    case "easeset": if (!EASE[v]) return true; easeSet(i, { t: v }); toast(`${EASE[v].ic} ${isLift(EX[slotEx(d, i)]) ? "Charge baissée" : "Exercice allégé"}`); return true;
+    case "easemax": { const k = num((document.getElementById("ease-max") || {}).value); if (!(k > 0 && k <= 500)) { toast("Écris ta charge max en kg"); return true; } easeSet(i, { t: "max", max: k }); toast(`✋ ${fmt(k, 2)} kg max`); return true; }
+    case "easeok": easeSet(i, null); toast("💪 Charges normales"); return true;
+    case "easestop": (d.stop = d.stop || {})[slotEx(d, i)] = 1; easeTrim(d, i); save(true); closeSheet(null); toast("🛑 On passe à la suite"); stopTimer(); hardRender(); return true;
+    case "easeback": if (d.stop) delete d.stop[slotEx(d, i)]; save(true); hardRender(); return true;
+    case "easezone": openSheet(hurtSheet(v)); return true;
+  }
+  return false;
+}
+["ease", "easemax", "easezone"].forEach(a => KEEP_SHEET.add(a));
 
 /* =================================================================
    v82 : plusieurs séances ratées → une seule séance « tout-en-un »
@@ -12879,7 +13045,7 @@ async function handleAct2(b) {
     }
     row.classList.toggle("done", st.done); b.setAttribute("aria-pressed", st.done); save(); updateRing();
     const it = SESSIONS[state.draft.sessionId].items[+b.dataset.i], mm = member(b.dataset.m);
-    if (mm && it) { const tt = tgt(mm, hurtSlot(state.draft, +b.dataset.i, it[1]), EX[slotEx(state.draft, +b.dataset.i)], planOv(state.draft, +b.dataset.i)); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
+    if (mm && it) { const tt = easeTgt(tgt(mm, hurtSlot(state.draft, +b.dataset.i, it[1]), EX[slotEx(state.draft, +b.dataset.i)], planOv(state.draft, +b.dataset.i)), mm, +b.dataset.i, planOv(state.draft, +b.dataset.i)); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
   }
   else if (act === "swap") {
     const d = state.draft, i = +b.dataset.i, cur = slotEx(d, i), used = SESSIONS[d.sessionId].items.map((_, j) => slotEx(d, j)), meM = member(state.me);
@@ -12967,6 +13133,7 @@ async function finish() {
     const prev = prevBest(mid, id, ts), cur = bestSet(sets, EX[id]);
     if (prev && e1rm(cur, EX[id]) > e1rm(prev, EX[id]) + 0.01) (prs[mid] = prs[mid] || []).push(id);
   }
+  try { easeSave(d, entries[state.me]); } catch (e) { console.error(e); }
   const grp = uid(), made = [];
   for (const [mid, ex] of Object.entries(entries)) {
     const l = { id: uid(), grp, by: owner(), date: d.date, ts, sessionId: d.sessionId, name: SESSIONS[d.sessionId].name, entries: { [mid]: ex }, prs: prs[mid] ? { [mid]: prs[mid] } : {} };
@@ -13048,6 +13215,6 @@ let lastVis = Date.now();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && state.me && Date.now() - lastVis > 60000) { lastVis = Date.now(); syncNow(); startLive(); } });
 setInterval(() => { if (!document.hidden && state.me) syncNow(); }, 10 * 60000);
 </script>
-<!--ofq-end:87-->
+<!--ofq-end:88-->
 </body>
 </html>

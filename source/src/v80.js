@@ -275,12 +275,12 @@ function hurtSess(cur) {
   const m = meM(), sc = [...new Set(rotFor(m))].filter(s => s !== cur && SESSIONS[s]).map(s => { const L = SESSIONS[s].items.filter(it => !it[2] || it[2] === m.goal); return [s, L.filter(it => !hurtBad(resolveEx(it[0], m.id))).length / L.length]; }).sort((a, b) => b[1] - a[1]);
   return sc[0] && sc[0][1] >= .6 ? sc[0][0] : null;
 }
-function hurtSheet() {
-  const h = hurtOn() || state.hurt || { z: [] }, on = !!hurtOn();
+function hurtSheet(pre) {
+  const on = !!hurtOn(), h = { z: [...new Set(((hurtOn() || (pre ? null : state.hurt) || {}).z || []).concat(pre || []))] };
   return `<p class="eyebrow">Mode blessure</p><h3 id="sheet-h" style="margin-top:6px">🩹 Où as-tu mal ?</h3>
     <p class="small muted" style="margin-top:4px">L'appli retire ou remplace les exercices qui forcent dessus. Ça reste sur ton téléphone, le groupe ne le voit pas.</p>
     <div class="hz" role="group" aria-label="Zones">${Object.entries(HURT).map(([k, x]) => `<button type="button" class="chip-btn${h.z.includes(k) ? " on" : ""}" data-act="hurtz" data-v="${k}" aria-pressed="${h.z.includes(k)}">${x[0]}</button>`).join("")}</div>
-    <p class="lbl" style="margin-top:14px">Pendant combien de temps ?</p><div class="seg" id="hurt-d" role="group">${[[3, "3 jours"], [7, "1 semaine"], [14, "2 semaines"]].map(([n, l]) => `<button type="button" data-act="hurtd" data-v="${n}" aria-pressed="${n === 7}">${l}</button>`).join("")}</div>
+    <p class="lbl" style="margin-top:14px">Pendant combien de temps ?</p><div class="seg" id="hurt-d" role="group">${[[0, "1 jour"], [3, "3 jours"], [7, "1 sem."], [14, "2 sem."]].map(([n, l]) => `<button type="button" data-act="hurtd" data-v="${n}" aria-pressed="${n === 7}">${l}</button>`).join("")}</div>
     <div class="hurt-w"><b>Va voir un médecin</b> si c'est une douleur vive ou apparue d'un coup, si ça gonfle, si tu perds de la force ou de la sensibilité, si tu n'arrives plus à bouger ou à t'appuyer dessus, ou si ça ne s'améliore pas en une à deux semaines. L'appli adapte la séance, elle ne soigne pas.</div>
     <div class="acts"><button type="button" class="btn primary" data-act="hurtgo">${on ? "Mettre à jour" : "Activer"}</button>${on ? `<button type="button" class="btn ghost" data-act="hurtok">C'est guéri</button>` : `<button type="button" class="btn ghost" data-close>Annuler</button>`}</div>`;
 }
@@ -435,8 +435,8 @@ function v80Act(act, b) {
     case "hurt": openSheet(hurtSheet()); return true;
     case "hurtz": { const on = b.classList.toggle("on"); b.setAttribute("aria-pressed", on); return true; }
     case "hurtd": document.querySelectorAll("#hurt-d button").forEach(x => x.setAttribute("aria-pressed", String(x === b))); return true;
-    case "hurtgo": { const z = [...document.querySelectorAll('.hz [aria-pressed="true"]')].map(x => x.dataset.v), n = +((document.querySelector('#hurt-d [aria-pressed="true"]') || {}).dataset || {}).v || 7; if (!z.length) { toast("Touche l'endroit où tu as mal"); return true; }
-      state.hurt = { z, until: dKey(addDays(new Date(), n)), at: Date.now() }; if (state.draft && state.draft.date === todayKey()) hurtApply(state.draft); save(true); closeSheet(null); toast("🩹 Séance adaptée"); hardRender(); return true; }
+    case "hurtgo": { const z = [...document.querySelectorAll('.hz [aria-pressed="true"]')].map(x => x.dataset.v), nd = +((document.querySelector('#hurt-d [aria-pressed="true"]') || {}).dataset || {}).v, n = Number.isFinite(nd) ? nd : 7; if (!z.length) { toast("Touche l'endroit où tu as mal"); return true; }
+      state.hurt = { z, until: dKey(addDays(new Date(), n)), at: Date.now() }; if (state.draft && state.draft.date === todayKey()) { hurtApply(state.draft); SESSIONS[state.draft.sessionId].items.forEach((_, i) => { if ((easeOf(slotEx(state.draft, i)) || {}).auto) easeTrim(state.draft, i); }); } save(true); closeSheet(null); toast("🩹 Séance adaptée"); hardRender(); return true; }
     case "hurtok": hurtDone(); return true;
     case "hurtmore": state.hurt.until = dKey(addDays(new Date(), 7)); if (state.draft && state.draft.date === todayKey()) hurtApply(state.draft); save(true); hardRender(); return true;
     case "hurtsess": (async () => { if (!SESSIONS[v] || !(await confirmDrop())) return; newDraft(v); state.extra = todayKey(); save(true); go("seance"); window.scrollTo(0, 0); })(); return true;

@@ -112,9 +112,11 @@ function warmup(kg, e) {
   return out;
 }
 function suggestion(m, exId, t) {
-  const e = EX[exId], start = startLoad(m, exId), hist = history(m.id, exId, 4), last = hist[0];
+  const e = EX[exId], start = startLoad(m, exId), all = history(m.id, exId, 14), back = t.ease ? null : easeBack(m, exId);
+  let hist = all.filter(h => !easeMark(m.id, h.date, exId)).slice(0, 4); if (!hist.length) hist = all.slice(0, 4);   // v88 : les séances faible / blessé ne comptent pas
+  const last = hist[0], shown = all[0];
   const top = topReps(t.reps), low = parseInt(String(t.reps), 10) || top;
-  const f = t.load || 1, adj = v => v == null ? null : e.k === "assist" ? roundLoad(v / f, e.k) : roundLoad(v * f, e.k);
+  const f = t.load || 1, adj = (v, r) => v == null ? null : fitLoad(e.k === "assist" ? v / f : v * f, e, r);
   const tail = (kg) => {
     const bits = [];
     if (t.rir != null && e.k !== "time") bits.push(`Effort : ${rirTxt(t.rir)}.`);
@@ -123,6 +125,7 @@ function suggestion(m, exId, t) {
     return bits.length ? " " + bits.join(" ") : "";
   };
   if (!last) {
+    if (t.ease) return easeTxt(m, exId, t, start, "");
     if (e.k === "assist") return { html: `Départ estimé : <strong>${adj(start)} kg d'aide</strong>. Trop facile ? Baisse l'aide.${tail()}`, kg: adj(start), ghost: null };
     if (e.k === "bw") return { html: `Au poids du corps : note tes reps.${tail()}`, kg: null, ghost: null };
     if (e.k === "time") return { html: "Note combien de secondes tu tiens.", kg: null, ghost: null };
@@ -132,21 +135,29 @@ function suggestion(m, exId, t) {
   const allTop = top && ls.length >= Math.min(t.sets, 3) && ls.every(s => s.reps >= top);
   const failed = low && ls.some(s => s.reps < low - 1);
   const stall = hist.length >= 3 && hist[0].best <= hist[2].best + 0.01 && hist[1].best <= hist[2].best + 0.01;
+  const inc = incLoad(e, ref), dbl = last.rir != null && last.rir >= 3 && Math.abs(inc) * 2 <= ref * .2;   // jamais plus de 20 % d'un coup
+  const fant = `<span class="ghost-tag">Fantôme</span> ${shortDate(shown.date)} : ${shown.sets.map(s => setTxt(s, e)).join(", ")}${shown.rir != null ? ` · RIR ${shown.rir >= 3 ? "3+" : shown.rir}` : ""}${easeMark(m.id, shown.date, exId) ? " 🩹" : ""}. `;
+  if (t.ease) return easeTxt(m, exId, t, ref || null, fant);
   let kg = ref || null, kind = "same";
   if (e.k === "time" || e.k === "bw") kind = allTop ? "up" : "rep";
   else if (stall && !allTop) { kind = "reset"; kg = e.k === "assist" ? ref * 1.15 + 5 : ref * .9; }
-  else if (allTop) { kind = "up"; kg = Math.max(0, ref + increment(e, ref) * (last.rir != null && last.rir >= 3 ? 2 : 1)); }
+  else if (allTop) { kind = "up"; kg = Math.max(0, ref + inc * (dbl ? 2 : 1)); }
   else if (failed && last.rir === 0) kind = "fail";
-  kg = e.k === "time" || e.k === "bw" ? null : adj(kg);
+  if (back) {
+    if (back.kg == null) return { html: `${fant}Reprends doucement : arrête avant l'échec.${tail()}`, kg: null, ghost: shown.sets, back };
+    kg = adj(back.kg, ref);
+    return { html: `${fant}${back.soft ? `Tu étais faible : reprends à <strong>${fmt(kg, 2)} kg</strong>` : back.kg < back.ref ? `Reprise en douceur : <strong>${fmt(kg, 2)} kg</strong>, puis tu remontes vers ${fmt(back.ref, 2)}` : `Retour à ta charge d'avant : <strong>${fmt(kg, 2)} kg</strong>, seulement si tu n'as plus mal`}.${tail(kg)}`, kg, ghost: shown.sets, back };
+  }
+  kg = e.k === "time" || e.k === "bw" ? null : adj(kg, ref);
   let adv;
   if (e.k === "time") adv = allTop ? "Ajoute 15 s" : "Tiens 5 s de plus que la dernière fois";
   else if (e.k === "bw") { const hv = allTop && harderVariant(m.id, exId); adv = hv ? `<strong>Niveau suivant : ${esc(EX[hv].n)}</strong> (touche « Changer d'exercice »)` : allTop ? (e.street ? "Ralentis la descente (3 s) ou ajoute un sac à dos lesté" : "<strong>Ajoute un lest</strong> (disque ou haltère)") : "Vise +1 rep par série"; }
-  else if (kind === "reset") adv = `<span style="color:var(--amber)">Plateau depuis 3 séances</span> : on recule à <strong>${fmt(kg)} kg</strong> et on remonte (c'est la méthode du reset)`;
-  else if (kind === "up") adv = e.k === "assist" ? `Baisse l'aide à <strong>${fmt(kg)} kg</strong>` : `Monte à <strong>${fmt(kg)} kg</strong>${last.rir >= 3 ? " (double saut : c'était trop facile)" : ""}`;
-  else if (kind === "fail") adv = `Reste à <strong>${fmt(kg)} kg</strong> : dernière fois c'était à l'échec, vise les mêmes reps proprement`;
-  else adv = `Reste à <strong>${fmt(kg)} kg</strong>, vise +1 rep`;
+  else if (kind === "reset") adv = `<span style="color:var(--amber)">Plateau depuis 3 séances</span> : on recule à <strong>${fmt(kg, 2)} kg</strong> et on remonte (c'est la méthode du reset)`;
+  else if (kind === "up") adv = e.k === "assist" ? `Baisse l'aide à <strong>${fmt(kg, 2)} kg</strong>` : `Monte à <strong>${fmt(kg, 2)} kg</strong>${dbl ? " (double saut : c'était trop facile)" : ""}`;
+  else if (kind === "fail") adv = `Reste à <strong>${fmt(kg, 2)} kg</strong> : dernière fois c'était à l'échec, vise les mêmes reps proprement`;
+  else adv = `Reste à <strong>${fmt(kg, 2)} kg</strong>, vise +1 rep`;
   const ghost = ls.map(s => s);
-  return { html: `<span class="ghost-tag">Fantôme</span> ${shortDate(last.date)} : ${ls.map(s => setTxt(s, e)).join(", ")}${last.rir != null ? ` · RIR ${last.rir >= 3 ? "3+" : last.rir}` : ""}. ${adv}.${tail(kg)}`, kg, ghost };
+  return { html: `${fant}${adv}.${tail(kg)}`, kg, ghost };
 }
 
 /* ---------- énergie : dépense réelle (tendance du poids + calories notées) ---------- */

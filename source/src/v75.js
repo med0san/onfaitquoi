@@ -36,7 +36,8 @@ function planOv(d, i) {
   return d.swaps && d.swaps[i] && d.swaps[i] !== it[0] && !it[3].soft ? { s: it[3].s, r: it[3].r } : it[3];
 }
 function planSug(sg, t, ov, e) {
-  if (!ov || ov.soft) return sg;
+  if (!ov || ov.soft || t.ease) return sg;
+  if (sg.back && sg.kg && ov.kg && sg.kg < ov.kg) return sg;   // v88 : reprise après une douleur, avant le plan
   const unit = e.k === "assist" ? " kg d'aide" : " kg";
   if (ov.kg && !["bw", "time"].includes(e.k)) return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)} à ${fmt(ov.kg)}${unit}</strong>.`, kg: ov.kg });
   return Object.assign({}, sg, { html: `🎯 Ton plan : <strong>${t.sets} × ${esc(t.reps)}</strong>. ${sg.html}` });

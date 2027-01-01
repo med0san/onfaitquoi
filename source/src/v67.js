@@ -122,10 +122,15 @@ function vidStats(mid, ym) {
   const top = Object.entries(exN).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([id, n]) => [(EX[id] || {}).n || id, n]);
   return { n: new Set(ls.map(l => l.date)).size, kg: Math.round(kg), sets, prs, top };
 }
+// v88 : la première semaine du mois (ou sans séance ce mois-ci), c'est la vidéo du mois d'avant
+function vidYm() {
+  const d = new Date(), cur = todayKey().slice(0, 7), pv = dKey(new Date(d.getFullYear(), d.getMonth() - 1, 1)).slice(0, 7);
+  return (d.getDate() <= 7 || !vidStats(state.me, cur).n) && vidStats(state.me, pv).n ? pv : cur;
+}
 function vidCard() {
   if (!isMe()) return "";
-  const s = vidStats(state.me, todayKey().slice(0, 7)); if (!s.n) return "";
-  return `<div class="card vidc"><div class="row between"><div><h3>🎬 La vidéo de ton mois</h3><p class="small muted" style="margin-top:4px">Une vidéo animée de 10 s avec tes chiffres du mois, faite dans ton téléphone. À poster en story ou à télécharger.</p></div></div>
+  const ym = vidYm(), s = vidStats(state.me, ym); if (!s.n) return "";
+  return `<div class="card vidc"><div class="row between"><div><h3>🎬 La vidéo de ton mois${ym === todayKey().slice(0, 7) ? "" : ` (${MOIS_N[+ym.slice(5) - 1]})`}</h3><p class="small muted" style="margin-top:4px">Une vidéo animée de 10 s avec tes chiffres du mois, faite dans ton téléphone. À poster en story ou à télécharger.</p></div></div>
     <button type="button" class="btn primary sm" style="margin-top:10px" data-act="vidmake">Créer ma vidéo</button></div>`;
 }
 function easeOut(t) { return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3); }
@@ -150,7 +155,7 @@ let vidOut = null;
 async function vidMake() {
   const mime = vidMime(), c = document.createElement("canvas"); c.width = 720; c.height = 1280;
   if (!mime || !c.captureStream) { toast("Ton téléphone ne sait pas créer de vidéo ici 😕"); return; }
-  const m = meM(), ym = todayKey().slice(0, 7), s = vidStats(state.me, ym), mois = MOIS_N[+ym.slice(5) - 1];
+  const m = meM(), ym = vidYm(), s = vidStats(state.me, ym), mois = MOIS_N[+ym.slice(5) - 1];
   openSheet(`<p class="eyebrow">Ta vidéo</p><h3 id="sheet-h" style="margin-top:6px">🎬 Fabrication…</h3><div class="vid-prev" id="vid-prev"></div><p class="xs muted" style="text-align:center;margin-top:6px">10 secondes, ne quitte pas l'écran</p>`);
   const prev = document.getElementById("vid-prev"); c.style.width = "100%"; c.style.borderRadius = "14px"; if (prev) prev.appendChild(c);
   const x = c.getContext("2d"), st = c.captureStream(30), rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: 3e6 }), chunks = [];

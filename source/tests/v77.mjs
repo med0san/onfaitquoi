@@ -113,7 +113,7 @@ await p.evaluate(() => document.querySelector('#run-stats').scrollIntoView()); a
 // ---------- 5. défi d'équipe ----------
 const tc = await p.evaluate(() => { const c = document.querySelector('#team-ch'); return c && c.innerText.replace(/\s+/g, ' '); });
 ok('Labo : défi d\'équipe tonnes + km', tc && /t soulevées et/.test(tc) && /km de cardio/.test(tc) && /🏃 \d/.test(tc), tc);
-const km = await p.evaluate(() => teamKm());
+const km = await p.evaluate(() => { member('med').cardio.push({ d: todayKey(), t: 'velo', min: 40, km: 12 }); return teamKm(); });   // une sortie cette semaine, quelle que soit la date du test
 const kmExp = await p.evaluate(() => { const mon = dKey(monday(new Date())); let t = 0; teamMembers().forEach(m => (m.cardio || []).forEach(c => { if (c.d >= mon && +c.km > 0) t += +c.km; })); return t; });
 ok('km d\'équipe = toutes les sorties de la semaine (vélo compris)', Math.abs(km.a - kmExp) < .01 && kmExp > 0, [km, kmExp]);
 await p.evaluate(() => { go('equipe'); render(true); }); await p.waitForTimeout(300);

@@ -82,7 +82,7 @@ function monthCard() {
 /* ---------- 6. ALERTE PLATEAU (3 séances sans progrès) ---------- */
 function plateauOf(exId) {
   const E = EX[exId]; if (!E || E.k === "time") return null;
-  const L = state.logs.filter(l => l.entries && l.entries[state.me] && Array.isArray(l.entries[state.me][exId]) && l.entries[state.me][exId].length).slice(-4);
+  const L = state.logs.filter(l => l.entries && l.entries[state.me] && Array.isArray(l.entries[state.me][exId]) && l.entries[state.me][exId].length && !easeMark(state.me, l.date, exId)).slice(-4);
   if (L.length < 3) return null;
   const sc = L.map(l => { const b = bestSet(l.entries[state.me][exId], E); return b ? (E.k === "bw" ? num(b.reps) : e1rm({ kg: num(b.kg), reps: num(b.reps) }, E)) : 0; });
   const last3 = sc.slice(-3), mx = Math.max(...last3), first = sc.length === 4 ? sc[0] : last3[0];
