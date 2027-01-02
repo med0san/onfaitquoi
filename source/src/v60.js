@@ -18,7 +18,7 @@ function crowdCard() {
   if (!isMe()) return ""; gLoad("crowd");
   const d = gData.crowd, now = d && d.now;
   return `<div class="card v-card" id="g-crowd"><h3>🏟️ La salle en ce moment</h3>
-    <p class="small" style="margin-top:4px">${now ? `${CROWD[now.lv][0]} <b>${CROWD[now.lv][1]}</b> · signalé par ${esc((member(now.by) || {}).name || "un pote")} ${(t => /^\d/.test(t) ? "il y a " + t : t)(relTime(now.at))}` : "Personne n'a dit comment c'est. Tu y es ? Dis-le :"}</p>
+    <p class="small" style="margin-top:4px">${now ? `${CROWD[now.lv][0]} <b>${CROWD[now.lv][1]}</b> · signalé par ${esc((member(now.by) || {}).name || "un pote")} ${(t => /^\d/.test(t) ? "il y a " + t : t)(relTime(now.at))}` : "Personne n'a dit comment c'est. Tu y es ? Dis-le :"}</p>
     <div class="crowd-btns">${CROWD.map(([ic, n], i) => `<button type="button" data-act="crowdset" data-v="${i}">${ic} ${n}</button>`).join("")}</div>
     ${crowdBest()}</div>`;
 }

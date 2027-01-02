@@ -140,6 +140,7 @@ export class DB extends DurableObject {
       if (what === "emoji") return await this.emojiApi(req, a, b);
       if (what === "sugg") return await this.suggApi(req, a, b);
       if (what === "defi") return await this.defiApi(req, a, b);
+      if (what === "bug") return await this.bugApi(req, a, b);
       if (what === "story") return await this.storyApi(req, a, b);
       if (what === "chef") return await this.chefApi(req, a, b);
       if (what === "health") return await this.healthApi(req, a, b, u);
@@ -554,6 +555,10 @@ export class DB extends DurableObject {
   async suggApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || (mid && !ID.test(mid))) return json({ error: "bad id" }, 400);
     const kk = "sugg/" + grp, box = this.kjson(kk) || { items: [] };
+    if (grp === this.dGroup() && !this.kget("mig/sugg89")) {   // v89 : ces idées sont dans l'appli, mais restaient « Nouvelle »
+      for (const it of box.items) if (it.s === "new" && it.ts < 1798761600000 && /cadr|localisation|séance abdo|valider ma séance/i.test(it.t)) it.s = "done";
+      this.kset(kk, box); this.kset("mig/sugg89", "1");
+    }
     if (req.method === "GET") return json(box);
     if (req.method !== "POST" || !mid) return json({ error: "method" }, 405);
     const k = req.headers.get("x-ofq-key") || "", r = this.one("SELECT kh FROM backups WHERE grp = ? AND mid = ?", grp, mid);
@@ -1059,6 +1064,7 @@ export class DB extends DurableObject {
     if (step === "progdiag") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "med", b = this.backup(grp, m) || {}, me = (b.members || []).find(x => x && x.id === m) || {};
       return json({ at: b.at || null, keys: Object.keys(b), name: me.name, goal: me.goal, place: me.place || null, equip: me.equip || null, days: me.days || null, absDay: me.absDay, upd: me.upd, cs: (b.cs || b.customSess || []).map(c => [c.id, c.name, c.ex, c.p || null]), logs: (b.logs || []).slice(-6).map(l => [l.date, l.sessionId, l.name, Object.keys((l.entries || {})[m] || {})]), day: /^\d{4}-\d{2}-\d{2}$/.test(u.searchParams.get("day") || "") ? (b.logs || []).filter(l => l.date === u.searchParams.get("day")).map(l => ({ id: l.id, name: l.name, e: (l.entries || {})[m], prs: (l.prs || {})[m] || [], dur: (l.dur || {})[m] || null })) : undefined }); }
     if (step === "healthdiag") { const grp = this.dGroup(), m = u.searchParams.get("mid") || "med", H = this.kjson(`health/${grp}/${m}`); return json({ token: !!this.kget(`healthtok/${grp}/${m}`), at: H && H.at, src: H && H.src, days: H ? Object.entries(H.days).slice(-5).map(([d, o]) => [d, Object.keys(o).join(",")]) : [], log: this.kjson(`healthlog/${grp}/${m}`) || [] }); }
+    if (step === "bugs") return json(this.kjson("bugs/" + this.dGroup()) || []);
     if (step === "mediadiag") return json(this.all("SELECT grp, id, mid, type, size, parts, ts, done FROM media_meta ORDER BY ts DESC LIMIT 12"));
     if (step === "storydiag") { const grp = this.dGroup(), L = this.kjson("story/" + grp) || []; return json(L.map(x => { const m = this.one("SELECT type, size, done FROM media_meta WHERE grp = ? AND id = ?", grp, x.media), c = this.one("SELECT COUNT(*) AS n FROM media WHERE grp = ? AND id = ?", grp, x.media); return { id: x.id, mid: x.mid, kind: x.kind, media: x.media, at: x.at, meta: m, chunks: c && c.n }; })); }
     if (step === "members") { const ch = await this.dChannel(), gid = (await this.dApi(`/channels/${ch}`)).guild_id; const ms = await this.dApi(`/guilds/${gid}/members?limit=1000`); return json(ms.filter(m => !m.user.bot).map(m => ({ id: m.user.id, n: m.nick || m.user.global_name || m.user.username, sent: !!this.kget("dmsent/" + m.user.id) }))); }
@@ -1661,6 +1667,18 @@ export class DB extends DurableObject {
     this.kset(`icstok/${grp}/${mid}`, await sha("ics:" + t)); return json({ t });
   }
   // ---------- 👑 panneau du chef (dans l'appli, sans jeton admin) ----------
+  // ---------- rapports de bug envoyés par l'appli (message d'erreur, version, écran) ----------
+  async bugApi(req, grp, mid) {
+    if (!grp || !ID.test(grp) || !mid || !ID.test(mid) || req.method !== "POST") return json({ error: "bad" }, 400);
+    const au = await this.authed(grp, mid, req); if (au) return json({ error: au }, 403);
+    let b; try { b = await req.json(); } catch (e) { return json({ error: "json" }, 400); }
+    const t = (x, n) => String(x == null ? "" : x).replace(/[\u0000-\u001f]/g, " ").slice(0, n), m = t(b.m, 180); if (m.length < 3) return json({ error: "short" }, 400);
+    const kk = "bugs/" + grp, L = this.kjson(kk) || [], st = t(b.st, 320), now = Date.now(), day = now - 864e5;
+    if (L.reduce((n, x) => n + (x.at > day && (x.mids || []).includes(mid) ? 1 : 0), 0) >= 30) return json({ ok: true, skip: 1 });
+    let x = L.find(y => y.m === m && y.act === t(b.act, 30)); if (!x) { x = { m, act: t(b.act, 30), first: now, n: 0, mids: [] }; L.push(x); }
+    Object.assign(x, { st, v: Math.round(+b.v) || 0, tab: t(b.tab, 20), ua: t(b.ua, 40), at: now, n: Math.min(9999, x.n + 1) }); if (!x.mids.includes(mid)) x.mids = x.mids.concat(mid).slice(-20);
+    L.sort((p, q) => q.at - p.at); this.kset(kk, L.filter(y => now - y.at < 30 * 864e5).slice(0, 40)); return json({ ok: true });
+  }
   async chefApi(req, grp, mid) {
     if (!grp || !ID.test(grp) || !mid || !ID.test(mid) || req.method !== "POST") return json({ error: "bad" }, 400);
     const au = await this.authed(grp, mid, req); if (au) return json({ error: au }, 403);
@@ -1671,8 +1689,9 @@ export class DB extends DurableObject {
     const appN = id => new Set(logs.filter(x => x[0] === id).map(x => x[1])).size;
     if (b.do === "status") {
       const links = {}, old = new Set(grp === this.dGroup() ? Object.values(this.dLinks()) : []); for (const r of this.all("SELECT k, v FROM kv WHERE k LIKE ?", `dlink/${grp}/%`)) { try { links[r.k.split("/")[2]] = JSON.parse(r.v).name; } catch (e) {} }
-      return json({ people: Object.fromEntries(Object.entries(people).map(([id, p]) => [id, { name: p.name, pre: p.pre, app: appN(id), discord: links[id] || (old.has(id) ? "relié (ancien lien)" : null) }])), discord: grp === this.dGroup() });
+      return json({ people: Object.fromEntries(Object.entries(people).map(([id, p]) => [id, { name: p.name, pre: p.pre, app: appN(id), discord: links[id] || (old.has(id) ? "relié (ancien lien)" : null) }])), bugs: this.kjson("bugs/" + grp) || [], discord: grp === this.dGroup() });
     }
+    if (b.do === "bugclear") { this.kset("bugs/" + grp, []); return json({ ok: true }); }
     if (b.do === "setpre") {
       const who = String(b.mid || ""), tot = Math.round(+b.total); if (!people[who] || !(tot >= 0) || tot > 5000) return json({ error: "bad" }, 400);
       const pre = Math.max(0, tot - appN(who));

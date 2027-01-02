@@ -357,7 +357,7 @@ async function roomJoin() {
 function roomRow() {
   if (!state.me || state.me === "all" || (typeof isPending === "function" && isPending())) return "";
   const inside = !!(call && call.room), list = roomOn.filter(x => member(x));
-  return `<div class="room-row${list.length ? " live" : ""}" id="room-row"><span class="rr-ic">🔊</span><span class="rr-mid"><b>Salon vocal</b><small>${list.length ? list.map(x => esc(callName(x))).join(", ") + (list.length > 1 ? " discutent" : " est là") : "Personne pour l'instant · entre, les potes te rejoindront"}</small></span>
+  return `<div class="room-row${list.length ? " live" : ""}" id="room-row"><span class="rr-ic">🔊</span><span class="rr-mid"><b>Salon vocal</b><small>${list.length ? list.map(x => esc(callName(x))).join(", ") + (list.length > 1 ? " discutent" : " est là") : "Personne pour l'instant"}</small></span>
     ${list.length ? `<span class="rr-avs">${list.slice(0, 4).map(x => avatar(member(x))).join("")}</span>` : ""}
     <button type="button" class="btn ${inside ? "ghost" : "primary"} sm" data-act="${inside ? "roomopen" : "roomjoin"}">${inside ? "Ouvrir" : "Rejoindre"}</button></div>`;
 }

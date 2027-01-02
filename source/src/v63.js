@@ -85,11 +85,9 @@ function storyRow() {
   if (!isMe()) return "";
   if (!stories) { storyFetch(true); return `<div class="st-row" id="st-row"></div>`; }
   const by = storyByMember(), ids = Object.keys(by).sort((a, b) => (a === state.me ? -1 : b === state.me ? 1 : 0) || (by[b].some(x => !storySeen(x.id)) - by[a].some(x => !storySeen(x.id))) || by[b].slice(-1)[0].at - by[a].slice(-1)[0].at);
-  const me = meM();
+  if (!ids.length) return `<div class="st-row" id="st-row"></div>`;   // v89 : « Ta story » est dans la rangée des potes
   return `<div class="st-row" id="st-row">
-    ${by[state.me] ? "" : `<label class="st-it add" aria-label="Ajouter une story"><span class="st-av">${avatar(me, true)}<i>＋</i></span><b>Ta story</b><input type="file" id="st-file" accept="image/*,video/*" hidden></label>`}
     ${ids.map(id => { const m = member(id), unseen = by[id].some(x => !storySeen(x.id)); return `<button type="button" class="st-it${unseen ? " new" : ""}" data-act="stopen" data-id="${esc(id)}"><span class="st-av">${avatar(m, true)}</span><b>${esc(id === state.me ? "Toi" : m.name)}</b></button>`; }).join("")}
-    ${by[state.me] ? `<label class="st-it add" aria-label="Ajouter une story"><span class="st-av plus">＋</span><b>Ajouter</b><input type="file" id="st-file" accept="image/*,video/*" hidden></label>` : ""}
   </div>`;
 }
 document.addEventListener("change", e => { if (e.target && e.target.id === "st-file") { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) storyCompose(f); } });
@@ -313,6 +311,7 @@ function chefRender() {
     <textarea class="input" id="ch-say" rows="3" maxlength="1800" placeholder="Ton message, posté par le bot"></textarea>
     <label class="row small" style="gap:8px;margin-top:6px"><input type="checkbox" id="ch-every"> Notifier tout le serveur (@everyone)</label>
     <button type="button" class="btn ghost sm" style="margin-top:6px" data-act="chefsay">Poster</button>` : ""}
+    ${chefBugs(chefData.bugs)}
     <p class="lbl" style="margin-top:16px">👥 Le groupe</p>
     <div class="chef-l">${ids.map(m => { const p = P[m]; return `<div class="row between small" style="padding:6px 0;border-bottom:1px solid var(--line)"><span><b>${esc(p.name)}</b><small class="muted" style="display:block">${p.app} séance${p.app > 1 ? "s" : ""} dans l'appli${p.pre ? ` + ${p.pre} d'avant` : ""}</small></span><span>${p.discord ? "🎮 " + esc(p.discord) : `<small class="muted">Discord pas relié</small>`}</span></div>`; }).join("")}</div>
     <div class="acts"><button type="button" class="btn ghost" data-close>Fermer</button></div>`);

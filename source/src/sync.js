@@ -386,7 +386,7 @@ function relayPush() {
   fetch(PUSH_API + grpKey() + "/" + encodeURIComponent(state.me), { method: "POST", headers: { "x-ofq-key": state.wkey, "Content-Type": "application/json" }, body: JSON.stringify({ n: String(publish.lastN || "").slice(0, 160) }) }).catch(() => {});
   publish.lastN = "";
 }
-function timerNotif(sec, name) { if (NATIVE && state.notif.on) try { NATIVE.schedule(1, Date.now() + sec * 1000, "Repos terminé", `${name} : série suivante !`); } catch (e) {} }
+function timerNotif(sec, name) { if (NATIVE && state.notif.on) try { NATIVE.schedule(1, Date.now() + sec * 1000, "Repos terminé", timer.next ? timer.next : `${name} : série suivante !`); } catch (e) {} }
 function timerNotifCancel() { if (NATIVE) try { NATIVE.cancel(1); } catch (e) {} }
 
 /* ---------- IA ---------- */

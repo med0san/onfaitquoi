@@ -48,7 +48,7 @@ await M.evaluate(() => { go('equipe'); }); await M.waitForTimeout(600); await M.
 log('story row', await M.evaluate(() => !!document.getElementById('st-file')));
 await M.setInputFiles('#st-file', { name: 'a.png', mimeType: 'image/png', buffer: png }); await M.waitForTimeout(600);
 await M.fill('#st-cap', 'Séance jambes 🔥'); await M.click('[data-act="stsend"]'); await M.waitForTimeout(1500);
-log('stories', await M.evaluate(() => stories.length));
+await M.waitForFunction(() => (stories || []).length, null, { timeout: 15000 }).catch(() => {}); log('stories', await M.evaluate(() => stories.length));
 await I.evaluate(async () => { await storyFetch(true); render(true); }); await I.waitForTimeout(500);
 log('I voit', await I.evaluate(() => !!document.querySelector('.st-it.new')));
 await I.click('.st-it.new'); await I.waitForTimeout(700);

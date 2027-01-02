@@ -55,7 +55,8 @@ function eqSec(id, title, html) {
 document.addEventListener("toggle", e => { const d = e.target; if (!d || !d.classList || !d.classList.contains("eq-d")) return; const v = !d.open; if (!!(state.eqFold || {})[d.dataset.sec] === v) return; state.eqFold = Object.assign({}, state.eqFold, { [d.dataset.sec]: v }); save(true); }, true);
 function teamStrip() {
   const list = teamMembers();
-  return `<div class="team-strip">${list.map(m => { const st = memberToday(m.id), a = availOf(m); const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : "";
+  const add = isMe() ? `<label class="ts-m ts-add" aria-label="Ajouter une story"><span class="ts-av"><span class="ts-plus">＋</span></span><b>Ta story</b><small>&nbsp;</small><input type="file" id="st-file" accept="image/*,video/*" hidden></label>` : "";
+  return `<div class="team-strip">${add}${list.map(m => { const st = memberToday(m.id), a = availOf(m); const dot = st && st.c === "gym" ? "gym" : st && st.c === "off" ? "off" : st && st.c === "ok" ? "ok" : "";
     return `<button type="button" class="ts-m" data-act="prof" data-id="${esc(m.id)}" aria-label="Profil de ${esc(m.name)}"><span class="ts-av">${avatar(m, true)}${dot ? `<i class="pc-dot ${dot}"></i>` : ""}</span><b>${esc(m.id === state.me ? "Toi" : m.name)}</b><small>${a ? AVAIL[a][0] : st ? esc(st.t) : "&nbsp;"}</small></button>`; }).join("")}</div>`;
 }
 

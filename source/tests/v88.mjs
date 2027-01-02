@@ -42,7 +42,7 @@ try {
   await p.evaluate(() => stopTimer()); await tap(p, '.ex[data-i="3"] [data-act="ease"]'); await tap(p, '[data-act="easestop"]'); let r = await p.evaluate(() => [...document.querySelectorAll('.ease-off')].map(x => x.innerText)); ok('exercice sauté : une ligne avec « Remettre »', r.length === 1 && /Sauté aujourd'hui/.test(r[0]) && !(await card(p, 3)), r);
   await p.evaluate(() => document.querySelector('.ease-off').scrollIntoView({ block: 'center' })); await p.screenshot({ path: out + '/saute.png' });
   await tap(p, '[data-act="easeback"]'); ok('remis', !!(await card(p, 3)));
-  await tap(p, '.ex[data-i="1"] [data-act="ease"]'); await tap(p, '[data-act="easestop"]'); r = await p.evaluate(() => document.querySelector('.ease-off').innerText); ok('exercice commencé puis arrêté : séries gardées', /2 séries gardées/.test(r), r);
+  await tap(p, '.exd[data-i="1"] [data-act="exopen"]'); await tap(p, '.ex[data-i="1"] [data-act="ease"]'); await tap(p, '[data-act="easestop"]'); r = await p.evaluate(() => document.querySelector('.ease-off').innerText); ok('exercice commencé puis arrêté : séries gardées', /2 séries gardées/.test(r), r);
   const before = sent.length; await fin(p); const l = await p.evaluate(() => ({ e: state.logs.slice(-1)[0].entries.med, d: !!state.draft, k: state.easeLog, n: state.logs.length })); ok('séance enregistrée, même incomplète', !l.d && l.n === 3 && l.e.dev_machine.length === 2 && l.e.dev_machine[1].kg === 32.5 && l.k.join() === 'med|2027-01-01|dev_machine|stop', l);
   await p.evaluate(async () => { await pushMine(); }); ok('rien sur la douleur n\'est envoyé', !sent.slice(0).some(x => /easeLog|"ease"|Un peu mal|"stop"/.test(x)) && sent.length > before);
   // ---------- la reprise ----------

@@ -80,7 +80,7 @@ await p.waitForTimeout(300); ok('4 séries notées', await p.evaluate(() => stat
 const ring = await p.evaluate(() => getComputedStyle(document.querySelector('#ring .fg')).strokeDashoffset);
 ok('anneau de progression avance (4/10 séries)', Math.abs(parseFloat(ring) - 263.9 * 0.6) < 2, ring);
 // 6. machine remplacée : pas de charge imposée
-await p.evaluate(() => { state.draft.swaps[0] = 'hack_squat' in EX ? 'hack_squat' : 'squat_barre'; render(true); }); await p.waitForTimeout(200);
+await p.evaluate(() => { state.draft.swaps[0] = 'hack_squat' in EX ? 'hack_squat' : 'squat_barre'; exOpen.add(exKey(0)); render(true); }); await p.waitForTimeout(200);
 const sw = await p.evaluate(() => { const a = document.querySelector('article.ex[data-i="0"]'); return { t: a.querySelector('.target').textContent, h: a.querySelector('.hint').textContent.slice(0, 50) }; });
 ok('après « Machine prise ? » : séries × reps gardées, charge plus imposée', sw.t === '4 × 12' && !/120/.test(sw.h), sw);
 await p.evaluate(() => { state.draft.swaps = {}; render(true); });

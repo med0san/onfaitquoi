@@ -72,4 +72,4 @@ function draftFit() {
 }
 /* un bouton qui plante ne doit jamais rester muet */
 let bugAt = 0;
-function bugToast(e) { const m = String(e && (e.message || e) || ""); if (!m || /ResizeObserver|Script error|Load failed|Failed to fetch|NetworkError|aborted/i.test(m) || Date.now() - bugAt < 4000) return; bugAt = Date.now(); console.error(e); toast(`😬 Bug : fais une capture pour Med (v${BUILD} · ${m.slice(0, 90)})`); }
+function bugToast(e) { const m = String(e && (e.message || e) || ""); if (!m || /ResizeObserver|Script error|Load failed|Failed to fetch|NetworkError|aborted/i.test(m) || Date.now() - bugAt < 4000) return; bugAt = Date.now(); console.error(e); toast(canWrite() ? "😬 Petit bug. C'est noté, réessaie" : `😬 Bug : fais une capture pour ${leaderName()} (v${BUILD} · ${m.slice(0, 90)})`); }

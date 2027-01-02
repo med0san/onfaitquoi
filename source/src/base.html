@@ -300,7 +300,8 @@ ul.clean li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; 
 .timer .lab { flex: 1; font-size: 13px; color: var(--muted); line-height: 1.25; min-width: 0; }
 .timer.end { border-color: var(--lime); background: rgba(35,52,26,.97); animation: pulse 1s ease-in-out infinite; }
 .timer.end .t { color: var(--lime); }
-.timer .tb { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--lime); }
+.timer { flex-wrap: wrap; } .timer .tn { order: 9; flex: 1 0 100%; font-size: 14px; font-weight: 650; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .timer .tn[hidden] { display: none; }
+.timer .tb { position: absolute; left: 18px; bottom: 0; height: 3px; max-width: calc(100% - 36px); padding: 0; border: 0; border-radius: 3px; opacity: 1; background: var(--lime); }   /* v89 : .tb (badges) lui donnait une marge */
 @keyframes pulse { 50% { box-shadow: 0 0 0 4px rgba(var(--acc-rgb),.25), 0 20px 60px -20px rgba(0,0,0,.9); } }
 
 /* sheet */
@@ -995,7 +996,7 @@ html.has-wall .card { background: rgba(var(--surf-rgb), .8); backdrop-filter: bl
 .team-strip { display: flex; gap: 14px; overflow-x: auto; padding: 14px 2px 6px; margin: 0 -4px; scrollbar-width: none; }
 .team-strip::-webkit-scrollbar { display: none; }
 .ts-m { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; color: var(--ink); font: inherit; }
-.ts-av { position: relative; }
+.ts-av { position: relative; } .ts-add { cursor: pointer; } .ts-plus { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; border: 2px dashed rgba(var(--acc-rgb),.55); color: var(--lime); font-size: 24px; }
 .ts-av .av { width: 56px !important; height: 56px !important; font-size: 22px !important; }
 .ts-av .pc-dot { width: 18px; height: 18px; border-width: 3px; border-color: var(--bg); right: -2px; bottom: 0; }
 .ts-m b { font-size: 12.5px; max-width: 66px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1074,6 +1075,8 @@ button.shop-c { display: flex; align-items: center; gap: 12px; width: 100%; colo
 .sh-m i { flex: none; width: 24px; height: 24px; border-radius: 8px; border: 1.5px solid var(--line-2); display: grid; place-items: center; font-style: normal; font-size: 14px; font-weight: 900; } .sh.ok i { background: var(--lime); color: var(--lime-ink); border-color: var(--lime); } .sh.ok span { text-decoration: line-through; color: var(--dim); }
 .sh-x { flex: none; width: 40px; min-height: 40px; background: none; border: 0; color: var(--dim); font-size: 14px; }
 .ease-b.on { border-color: rgba(255,207,92,.6); background: rgba(255,207,92,.12); color: var(--amber); } .ease-s { color: var(--ink); }
+.exd { padding: 12px 14px; border-color: rgba(var(--acc-rgb),.3); } .exd-t { display: flex; align-items: center; gap: 12px; } .exd-t > div { flex: 1; min-width: 0; } .exd-t b { display: block; font-size: 15px; overflow-wrap: anywhere; } .exd-t small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; font-variant-numeric: tabular-nums; } .exd-ok { flex: none; width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: var(--lime); color: #10140c; } .exd-ok svg { width: 16px; height: 16px; } .exd .rir { flex-wrap: nowrap; margin-top: 10px; padding: 6px 6px 6px 12px; } .exd .rir > span { flex: none; } .exd .rir .seg { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(4, 1fr); } .exd .rir .seg button { padding: 0; min-width: 0; }
+.rec3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: 8px; margin-top: 12px; } .rec3 > div { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; } .rec3 b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; } .rec3 small { color: var(--muted); font-size: 12px; } .lbl2 { font-size: 13px; font-weight: 650; margin-top: 14px; }
 .ease-l { display: grid; gap: 8px; margin-top: 14px; } .ease-o { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; text-align: left; } .ease-o > span:first-child { font-size: 22px; } .ease-o b { display: block; font-size: 15px; } .ease-o small { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; } .ease-o.on { border-color: var(--amber); background: rgba(255,207,92,.1); }
 #hurt-d button { padding: 0 6px; } .ease-m { display: flex; gap: 8px; margin-top: 6px; } .ease-m .field { flex: 1; min-width: 0; } .ease-m .btn { flex: none; }
 .ease-off { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; } .ease-off > span { min-width: 0; } .ease-off b { display: block; font-size: 15px; overflow-wrap: anywhere; } .ease-off small { color: var(--muted); font-size: 13px; }
@@ -1309,6 +1312,7 @@ body.in-call { overflow: hidden; }
   <button class="btn ghost sm timer-game" type="button" data-act="gameopen" aria-label="Un petit jeu pendant le repos">🎮</button>
   <button class="btn ghost sm" id="timer-plus" type="button">+15 s</button>
   <button class="btn ghost sm" id="timer-stop" type="button" aria-label="Arrêter le minuteur">OK</button>
+  <div class="tn" id="timer-next" hidden></div>
   <div class="tb" id="timer-bar"></div>
 </div>
 
@@ -1727,7 +1731,7 @@ function render(keepScroll) {
   if (keepScroll) window.scrollTo(0, y);
   afterRender(); segFocus(); updateChatBadge();
 }
-function go(t) { tab = goTab(t); animate = true; render(); window.scrollTo(0, 0); }
+function go(t) { const was = tab; seaLeave(goTab(t)); tab = goTab(t); animate = true; render(); if (!seaBack(was)) window.scrollTo(0, 0); }
 
 function afterRender() {
   document.querySelectorAll("[data-count]").forEach(el => {
@@ -1859,11 +1863,12 @@ function viewSeance() {
     const slot = hurtSlot(d, i, slot0), who = here.filter(m => !only || m.goal === only);
     if (who.length && easeStop(d, i)) { h += easeStopRow(d, i); return; }   // v88 : exercice arrêté ou sauté
     if (!who.length || !slotActive(d, i)) return;
+    const fold = exFold(d, i, who, slot); if (fold) { h += fold; return; }   // v89 : exercice fini, replié
     const exId = slotEx(d, i), e = EX[exId];
     h += `<article class="card ex" data-i="${i}"><div class="ex-row"><button type="button" class="ex-thumb" data-act="tuto" data-id="${exId}" aria-label="Voir la vidéo : ${esc(e.n)}">${exThumb(exId)}</button><div class="ex-head" style="flex:1;min-width:0;display:block"><div>
       <div class="ex-top"><span class="ex-num">${pad(i + 1)}</span><span class="tag ${slot === "main" ? "main" : ""}">${slot === "main" ? "Lourd" : "Complément"}</span>${only === "pdm" ? '<span class="tag bonus">Bonus masse</span>' : only === "seche" ? '<span class="tag bonus">Bonus sèche</span>' : ""}<span class="small muted">${esc(e.m)}</span></div>
       <h3><button type="button" class="ex-name" data-act="exhist" data-id="${exId}" aria-label="Historique : ${esc(e.n)}">${esc(e.n)}<span class="hist-ic" aria-hidden="true">📈</span></button></h3></div></div></div>
-      <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${easeBtn(i, exId)}${e.street ? "" : exNoteHtml(exId)}</div>
+      <div class="ex-acts"><button type="button" class="swap" data-act="swap" data-i="${i}" aria-label="Remplacer ${esc(e.n)}">${e.street ? "Changer d'exercice" : "Machine prise ?"}</button>${exFoldBtn(i)}${easeBtn(i, exId)}${e.street ? "" : exNoteHtml(exId)}</div>
       <p class="ex-tip">${esc(e.tip)}</p>`;
     who.forEach(m => {
       const ov = planOv(d, i), t = easeTgt(tgt(m, slot, e, ov), m, i, ov), sg = planSug(suggestion(m, exId, t), t, ov, e), sets = getSets(m.id, i, t.sets);
@@ -1876,12 +1881,12 @@ function viewSeance() {
         const base = `data-m="${esc(m.id)}" data-i="${i}" data-s="${si}"`;
         h += `<div class="set${st.done ? " done" : ""}"><span class="n">${si + 1}</span>
           ${e.k === "time" ? `<button type="button" class="set-chrono" data-act="chrono" ${base} data-t="${Math.max(...(String(t.reps).match(/\d+/g) || [30]).map(Number))}" data-n="${esc(e.n)} · série ${si + 1}" aria-label="${esc(m.name)}, série ${si + 1} : lancer le chrono">⏱️ Chrono</button>`
-            : `<div class="field"><input inputmode="decimal" placeholder="${sg.kg != null ? fmt(sg.kg) : "0"}" aria-label="${esc(m.name)}, série ${si + 1} : ${kgLab}" data-in="kg" ${base} value="${esc(st.kg)}"><span>${kgLab}</span></div>`}
+            : `<div class="field"><input inputmode="decimal" placeholder="${(x => x != null ? fmt(x, 2) : "0")(phKg(sets, si, sg, t))}" aria-label="${esc(m.name)}, série ${si + 1} : ${kgLab}" data-in="kg" ${base} value="${esc(st.kg)}"><span>${kgLab}</span></div>`}
           <div class="field"><input inputmode="numeric" placeholder="${esc(String(t.reps).replace(" s", ""))}" aria-label="${esc(m.name)}, série ${si + 1} : ${e.k === "time" ? "secondes" : "répétitions"}" data-in="reps" ${base} value="${esc(st.reps)}"><span>${e.k === "time" ? "s" : "reps"}</span></div>
           <button type="button" class="check" data-act="done" ${base} data-rest="${t.rest}" aria-label="${esc(m.name)}, série ${si + 1} faite" aria-pressed="${st.done}">${ICON.check}</button></div>`;
       });
       h += `</div>`;
-      if (allDone && e.k !== "time") h += `<div class="rir"><span class="small">${rv == null ? "Il t'en restait combien ?" : "Reps sous le pied :"}</span><div class="seg sm">${[[0, "0"], [1, "1"], [2, "2"], [3, "3 +"]].map(([v, l]) => `<button type="button" data-act="rir" data-m="${esc(m.id)}" data-i="${i}" data-v="${v}" aria-pressed="${rv === v}">${l}</button>`).join("")}</div></div>`;
+      if (allDone && e.k !== "time") h += rirHtml(m.id, i, rv);
       h += `</div>`;
     });
     h += `</article>`;
@@ -1907,7 +1912,7 @@ function restOrDone(sid) {
   const ls = logsOn(tk), prs = ls.flatMap(l => Object.entries(l.prs || {}).flatMap(([mid, a]) => a.map(x => ({ mid, x }))));
   return `<section class="hero"><p class="eyebrow">${esc(DAYS[new Date().getDay()])} · fait</p><h1 style="margin-top:8px">Séance pliée.</h1>
     <p class="focus">${esc([...new Set(ls.filter(l => l.entries && l.entries[state.me]).map(l => l.name))].join(" + "))}. ${prs.length ? `<b style="color:var(--violet-2)">${prs.length} record${prs.length > 1 ? "s" : ""}</b> aujourd'hui.` : "Reviens demain."}</p></section>
-    ${rxMine()}${prs.length ? `<div class="card vio"><h3>Nouveaux records</h3>${prs.map(p => `<div class="line"><span>${esc(member(p.mid)?.name || "?")} · ${esc(EX[p.x]?.n || p.x)}</span><span>${esc(prText(p.mid, p.x, ls))}</span></div>`).join("")}</div>` : ""}
+    ${sessRecap()}${rxMine()}${prs.length ? `<div class="card vio"><h3>Nouveaux records</h3>${prs.map(p => `<div class="line"><span>${esc(member(p.mid)?.name || "?")} · ${esc(EX[p.x]?.n || p.x)}</span><span>${esc(prText(p.mid, p.x, ls))}</span></div>`).join("")}</div>` : ""}
     <div style="display:grid;gap:10px;margin-top:16px"><button type="button" class="btn ghost block" data-act="day" data-k="${tk}">Voir le détail</button>
     <button type="button" class="btn ghost block" data-act="extra">Faire une séance en plus</button></div>`;
 }
@@ -2229,13 +2234,7 @@ function sparkline(m) {
 function goalsFor(m) {
   const w = curWeight(m), out = [];
   if (m.goal === "seche" && m.goalWeight) {
-    const toLose = w - m.goalWeight, days = m.goalDate ? (fromKey(m.goalDate) - new Date()) / 864e5 : null;
-    const need = days ? toLose / (days / 7) : null;
-    const eta = addDays(new Date(), Math.ceil(toLose / 0.6 * 7));
-    const done = clamp((m.weight - w) / Math.max(0.1, m.weight - m.goalWeight), 0, 1);
-    out.push(`<div class="card" style="background:rgba(0,0,0,.2)"><div class="row between"><b>${fmt(m.goalWeight)} kg${m.goalDate ? " avant le " + fromKey(m.goalDate).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : ""}</b><span class="tag main">${toLose > 0 ? `−${fmt(toLose)} kg` : "atteint"}</span></div>
-      <div class="bar" style="margin-top:10px"><i style="width:${done * 100}%;background:var(--lime)"></i></div>
-      ${toLose > 0 && need ? `<p class="small muted" style="margin-top:10px">Il faudrait perdre <b style="color:${need > 0.8 ? "var(--amber)" : "var(--ink)"}">${fmt(need)} kg par semaine</b>. ${need > 0.8 ? `C'est trop rapide : au-delà de 0,8 kg par semaine, tu perds aussi du muscle. À un rythme sain (0,6 kg par semaine), tu y es vers le <b style="color:var(--ink)">${eta.toLocaleDateString("fr-FR", { day: "numeric", month: "long" })}</b>. D'ici janvier, vise ${fmt(Math.max(m.goalWeight, w - 0.6 * days / 7))} kg.` : "C'est faisable en restant dans ta cible de calories."}</p>` : ""}</div>`);
+    out.push(goalWeightCard(m));   // v89
   }
   if (m.marathon && !HIDE_RUN) {
     const wk = weekNo();
@@ -2412,6 +2411,7 @@ function startTimer(sec, name) {
   try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume && audio.resume(); } catch (e) {}
   Object.assign(timer, { total: sec, end: Date.now() + sec * 1000, name, fired: false, ten: sec <= 15 });
   $("#timer").classList.add("on"); $("#timer").classList.remove("end");
+  timer.next = timerNext();
   clearInterval(timer.iv); tick(); timer.iv = setInterval(tick, 250);
   timerNotifCancel(); timerNotif(sec, name);
 }
@@ -2491,7 +2491,7 @@ function shrink(file) {
 
 $("#app").addEventListener("click", e => { const b = e.target.closest("[data-act]"); if (b) handleAct(b); });
 
-async function handleAct(b) { try { return await handleAct2(b); } catch (e) { bugToast(e); } }
+async function handleAct(b) { try { return await handleAct2(b); } catch (e) { bugToast(e); bugReport(e, b && b.dataset && b.dataset.act); } }
 async function handleAct2(b) {
   const act = b.dataset.act;
   if (MEMBER_ACTS.has(act) && b.dataset.id && b.dataset.id !== state.me) { toast("Tu ne peux modifier que ton propre profil 🔒"); return; }
@@ -2648,7 +2648,9 @@ async function handleAct2(b) {
       if (kgIn && !kgIn.value && num(kgIn.placeholder) != null && num(kgIn.placeholder) > 0) { kgIn.value = kgIn.placeholder; st.kg = kgIn.value; }
       if (rIn && !rIn.value) { const top = topReps(rIn.placeholder); if (top) { rIn.value = top; st.reps = String(top); } }
       const exId = slotEx(state.draft, +b.dataset.i), e = EX[exId], g = history(b.dataset.m, exId, 1)[0], gs = g && g.sets[+b.dataset.s];
-      vib(30); if (!draftLate()) { if (!ssSkipRest(+b.dataset.i)) startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true); }
+      if (kgIn && num(st.kg) > 0) b.closest(".person").querySelectorAll('[data-in="kg"]').forEach(x => { if (+x.dataset.s > +b.dataset.s && !x.value && !(easeOf(exId) && num(x.placeholder) < num(st.kg))) x.placeholder = st.kg; });   // v89 : la suite reprend ta charge
+      lastSetI = +b.dataset.i;
+      vib(30); if (!draftLate()) { if (b.dataset.m === state.me && !nextUp(+b.dataset.i)) { stopTimer(); toast("💪 Dernière série faite : termine ta séance"); } else if (!ssSkipRest(+b.dataset.i)) startTimer(restFor(exId, +b.dataset.rest), member(b.dataset.m)?.name || ""); announceStart(); keepAwake(true); }
       if (!draftLate()) try { const all = getSets(b.dataset.m, +b.dataset.i, 1), nDone = all.filter(x => x.done).length; if (b.dataset.m === state.me) { voiceSet(exId, nDone, all.length, num(st.kg) || 0, num(st.reps) || 0, ssSkipRest(+b.dataset.i) ? 0 : restFor(exId, +b.dataset.rest)); liveSet(exId, +b.dataset.i, nDone, all.length, num(st.kg) || 0, num(st.reps) || 0); } } catch (e) {}
       if (!draftLate()) duoSet(b.dataset.m, exId, +b.dataset.s, st);
       if (gs && num(st.reps) != null && e.k !== "time") {
@@ -2658,10 +2660,12 @@ async function handleAct2(b) {
     }
     row.classList.toggle("done", st.done); b.setAttribute("aria-pressed", st.done); save(); updateRing();
     const it = SESSIONS[state.draft.sessionId].items[+b.dataset.i], mm = member(b.dataset.m);
-    if (mm && it) { const tt = easeTgt(tgt(mm, hurtSlot(state.draft, +b.dataset.i, it[1]), EX[slotEx(state.draft, +b.dataset.i)], planOv(state.draft, +b.dataset.i)), mm, +b.dataset.i, planOv(state.draft, +b.dataset.i)); if (sets.slice(0, tt.sets).every(x => x.done) || !st.done) { animate = false; render(true); } }
+    if (mm && it) { const tt = easeTgt(tgt(mm, hurtSlot(state.draft, +b.dataset.i, it[1]), EX[slotEx(state.draft, +b.dataset.i)], planOv(state.draft, +b.dataset.i)), mm, +b.dataset.i, planOv(state.draft, +b.dataset.i)); const fin = st.done && sets.slice(0, tt.sets).every(x => x.done); if (fin) exOpen.delete(exKey(+b.dataset.i)); if (fin || !st.done) { animate = false; render(true); } if (fin) exNext(+b.dataset.i); }
   }
   else if (act === "swap") {
-    const d = state.draft, i = +b.dataset.i, cur = slotEx(d, i), used = SESSIONS[d.sessionId].items.map((_, j) => slotEx(d, j)), meM = member(state.me);
+    const d = state.draft, i = +b.dataset.i, cur = slotEx(d, i), nUsed = easeUsed(d, state.me, i);
+    if (nUsed && !(await ask(`Tu as déjà ${plur(nUsed, "série notée", "séries notées")} ici. Changer d'exercice les efface.`, [{ label: "Changer quand même", value: true, cls: "danger" }, { label: "Garder", value: false }]))) return;
+    const used = SESSIONS[d.sessionId].items.map((_, j) => slotEx(d, j)), meM = member(state.me);
     let g = GROUPS[EX[cur].g]; if (EX[cur].street && isStreet(meM)) { const f = g.filter(x => hasReq(meM, EX[x])); if (f.length) g = f; }
     if (hurtOn()) { const f = g.filter(x => x === cur || !hurtBad(x)); if (f.length > 1) g = f; }
     let next = cur; for (let k = 1; k <= g.length; k++) { const c = g[(g.indexOf(cur) + k) % g.length]; if (!used.includes(c)) { next = c; break; } }

@@ -75,6 +75,14 @@ Pour reconstruire : placer `release.jks` dans `source/android/`, puis
 `OFQ_KS_PASS=<mot de passe> gradle assembleRelease` (Android SDK nécessaire).
 Sans ce fichier, un nouvel APK ne pourrait pas remplacer l'ancien sur les téléphones.
 
+## v89 (2 janv.) : plus simple à la salle
+- `src/v89.js` : `exFold()` = carte repliée `.exd` quand toutes les séries sont cochées (`exOpen` = rouvertes, en mémoire seulement). Attention aux tests : un exercice fini n'est plus `.ex[data-i]` mais `.exd[data-i]`.
+- `nextUp(i)` = prochaine série à faire ; `#timer-next` dans le minuteur ; pas de repos s'il ne reste rien. `phKg()` = charge en gris qui suit la dernière série.
+- `seaLeave/seaBack` dans `go()` : position gardée quand on quitte puis retrouve Séance.
+- `sessRecap()` après la séance. `goalWeightCard()` remplace le calcul « X kg par semaine » (négatif quand la date était passée) ; rythme `GOAL_RATE` = 0,5 kg/semaine ; rien sous IMC 18,5.
+- Rapports de bug : `bugReport()` → `POST /api/bug/<grp>/<mid>` → kv `bugs/<grp>` (40 max, 30 jours), panneau du chef, et `/api/discord?step=bugs` (admin).
+- Test : `v89.mjs`.
+
 ## v88 (1er janv.) : « Mal ou faible ? » dans chaque exercice
 - `src/v88.js` : `state.ease[exId] = { t: faible|mal|max, max, until, m }` et `state.easeLog` (`mid|date|exId|type`), **locaux au téléphone**, jamais envoyés. `draft.stop[exId]` = exercice arrêté ou sauté (rangé par exercice, pas par numéro).
 - `easeTgt(tgt(…), m, i, ov)` enveloppe les 3 appels de `tgt` liés à la séance (carte, anneau, case cochée) : séries, effort, reps au poids du corps. Les séries déjà faites ne sont jamais cachées.
